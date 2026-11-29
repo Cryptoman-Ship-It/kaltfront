@@ -1,4 +1,4 @@
-// Kaltfront – Discord-Activity-Anbindung (0.13). Läuft nur, wenn Discord die Seite mit frame_id lädt.
+// Kaltfront – Discord-Activity-Anbindung (0.14-dev). Läuft nur, wenn Discord die Seite mit frame_id lädt.
 // 1) synchron: Umgebung für das Spiel bereitstellen (window.KALTFRONT_DISCORD) – das Spiel setzt danach selbst
 //    patchUrlMappings und wählt den Relais-Transport (URL-Mappings siehe README).
 // 2) asynchron: SDK-Handshake (ready), damit Discord die Activity als geladen anzeigt.
