@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.12</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.13</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -36,6 +36,8 @@
 #help .card{font-size:13px;line-height:1.5}#help kbd{background:#000;color:#ffd040;padding:0 4px;border:1px solid #567;border-radius:3px;font-family:monospace}
 #netbar{position:fixed;left:calc(50% - 116px);top:6px;transform:translateX(-50%);background:rgba(0,0,0,.65);border:1px solid #4a6a88;color:#bfe0ff;font:12px Verdana;padding:3px 10px;border-radius:4px;z-index:15;pointer-events:none;white-space:nowrap}#netbar.warn{color:#ffb070;border-color:#c87030}
 .lb-slots{border-collapse:collapse;margin:8px 0;width:100%;font-size:13px}.lb-slots td,.lb-slots th{border-bottom:1px solid #345;padding:4px 8px;text-align:left}.lb-slots th{color:#9ab;font-weight:normal}.lb-slots tr.me td{background:rgba(255,208,64,.12)}
+/* 0.13 Lobby */.lb-set{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0;justify-content:center}.lb-set select{font-size:12px}.lb-slots td select{font-size:12px;padding:1px 2px}.lb-sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid #000}.lb-off td{opacity:.55}.lb-ok{color:#6f6}.lb-kick{padding:0 6px!important;margin:0 0 0 4px!important;font-size:11px!important}
+#lb-chat{margin:6px 0;border-top:1px solid #345;padding-top:6px}#lb-chatlog{height:92px;overflow-y:auto;font-size:12px;background:rgba(0,0,0,.35);border:1px solid #345;padding:4px 6px;text-align:left}#lb-chatlog .lb-sys{color:#8aa;font-style:italic}
 .lb-slots .f-mas{color:#ff6a60}.lb-slots .f-men{color:#ffb060}.lb-code{text-align:center;font-size:18px;margin:6px 0}.lb-code b{font:bold 30px monospace;letter-spacing:6px;color:#ffd040;background:#0b0f14;padding:2px 12px;border:1px solid #6a8aa8;border-radius:4px;user-select:text}
 .lb-code button{font-size:13px!important;padding:4px 12px!important;margin:0 0 0 8px!important}.lb-row{margin:6px 0}#lobby input{background:#0e1218;color:#dde;border:1px solid #6a8aa8;font:14px Verdana;padding:4px}
 #pause{position:fixed;left:calc(50% - 116px);top:40%;transform:translate(-50%,-50%);font-size:44px;letter-spacing:6px;color:#ffd040;text-shadow:0 0 10px #000;pointer-events:none;z-index:10}
@@ -284,7 +286,7 @@ body.fac-men #selinfo{color:#e8dcc0}
  <h2 data-i18n="sh.allgemein"></h2><ul><li data-i18n="sh.einheiten_steigen_durch_abschuesse"></li></ul>
  <div style="text-align:center"><button id="h-close" data-i18n="sh.weiter"></button></div>
 </div></div>
-<div id="lobby" class="ov hidden"><div class="card" style="min-width:640px">
+<div id="lobby" class="ov hidden"><div class="card" style="min-width:820px;max-height:96vh;overflow-y:auto">
  <h1 style="font-size:28px" data-i18n="sh.online"></h1><div class="sub" data-i18n="sh.raumcode_ueber_den_kostenlosen"></div>
  <div id="lb-entry"><label><span data-i18n="sh.dein_name"></span> <input id="lb-name" maxlength="16" data-i18n-ph="sh.spieler"></label>
   <div class="lb-row" style="margin-top:10px"><button id="lb-host" data-i18n="sh.raum_erstellen"></button> <span style="margin:0 10px" data-i18n="sh.oder"></span> <input id="lb-joincode" maxlength="8" placeholder="CODE" style="text-transform:uppercase;width:110px"> <button id="lb-join" data-i18n="sh.beitreten"></button></div></div>
@@ -634,6 +636,32 @@ const CONTROLS=[
  {id:'grp',rows:[['Ctrl+1-9','save'],['1-9','select'],['1-9>1-9','jump'],['Shift+1-9','add'],['GBAR','bar']]},
  {id:'cam',rows:[['ARROWS/EDGE','scroll'],['MMB','drag'],['WHEEL/PLUS/MINUS','zoom'],['H','home'],['MINIL','mini'],['MINIR','minicmd']]},
  {id:'game',rows:[['P/PAUSE','pause'],['[/]','speed'],['M','sound'],['F1','help'],['F2','ctl']]}];
+
+// ===== Daten 0.13: Mehrspieler-Lobby (bis 8 Plätze, AoE-artig) – reine Daten, keine Logik =====
+// Plätze 0…7 → Besitzer-IDs der Simulation (2 bleibt neutral)
+const LOBBY_MAX=8,SLOT_OWNERS=[0,1,3,4,5,6,7,8];
+// Spielerfarben (eindeutig je Spieler). name = i18n-Schlüssel
+const PLAYER_COLORS=[
+ {id:'rot',hex:'#e5322d'},{id:'blau',hex:'#2f7de1'},{id:'gruen',hex:'#37b34a'},{id:'gelb',hex:'#f2c81e'},
+ {id:'cyan',hex:'#2ad4d9'},{id:'lila',hex:'#a050e0'},{id:'grau',hex:'#a8a8a8'},{id:'orange',hex:'#f07f1e'}];
+// Teams wie AoE: 0 = „–“ (jeder für sich), 1–4 = Teamnummer
+const LOBBY_TEAMS=[0,1,2,3,4];
+// Fraktionswahl je Spieler ('zufall' löst der Gastgeber beim Start auf)
+const LOBBY_FACS=['zufall','mas','men'];
+// Platzzustände
+const SLOT_STATES=['open','closed','human','ai'];
+const AI_DIFFS=['leicht','normal','schwer'];
+// Gastgeber-Einstellungen
+const START_CREDS={niedrig:2000,standard:3750,hoch:7500,sehrhoch:15000};// Grundguthaben je Spieler (Startmodus legt Einheiten + Bonus dazu)
+const GAME_SPEEDS={langsam:.75,normal:1,schnell:1.25,sehrschnell:1.5};
+// Schnellvorlagen (Gastgeber): Platzbelegung und Teams
+const LOBBY_PRESETS={
+ '1v1':[['human',1],['human',2]],
+ '2v2':[['human',1],['human',1],['human',2],['human',2]],
+ '2vki':[['human',1],['human',1],['ai',2,'normal'],['ai',2,'normal']],
+ 'ffa4':[['human',0],['human',0],['human',0],['human',0]],
+ 'ffa8':[['human',0],['human',0],['human',0],['human',0],['human',0],['human',0],['human',0],['human',0]]};
+const LOBBY_CHAT_MAX=40;
 
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
@@ -1030,7 +1058,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.12 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.13 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1082,7 +1110,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.12",
+"sh.prototyp_ver":"PROTOTYP 0.13",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1090,7 +1118,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.12",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.13",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -1476,7 +1504,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.12",
+"ui9.help.h":"Hilfe – Kaltfront 0.13",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -1545,7 +1573,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.12",
+"ui9.title":"Kaltfront – Prototyp 0.13",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -1937,7 +1965,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.12 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.13 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -1989,7 +2017,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.12",
+"sh.prototyp_ver":"PROTOTYPE 0.13",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -1997,7 +2025,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.12",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.13",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -2383,7 +2411,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.12",
+"ui9.help.h":"Help – Kaltfront 0.13",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -2452,7 +2480,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.12",
+"ui9.title":"Kaltfront – Prototype 0.13",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2844,7 +2872,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.12 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.13 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -2896,7 +2924,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.12",
+"sh.prototyp_ver":"PROTOTIPO 0.13",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -2904,7 +2932,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.12",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.13",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3290,7 +3318,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.12",
+"ui9.help.h":"Aiuto – Kaltfront 0.13",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3359,7 +3387,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.12",
+"ui9.title":"Kaltfront – Prototipo 0.13",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3751,7 +3779,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.12 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.13 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -3803,7 +3831,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.12",
+"sh.prototyp_ver":"PROTOTYPE 0.13",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -3811,7 +3839,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.12",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.13",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4197,7 +4225,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.12",
+"ui9.help.h":"Aide – Kaltfront 0.13",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4266,8 +4294,281 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.12",
+"ui9.title":"Kaltfront – Prototype 0.13",
 };
+
+// ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
+Object.assign(I18N.de,{
+"net.relais_getrennt":"Verbindung zum Relais-Server getrennt.",
+"net.relais_paket_verloren":"Relais: Daten verloren – bitte neu verbinden.",
+"net.relais_kurz":"Relais",
+"net.discord_runde":"Raum dieser Activity-Runde:",
+"net.discord_spielen":"Mit der Discord-Runde spielen",
+"net.discord_hinweis":"Wer zuerst klickt, eröffnet den Raum, alle anderen in dieser Activity landen automatisch darin. Läuft über einen öffentlichen Relais-Server (Discord erlaubt keine Direktverbindung).",
+"net.discord_suche_runde":"Suche Raum {0} der Discord-Runde …"});
+Object.assign(I18N.en,{
+"net.relais_getrennt":"Connection to the relay server lost.",
+"net.relais_paket_verloren":"Relay: data lost – please reconnect.",
+"net.relais_kurz":"Relay",
+"net.discord_runde":"Room of this Activity session:",
+"net.discord_spielen":"Play with this Discord session",
+"net.discord_hinweis":"Whoever clicks first opens the room; everyone else in this Activity joins it automatically. Runs over a public relay server (Discord does not allow direct connections).",
+"net.discord_suche_runde":"Looking for room {0} of this Discord session …"});
+Object.assign(I18N.it,{
+"net.relais_getrennt":"Connessione al server relay persa.",
+"net.relais_paket_verloren":"Relay: dati persi – riconnettiti.",
+"net.relais_kurz":"Relay",
+"net.discord_runde":"Stanza di questa sessione Activity:",
+"net.discord_spielen":"Gioca con la sessione Discord",
+"net.discord_hinweis":"Chi clicca per primo apre la stanza, tutti gli altri in questa Activity entrano automaticamente. Funziona tramite un server relay pubblico (Discord non consente connessioni dirette).",
+"net.discord_suche_runde":"Cerco la stanza {0} della sessione Discord …"});
+Object.assign(I18N.fr,{
+"net.relais_getrennt":"Connexion au serveur relais perdue.",
+"net.relais_paket_verloren":"Relais : données perdues – veuillez vous reconnecter.",
+"net.relais_kurz":"Relais",
+"net.discord_runde":"Salon de cette session Activity :",
+"net.discord_spielen":"Jouer avec la session Discord",
+"net.discord_hinweis":"Le premier qui clique ouvre le salon, tous les autres dans cette Activity le rejoignent automatiquement. Passe par un serveur relais public (Discord n'autorise pas les connexions directes).",
+"net.discord_suche_runde":"Recherche du salon {0} de la session Discord …"});
+
+// ===== 0.13: Texte der Mehrspieler-Lobby (alle Sprachen) =====
+Object.assign(I18N.de,{
+"lobby.beigetreten":"{0} ist beigetreten.",
+"lobby.verlassen":"{0} hat den Raum verlassen.",
+"lobby.entfernt":"{0} wurde vom Gastgeber entfernt.",
+"lobby.gekickt":"Der Gastgeber hat dich aus dem Raum entfernt.",
+"lobby.im_raum":"Im Raum – stell Fraktion, Farbe und Team ein und klick auf „Bereit“.",
+"lobby.besiegt_zuschauen":"Du bist besiegt – du kannst weiter zuschauen.",
+"lobby.mind_zwei":"Mindestens zwei Teilnehmer nötig.",
+"lobby.mind_zwei_seiten":"Mindestens zwei gegnerische Seiten nötig (Teams).",
+"lobby.nicht_alle_bereit":"Noch nicht alle Spieler sind bereit.",
+"lobby.ki_name":"{0}",
+"lobby.zufall":"Zufall",
+"lobby.karte":"Karte",
+"lobby.groesse":"Größe",
+"lobby.startmodus":"Start",
+"lobby.startgeld":"Startgeld",
+"lobby.tempo":"Tempo",
+"lobby.superwaffen":"Superwaffen",
+"lobby.nebel":"Nebel",
+"lobby.vorlage":"Vorlage",
+"lobby.cred_niedrig":"niedrig",
+"lobby.cred_standard":"Standard",
+"lobby.cred_hoch":"hoch",
+"lobby.cred_sehrhoch":"sehr hoch",
+"lobby.speed_langsam":"langsam",
+"lobby.speed_normal":"normal",
+"lobby.speed_schnell":"schnell",
+"lobby.speed_sehrschnell":"sehr schnell",
+"lobby.preset_1v1":"1 gegen 1",
+"lobby.preset_2v2":"2 gegen 2",
+"lobby.preset_2vki":"2 Menschen gegen 2 KI",
+"lobby.preset_ffa4":"Jeder gegen jeden (4)",
+"lobby.preset_ffa8":"Jeder gegen jeden (8)",
+"lobby.farbe_rot":"Rot",
+"lobby.farbe_blau":"Blau",
+"lobby.farbe_gruen":"Grün",
+"lobby.farbe_gelb":"Gelb",
+"lobby.farbe_cyan":"Cyan",
+"lobby.farbe_lila":"Lila",
+"lobby.farbe_grau":"Grau",
+"lobby.farbe_orange":"Orange",
+"lobby.offen":"Offen",
+"lobby.geschlossen":"Geschlossen",
+"lobby.entfernen":"Spieler entfernen",
+"lobby.ki":"KI",
+"lobby.bereit_knopf":"Bereit",
+"lobby.nicht_bereit_knopf":"Nicht bereit",
+"lobby.raumcode":"Raumcode",
+"lobby.kopieren":"Kopieren",
+"lobby.spieler":"Spieler",
+"lobby.fraktion":"Fraktion",
+"lobby.farbe":"Farbe",
+"lobby.team":"Team",
+"lobby.bereit":"Bereit",
+"lobby.starten":"Spiel starten",
+"lobby.verlassen_knopf":"Raum verlassen",
+"lobby.chat_ph":"Nachricht an alle …",
+"lobby.senden":"Senden"});
+Object.assign(I18N.en,{
+"lobby.beigetreten":"{0} joined.",
+"lobby.verlassen":"{0} left the room.",
+"lobby.entfernt":"{0} was removed by the host.",
+"lobby.gekickt":"The host removed you from the room.",
+"lobby.im_raum":"In the room – pick faction, colour and team, then click “Ready”.",
+"lobby.besiegt_zuschauen":"You have been defeated – you can keep watching.",
+"lobby.mind_zwei":"At least two participants needed.",
+"lobby.mind_zwei_seiten":"At least two opposing sides needed (teams).",
+"lobby.nicht_alle_bereit":"Not all players are ready yet.",
+"lobby.ki_name":"{0}",
+"lobby.zufall":"Random",
+"lobby.karte":"Map",
+"lobby.groesse":"Size",
+"lobby.startmodus":"Start",
+"lobby.startgeld":"Starting credits",
+"lobby.tempo":"Speed",
+"lobby.superwaffen":"Superweapons",
+"lobby.nebel":"Fog",
+"lobby.vorlage":"Preset",
+"lobby.cred_niedrig":"low",
+"lobby.cred_standard":"standard",
+"lobby.cred_hoch":"high",
+"lobby.cred_sehrhoch":"very high",
+"lobby.speed_langsam":"slow",
+"lobby.speed_normal":"normal",
+"lobby.speed_schnell":"fast",
+"lobby.speed_sehrschnell":"very fast",
+"lobby.preset_1v1":"1 vs 1",
+"lobby.preset_2v2":"2 vs 2",
+"lobby.preset_2vki":"2 humans vs 2 AI",
+"lobby.preset_ffa4":"Free for all (4)",
+"lobby.preset_ffa8":"Free for all (8)",
+"lobby.farbe_rot":"Red",
+"lobby.farbe_blau":"Blue",
+"lobby.farbe_gruen":"Green",
+"lobby.farbe_gelb":"Yellow",
+"lobby.farbe_cyan":"Cyan",
+"lobby.farbe_lila":"Purple",
+"lobby.farbe_grau":"Grey",
+"lobby.farbe_orange":"Orange",
+"lobby.offen":"Open",
+"lobby.geschlossen":"Closed",
+"lobby.entfernen":"Remove player",
+"lobby.ki":"AI",
+"lobby.bereit_knopf":"Ready",
+"lobby.nicht_bereit_knopf":"Not ready",
+"lobby.raumcode":"Room code",
+"lobby.kopieren":"Copy",
+"lobby.spieler":"Player",
+"lobby.fraktion":"Faction",
+"lobby.farbe":"Colour",
+"lobby.team":"Team",
+"lobby.bereit":"Ready",
+"lobby.starten":"Start game",
+"lobby.verlassen_knopf":"Leave room",
+"lobby.chat_ph":"Message to everyone …",
+"lobby.senden":"Send"});
+Object.assign(I18N.it,{
+"lobby.beigetreten":"{0} è entrato.",
+"lobby.verlassen":"{0} ha lasciato la stanza.",
+"lobby.entfernt":"{0} è stato rimosso dall'host.",
+"lobby.gekickt":"L'host ti ha rimosso dalla stanza.",
+"lobby.im_raum":"Nella stanza – scegli fazione, colore e squadra, poi clicca “Pronto”.",
+"lobby.besiegt_zuschauen":"Sei stato sconfitto – puoi continuare a guardare.",
+"lobby.mind_zwei":"Servono almeno due partecipanti.",
+"lobby.mind_zwei_seiten":"Servono almeno due schieramenti avversari (squadre).",
+"lobby.nicht_alle_bereit":"Non tutti i giocatori sono pronti.",
+"lobby.ki_name":"{0}",
+"lobby.zufall":"Casuale",
+"lobby.karte":"Mappa",
+"lobby.groesse":"Dimensione",
+"lobby.startmodus":"Inizio",
+"lobby.startgeld":"Crediti iniziali",
+"lobby.tempo":"Velocità",
+"lobby.superwaffen":"Superarmi",
+"lobby.nebel":"Nebbia",
+"lobby.vorlage":"Modello",
+"lobby.cred_niedrig":"basso",
+"lobby.cred_standard":"standard",
+"lobby.cred_hoch":"alto",
+"lobby.cred_sehrhoch":"molto alto",
+"lobby.speed_langsam":"lenta",
+"lobby.speed_normal":"normale",
+"lobby.speed_schnell":"veloce",
+"lobby.speed_sehrschnell":"molto veloce",
+"lobby.preset_1v1":"1 contro 1",
+"lobby.preset_2v2":"2 contro 2",
+"lobby.preset_2vki":"2 umani contro 2 IA",
+"lobby.preset_ffa4":"Tutti contro tutti (4)",
+"lobby.preset_ffa8":"Tutti contro tutti (8)",
+"lobby.farbe_rot":"Rosso",
+"lobby.farbe_blau":"Blu",
+"lobby.farbe_gruen":"Verde",
+"lobby.farbe_gelb":"Giallo",
+"lobby.farbe_cyan":"Ciano",
+"lobby.farbe_lila":"Viola",
+"lobby.farbe_grau":"Grigio",
+"lobby.farbe_orange":"Arancione",
+"lobby.offen":"Aperto",
+"lobby.geschlossen":"Chiuso",
+"lobby.entfernen":"Rimuovi giocatore",
+"lobby.ki":"IA",
+"lobby.bereit_knopf":"Pronto",
+"lobby.nicht_bereit_knopf":"Non pronto",
+"lobby.raumcode":"Codice stanza",
+"lobby.kopieren":"Copia",
+"lobby.spieler":"Giocatore",
+"lobby.fraktion":"Fazione",
+"lobby.farbe":"Colore",
+"lobby.team":"Squadra",
+"lobby.bereit":"Pronto",
+"lobby.starten":"Avvia partita",
+"lobby.verlassen_knopf":"Lascia stanza",
+"lobby.chat_ph":"Messaggio a tutti …",
+"lobby.senden":"Invia"});
+Object.assign(I18N.fr,{
+"lobby.beigetreten":"{0} a rejoint le salon.",
+"lobby.verlassen":"{0} a quitté le salon.",
+"lobby.entfernt":"{0} a été retiré par l'hôte.",
+"lobby.gekickt":"L'hôte t'a retiré du salon.",
+"lobby.im_raum":"Dans le salon – choisis faction, couleur et équipe, puis clique sur « Prêt ».",
+"lobby.besiegt_zuschauen":"Tu as été vaincu – tu peux continuer à regarder.",
+"lobby.mind_zwei":"Il faut au moins deux participants.",
+"lobby.mind_zwei_seiten":"Il faut au moins deux camps adverses (équipes).",
+"lobby.nicht_alle_bereit":"Tous les joueurs ne sont pas encore prêts.",
+"lobby.ki_name":"{0}",
+"lobby.zufall":"Aléatoire",
+"lobby.karte":"Carte",
+"lobby.groesse":"Taille",
+"lobby.startmodus":"Départ",
+"lobby.startgeld":"Crédits de départ",
+"lobby.tempo":"Vitesse",
+"lobby.superwaffen":"Superarmes",
+"lobby.nebel":"Brouillard",
+"lobby.vorlage":"Modèle",
+"lobby.cred_niedrig":"faible",
+"lobby.cred_standard":"standard",
+"lobby.cred_hoch":"élevé",
+"lobby.cred_sehrhoch":"très élevé",
+"lobby.speed_langsam":"lente",
+"lobby.speed_normal":"normale",
+"lobby.speed_schnell":"rapide",
+"lobby.speed_sehrschnell":"très rapide",
+"lobby.preset_1v1":"1 contre 1",
+"lobby.preset_2v2":"2 contre 2",
+"lobby.preset_2vki":"2 humains contre 2 IA",
+"lobby.preset_ffa4":"Chacun pour soi (4)",
+"lobby.preset_ffa8":"Chacun pour soi (8)",
+"lobby.farbe_rot":"Rouge",
+"lobby.farbe_blau":"Bleu",
+"lobby.farbe_gruen":"Vert",
+"lobby.farbe_gelb":"Jaune",
+"lobby.farbe_cyan":"Cyan",
+"lobby.farbe_lila":"Violet",
+"lobby.farbe_grau":"Gris",
+"lobby.farbe_orange":"Orange",
+"lobby.offen":"Ouvert",
+"lobby.geschlossen":"Fermé",
+"lobby.entfernen":"Retirer le joueur",
+"lobby.ki":"IA",
+"lobby.bereit_knopf":"Prêt",
+"lobby.nicht_bereit_knopf":"Pas prêt",
+"lobby.raumcode":"Code du salon",
+"lobby.kopieren":"Copier",
+"lobby.spieler":"Joueur",
+"lobby.fraktion":"Faction",
+"lobby.farbe":"Couleur",
+"lobby.team":"Équipe",
+"lobby.bereit":"Prêt",
+"lobby.starten":"Lancer la partie",
+"lobby.verlassen_knopf":"Quitter le salon",
+"lobby.chat_ph":"Message à tous …",
+"lobby.senden":"Envoyer"});
+// Lobby-Untertitel/Hinweis an 0.13 angepasst (PeerJS + Relais-Rückfall)
+Object.assign(I18N.de,{"sh.raumcode_ueber_den_kostenlosen":"Raumcode über den kostenlosen PeerJS-Vermittler (Browser direkt per WebRTC); klappt das nicht oder läuft das Spiel in Discord, geht es über einen öffentlichen Relais-Server.","sh.hinweis_hinter_strengen_firewalls":"Bis zu 8 Plätze. Der Gastgeber ist Taktgeber: alle Mitspieler verbinden sich nur mit ihm (Stern)."});
+Object.assign(I18N.en,{"sh.raumcode_ueber_den_kostenlosen":"Room code via the free PeerJS broker (browsers connect directly via WebRTC); if that fails or the game runs in Discord, a public relay server is used.","sh.hinweis_hinter_strengen_firewalls":"Up to 8 slots. The host keeps the clock: all players connect only to the host (star)."});
+Object.assign(I18N.it,{"sh.raumcode_ueber_den_kostenlosen":"Codice stanza tramite il broker gratuito PeerJS (browser collegati direttamente via WebRTC); se non funziona o il gioco gira in Discord, si usa un server relay pubblico.","sh.hinweis_hinter_strengen_firewalls":"Fino a 8 posti. L'host dà il ritmo: tutti i giocatori si collegano solo a lui (stella)."});
+Object.assign(I18N.fr,{"sh.raumcode_ueber_den_kostenlosen":"Code de salon via le service gratuit PeerJS (navigateurs reliés directement par WebRTC) ; en cas d'échec ou dans Discord, un serveur relais public est utilisé.","sh.hinweis_hinter_strengen_firewalls":"Jusqu'à 8 places. L'hôte donne le rythme : tous les joueurs se connectent uniquement à lui (étoile)."});
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -4307,9 +4608,10 @@ function ent(id){return G.byId.get(id);}
 function addEnt(e){e.id=G.nid++;G.byId.set(e.id,e);(e.kind==='u'?G.units:e.kind==='w'?G.wrecks:G.blds).push(e);return e;}
 const fOf=o=>o===2?'neu':G.fac[o];
 // Spieler 0.7: bis zu vier Spieler. Besitzer 0 und 3 = Team A, 1 und 4 = Team B, 2 = neutral (Ruinen, Wracks).
-const NEU=2,PSLOTS=[0,1,3,4];
-const TEAM=o=>o===0||o===3?0:o===1||o===4?1:-1;
-const isP=o=>o===0||o===1||o===3||o===4;
+// 0.13: bis zu acht Spieler (Besitzer 0,1,3,4,5,6,7,8). Mit Lobby-Teams (G.team, Teamindex 0…G.nTeams-1) gilt die Tabelle, sonst klassisch.
+const NEU=2,PSLOTS=[0,1,3,4,5,6,7,8],MAXO=9;
+const TEAM=o=>{const T=G&&G.team;if(T&&T[o]!==undefined)return T[o];return o===0||o===3?0:o===1||o===4?1:-1;};
+const isP=o=>o!==2&&o>=0&&o<MAXO;
 const hostile=(a,b)=>isP(a)&&isP(b)&&TEAM(a)!==TEAM(b);
 const allied=(a,b)=>isP(a)&&isP(b)&&TEAM(a)===TEAM(b);
 const isAI=o=>!!(G&&G.ctl&&G.ctl[o]==='ai');
@@ -4322,14 +4624,18 @@ function newState(opts){
   sel:[],groups:{},msgs:[],over:null,wells:[],stats:{kills:[],lost:[],earned:[],built:[],lostBy:[],killMat:[]},storms:[],clouds:[],reveals:[],
   cam:{x:0,y:0},zoom:1,speed:1,paused:false,mode:null,diffK:[]};
  const af=opts.faction==='mas'?'men':'mas';
- for(let o=0;o<5;o++){G.fac[o]=TEAM(o)===1?af:opts.faction;G.cred[o]=opts.cred||START_CRED;G.prod[o]={};G.sw[o]={t:0,ready:false};G.pw[o]={p:0,u:0};G.res[o]={};G.resq[o]=null;G.diffK[o]=1;
+ for(let o=0;o<MAXO;o++){G.fac[o]=TEAM(o)===1?af:opts.faction;G.cred[o]=opts.cred||START_CRED;G.prod[o]={};G.sw[o]={t:0,ready:false};G.pw[o]={p:0,u:0};G.res[o]={};G.resq[o]=null;G.diffK[o]=1;
   for(const k of ['kills','lost','earned'])G.stats[k][o]=0;for(const k of ['built','lostBy','killMat'])G.stats[k][o]={};}
  // Teilnehmer: opts.players=[{o,ctl:'human'|'ai',diff}] – ohne Angabe klassisch Spieler 0 gegen KI 1
  const PL=opts.players&&opts.players.length?opts.players:[{o:0,ctl:opts.aiBoth?"ai":"human",diff:opts.aiBoth?"normal":undefined},{o:1,ctl:"ai",diff:opts.diff}];
  G.pl=PL.map(p=>p.o).dsort((a,b)=>a-b);G.ctl=[];G.pdiff=[];for(const p of PL){G.ctl[p.o]=p.ctl;G.pdiff[p.o]=p.diff||opts.diff||'normal';}
+ // 0.13 Lobby: Team (AoE: 0 = jeder für sich), Fraktion, Farbe und Name je Spieler
+ G.team=null;G.pcol=null;G.pname=null;G.nTeams=2;
+ if(opts.lobby13){G.team=[];G.pcol=[];G.pname=[];const keys=[];for(const o of G.pl){const p=PL.find(q=>q.o===o);const k=p.team?'t'+p.team:'p'+o;let i=keys.indexOf(k);if(i<0){keys.push(k);i=keys.length-1;}
+   G.team[o]=i;G.fac[o]=p.fac==='men'?'men':'mas';G.pcol[o]=p.col|0;G.pname[o]=String(p.name||'').slice(0,16);}G.nTeams=Math.max(2,keys.length);}
  // Nebel-Einschränkung (Bauen nur im Erkundeten, Angriff nur auf Sichtbares) gilt für Menschen; ohne Menschen (KI gegen KI) wie bisher für Besitzer 0
  G.fogP=[];for(const o of G.pl)if(G.ctl[o]==='human')G.fogP[o]=true;if(!G.fogP.some(Boolean))G.fogP[0]=true;
- G.visT=[new Uint8Array(NT),new Uint8Array(NT)];G.expT=[new Uint8Array(NT),new Uint8Array(NT)];G.vis=G.visT[0];G.exp=G.expT[0];
+ G.visT=[];G.expT=[];for(let t=0;t<G.nTeams;t++){G.visT.push(new Uint8Array(NT));G.expT.push(new Uint8Array(NT));}G.vis=G.visT[0];G.exp=G.expT[0];
  return G;
 }
 // ---- Karte (punktsymmetrisch): Asche, Krater, Ruinen, Wracks, verbrannte Bäume ----
@@ -4391,7 +4697,8 @@ function genMap(seed){
  // Wracks (plünderbar)
  for(let k=0;k<cnt(M.wrecks);k++){const x=4+(rnd()*(MW-8)|0),y=4+(rnd()*(MH-8)|0);if(!free(x,y,8))continue;for(const [wx,wy] of [[x,y],mir(x,y)]){if(walkT(wx,wy)&&!G.ore[idx(wx,wy)])addWreck(wx+.5,wy+.5,rnd()*6.28,'wrack','neu',400);}}
  // 2 gegen 2 (0.7): zusätzliche Startplätze der Partner (punktsymmetrisch), Gelände dort freiräumen und Weg zum Team-Partner bahnen
- if(G.pl.some(o=>o>2)){const A={x:sc(M.start2[0]),y:sc(M.start2[1])},B={x:MW-1-A.x,y:MH-1-A.y};/* 0.10: Partner-Start exakt gespiegelt (vorher fest 64er-Koordinaten) */G.startPos[3]=A;G.startPos[4]=B;const clr=new Uint8Array(NT);
+ const NSP=G.opts.lobby13?G.pl.length:0;
+ if(G.opts.lobby13?NSP>2:G.pl.some(o=>o>2)){const A={x:sc(M.start2[0]),y:sc(M.start2[1])},B={x:MW-1-A.x,y:MH-1-A.y};/* 0.10: Partner-Start exakt gespiegelt (vorher fest 64er-Koordinaten) */G.startPos[3]=A;G.startPos[4]=B;const clr=new Uint8Array(NT);
   const cl=(x,y)=>{for(const [a,b] of [[x,y],mir(x,y)])if(inb(a,b)){const i=idx(a,b);T[i]=0;G.ore[i]=0;G.rich[i]=0;G.deco[i]=0;clr[i]=1;}};
   for(let y=A.y-6;y<=A.y+6;y++)for(let x=A.x-6;x<=A.x+6;x++)cl(x,y);
   for(let k=0;k<=40;k++){const t=k/40,x=Math.round(A.x+(P.x-A.x)*t),y=Math.round(A.y+(P.y-A.y)*t);for(let o=-1;o<=1;o++)if(inb(x+o,y)&&T[idx(x+o,y)]!==0&&!G.ore[idx(x+o,y)])cl(x+o,y);}
@@ -4400,7 +4707,29 @@ function genMap(seed){
   for(const w of G.wrecks)if(clr[idx(w.x|0,w.y|0)]){w.dead=true;G.byId.delete(w.id);}G.wrecks=G.wrecks.filter(w=>!w.dead);
   G.props=G.props.filter(p=>!(inb(p.x|0,p.y|0)&&clr[idx(p.x|0,p.y|0)]));
   G.doods=G.doods.filter(d=>T[idx(d.x|0,d.y|0)]===d.t);}
+ if(NSP>4)genExtraSpots(M,P,mir);
 }
+// 0.13: Startplätze 5–8 für bis zu acht Spieler – achsengespiegelte Kopien von P und A (Paare bleiben punktsymmetrisch),
+// Gelände freiräumen, je ein Kristallitfeld (gespiegelt vom nächsten Feld bei P) und eine Schneise zur Kartenmitte
+function genExtraSpots(M,P,mir){const T=G.ter,A=G.startPos[3];const S5={x:MW-1-P.x,y:P.y},S7={x:MW-1-A.x,y:A.y};
+ G.startPos[5]=S5;G.startPos[6]={x:MW-1-S5.x,y:MH-1-S5.y};G.startPos[7]=S7;G.startPos[8]={x:MW-1-S7.x,y:MH-1-S7.y};const clr=new Uint8Array(NT);
+ const cl=(x,y,keepOre)=>{for(const [a,b] of [[x,y],mir(x,y)])if(inb(a,b)){const i=idx(a,b);if(keepOre&&G.ore[i])continue;T[i]=0;if(!keepOre){G.ore[i]=0;G.rich[i]=0;}G.deco[i]=0;clr[i]=1;}};
+ for(const [S,R] of [[S5,P],[S7,A]]){for(let y=S.y-6;y<=S.y+6;y++)for(let x=S.x-6;x<=S.x+6;x++)cl(x,y);
+  let w=null,bd=1e9;for(const q of G.wells){if(q.rich)continue;const d=Math.hypot(q.x-R.x,q.y-R.y);if(d<bd){bd=d;w=q;}}
+  if(w){const cx=MW-1-w.x,cy=w.y;for(const [ox,oy] of [[cx,cy],mir(cx,cy)]){if(!G.wells.some(q=>q.x===ox&&q.y===oy))G.wells.push({x:ox,y:oy});
+    for(let y=oy-3;y<=oy+3;y++)for(let x=ox-3;x<=ox+3;x++){if(!inb(x,y))continue;const d=Math.hypot(x-ox,y-oy);if(d<3.2){const i=idx(x,y);T[i]=0;clr[i]=1;if(!G.ore[i])G.ore[i]=Math.round(240+300*(1-d/4)*((x*7+y*13)%10)/10);}}}}
+  const mx=(MW-1)/2,my=(MH-1)/2;for(let k=0;k<=60;k++){const t=k/60,x=Math.round(S.x+(mx-S.x)*t),y=Math.round(S.y+(my-S.y)*t);for(let o=-1;o<=1;o++)if(inb(x+o,y)&&T[idx(x+o,y)]!==0)cl(x+o,y,true);}}
+ for(const b of G.blds.slice())if(b.rt){let hit=false;for(let y=b.ty-1;y<b.ty+b.h+1;y++)for(let x=b.tx-1;x<b.tx+b.w+1;x++)if(inb(x,y)&&clr[idx(x,y)])hit=true;if(hit){removeBuilding(b);G.byId.delete(b.id);}}
+ G.blds=G.blds.filter(b=>!b.dead);
+ for(const w of G.wrecks)if(clr[idx(w.x|0,w.y|0)]){w.dead=true;G.byId.delete(w.id);}G.wrecks=G.wrecks.filter(w=>!w.dead);
+ G.props=G.props.filter(p=>!(inb(p.x|0,p.y|0)&&clr[idx(p.x|0,p.y|0)]));
+ G.doods=G.doods.filter(d=>T[idx(d.x|0,d.y|0)]===d.t);}
+// 0.13: Lobby-Spiele – Startplätze auf einem Ring um die Kartenmitte gleichmäßig verteilen, Teammitglieder nebeneinander.
+// Reine Arithmetik (kein atan2) → auf allen Rechnern identisch.
+function assignSpots(){if(!G.opts.lobby13)return;const n=G.pl.length,ids=n<=2?[0,1]:n<=4?[0,1,3,4]:[0,1,3,4,5,6,7,8];
+ const cx=(MW-1)/2,cy=(MH-1)/2,pa=p=>{const dx=p.x-cx,dy=p.y-cy,s=Math.abs(dx)+Math.abs(dy)||1;return dy>=0?(dx>=0?dy/s:1-dx/s):(dx<0?2-dy/s:3+dx/s);};
+ const ring=ids.map(i=>G.startPos[i]).filter(Boolean).map(p=>({p,a:pa(p)})).dsort((a,b)=>a.a-b.a).map(r=>r.p);
+ const R=ring.length,order=G.pl.slice().dsort((a,b)=>TEAM(a)-TEAM(b)||a-b),SP=[];order.forEach((o,k)=>{SP[o]=ring[Math.floor(k*R/n)];});G.startPos=SP;}
 // 0.10: Waldkarte – intakter Wald (blockierende Bäume, punktsymmetrisch), Schneisen zu Kristallit, Gebäuden und Kartenmitte
 function genForest(M,P,E,free,mir,spots){const F=M.forest,T=G.ter,a=F.scale,ph=[rnd()*6.28,rnd()*6.28,rnd()*6.28,rnd()*6.28];
  const nearOre=(x,y)=>G.wells.some(w=>Math.hypot(w.x-x,w.y-y)<5.5);
@@ -4479,7 +4808,7 @@ function lowPower(o){if(G.blk&&G.blk[o]>G.t)return true;const p=G.pw[o];return p
 function calcPower(){for(const o of G.pl){let p=0,u=0;for(const b of G.blds){if(b.owner!==o||b.dead||b.built<1)continue;const v=bpow(b.type,b.style);if(v>0)p+=b.emp>0?0:v*(.5+.5*b.hp/b.maxhp);else u-=v;if(b.annex)u-=ANNEX.pow;}G.pw[o]={p:Math.round(p),u};}}
 // ---- Nebel (nur Spieler) ----
 // Je Team eine Sicht-/Erkundungskarte (0.7); berechnet wird sie für Teams mit nebel-eingeschränkten Spielern und für das eigene Team
-function updateFog(){for(let tm=0;tm<2;tm++){const V=G.visT[tm],E=G.expT[tm];
+function updateFog(){for(let tm=0;tm<G.nTeams;tm++){const V=G.visT[tm],E=G.expT[tm];
  if(!G.pl.some(o=>TEAM(o)===tm&&G.fogP[o])&&TEAM(ME)!==tm)continue;V.fill(0);
  const mark=(cx,cy,r)=>{const r2=r*r;for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(MH-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(MW-1,Math.ceil(cx+r));x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2){V[idx(x,y)]=1;E[idx(x,y)]=1;}}};
  for(const u of G.units)if(TEAM(u.owner)===tm&&!u.inside)mark(u.x,u.y,UT[u.type].sight);
@@ -4512,7 +4841,7 @@ function wpnBase(u){const D=UT[u.type];if(u.type==='bollwerk'&&u.gauss){if(D.dep
 function turOf(u){const D=UT[u.type];if(u.type==='bollwerk'&&u.gauss)return (D.deploy&&u.dep!==0&&u.depT>0)?'bollwerkTDG':'bollwerkTG';if(D.deploy&&u.dep!==0&&u.depT>0)return D.tur?D.tur+'D':null;return D.tur&&D.upg&&G.res[u.owner].laserkan?D.tur+'L':D.tur;}
 function canProduce(o,type,inQ){const f=fOf(o);
  if(UT[type]){const D=UT[type];if(D.fac!==f)return false;if(D.haul)return false;if(D.hero&&(G.units.some(u=>u.owner===o&&u.type===type)||(!inQ&&queueOf(o,prodOf(type)).q.includes(type))))return false;if(D.crewCap&&!inQ&&crewFull(o,type))return false;return reqOk(o,D.req);}
- const B=BT[type];if(!B||!B.cat||!bavail(type,f))return false;if(!hasBuilt(o,'kern')&&type!=='kern')return false;if(B.one&&G.blds.some(b=>b.owner===o&&b.type===type))return false;return reqOk(o,B.req);}
+ const B=BT[type];if(!B||!B.cat||!bavail(type,f))return false;if(B.sw&&G.opts.noSW)return false;if(!hasBuilt(o,'kern')&&type!=='kern')return false;if(B.one&&G.blds.some(b=>b.owner===o&&b.type===type))return false;return reqOk(o,B.req);}
 // 0.11: höchstens YARD.maxPer Bautrupps je Bauhof (aufgebaut oder fahrend, auch bewaffnet); Warteschlange zählt mit
 function yardCount(o){let n=0;for(const b of G.blds)if(b.owner===o&&isYard(b))n++;for(const u of G.units)if(u.owner===o&&!u.dead&&UT[u.type].deploy&&UT[u.type].deploy.yard)n++;return n;}
 function crewCap(o){return YARD.maxPer*yardCount(o);}
@@ -4996,7 +5325,9 @@ function step(){
  G.blds=G.blds.filter(b=>{if(b.dead)G.byId.delete(b.id);return !b.dead;});
  G.wrecks=G.wrecks.filter(w=>{if(w.dead)G.byId.delete(w.id);return !w.dead;});
  G.sel=G.sel.filter(i=>G.byId.has(i)&&ent(i).owner===ME&&!ent(i).inside);
- if(((G.t*30)|0)%30===0&&G.t>2&&!G.opts.noEnd){const aA=teamAlive(0),aB=teamAlive(1);if(!aA||!aB){const mt=Math.max(0,TEAM(ME));endGame(mt===0?aA:aB);}}}
+ if(((G.t*30)|0)%30===0&&G.t>2&&!G.opts.noEnd){// 0.13: beliebig viele Teams – Ende, wenn höchstens ein Team übrig ist; Besiegte schauen weiter zu (Lockstep läuft weiter)
+  const at=new Set();for(const o of G.pl)if(alive(o))at.add(TEAM(o));const mt=Math.max(0,TEAM(ME));
+  if(at.size<=1)endGame(at.has(mt));else if(G.opts.lobby13&&G.pl.includes(ME)&&!at.has(mt)&&!G.defeated){G.defeated=true;msg(TX('lobby.besiegt_zuschauen'));}}}
 function teamAlive(t){return teamOf(t).some(alive);}
 // Nächster lebender Gegner (für KI-Ziele und Rückfall-Besitzer)
 function aiFoe(o){const es=G.pl.filter(e=>hostile(o,e));if(!es.length)return o===0?1:0;const s=G.startPos[o]||G.startPos[0];let best=es[0],bd=1e9;for(const e of es){if(!alive(e))continue;const p=G.startPos[e];const d=Math.hypot(p.x-s.x,p.y-s.y);if(d<bd){bd=d;best=e;}}return best;}
@@ -5132,8 +5463,8 @@ function aiPickUnit(o,f,prod,save,en,hold){
  }
  if(!opts.length)return null;let r=rnd()*opts.reduce((a,q)=>a+q.w,0);for(const q of opts){r-=q.w;if(r<=0)return q.t;}return opts[0].t;}
 function aiFillProd(o,f,prod,slots,save,en,hold){const Q=queueOf(o,prod);let g=0;while(Q.q.length<slots&&g++<slots){const t=aiPickUnit(o,f,prod,save,en,hold);if(!t||!startProd(o,t))break;}}
-function aiInit(){G.ais=[];const TK=[.5,0,0,.25,.75];
- for(const o of [1,0,3,4]){if(!G.pl.includes(o)||G.ctl[o]!=='ai')continue;const P=AIP[G.pdiff[o]]||AIP.normal;G.diffK[o]=P.k;G.ais.push({o,P,tk:TK[o],wave:P.wave,next:P.first,waves:0});}}
+function aiInit(){G.ais=[];const TK=[.5,0,0,.25,.75,.125,.375,.625,.875];// 0.13: Besitzer 5–8 für Lobby-Spiele
+ for(const o of [1,0,3,4,5,6,7,8]){if(!G.pl.includes(o)||G.ctl[o]!=='ai')continue;const P=AIP[G.pdiff[o]]||AIP.normal;G.diffK[o]=P.k;G.ais.push({o,P,tk:TK[o],wave:P.wave,next:P.first,waves:0});}}
 function aiBase(o){return G.blds.find(b=>b.owner===o&&b.type==='kern')||G.blds.find(b=>b.owner===o&&!BT[b.type].ruin);}
 function aiFindSpot(type,o){const B=BT[type],base=aiBase(o);if(!base)return null;const en=G.startPos[aiFoe(o)],f=fOf(o);let best=null,bs=1e9;
  const cands=[];
@@ -6482,8 +6813,8 @@ function drawEnts(c){const Z=G.zoom,t=G.t,L=[];
  for(const w of G.wrecks){if(!G.exp[idx(w.x|0,w.y|0)])continue;const[sx,sy]=w2s(w.x,w.y);if(!onScr(sx,sy))continue;L.push({d:w.x+w.y,f:()=>{const s=darkSpr(unitSpr(UM[w.model]?w.model:'wrack',w.fac,w.face,0));drawSpr(c,s,sx,sy,Z);if(w.drop==='gauss'){c.save();c.globalCompositeOperation='lighter';glow(c,sx,sy-8*Z,16*Z,'80,200,255',.35+.15*Math.sin(t*6));c.restore();}if((w.loot>0||w.drop==='gauss')&&(t*2|0)%3===0){c.fillStyle='rgba(60,230,210,.85)';c.fillRect(sx-1,sy-6*Z,2,2);}}});}
  for(const k of G.corpses){if(G.opts.fog&&!G.vis[idx(k.x|0,k.y|0)])continue;const[sx,sy]=w2s(k.x,k.y);if(!onScr(sx,sy))continue;L.push({d:k.x+k.y-.3,f:()=>{const a=Math.min(1,(6-(G.t-k.t))/2);c.globalAlpha=a;c.fillStyle='rgba(20,8,6,.8)';c.beginPath();c.ellipse(sx,sy,8*Z,3.5*Z,0,0,7);c.fill();c.fillStyle='#3a3430';c.fillRect(sx-5*Z,sy-2*Z,10*Z,2.5*Z);
    if(k.chip){const e=G.t-k.t;const on=e<1.6&&Math.sin(e*40)>(e-1)*1.2;if(on){c.save();c.globalCompositeOperation='lighter';glow(c,sx+3*Z,sy-2*Z,6*Z*(1.6-e),'255,40,20',.9);c.restore();}}c.globalAlpha=1;}});}
- for(const b of G.blds){if(!seenBy0(b))continue;const[sx,sy]=w2s(b.tx,b.ty);if(!onScr(sx,sy,200))continue;L.push({d:b.tx+b.ty+b.w+b.h-1.6,f:()=>drawBld(c,b,sx,sy)});}
- for(const u of G.units){if(u.inside||!seenBy0(u))continue;const vp=typeof exitVisPos==='function'?exitVisPos(u):null;const[sx,sy]=vp?w2s(vp[0],vp[1]):w2s(u.x,u.y);if(!onScr(sx,sy))continue;L.push({d:vp?vp[0]+vp[1]:u.x+u.y,f:()=>{drawUnit(c,u,sx,sy);if(u.tu||u.bf)drawUnit08(c,u);}});}
+ for(const b of G.blds){if(!seenBy0(b))continue;const[sx,sy]=w2s(b.tx,b.ty);if(!onScr(sx,sy,200))continue;L.push({d:b.tx+b.ty+b.w+b.h-1.6,f:()=>{if(G.pcol)ownerMark(c,b);drawBld(c,b,sx,sy);}});}
+ for(const u of G.units){if(u.inside||!seenBy0(u))continue;const vp=typeof exitVisPos==='function'?exitVisPos(u):null;const[sx,sy]=vp?w2s(vp[0],vp[1]):w2s(u.x,u.y);if(!onScr(sx,sy))continue;L.push({d:vp?vp[0]+vp[1]:u.x+u.y,f:()=>{if(G.pcol)ownerMark(c,u,vp);drawUnit(c,u,sx,sy);if(u.tu||u.bf)drawUnit08(c,u);}});}
  L.sort((a,b)=>a.d-b.d);for(const e of L)e.f();}
 // 0.11b: Ausgangspfeil an der gedrehten Seite (Bau-Vorschau + ausgewählte Produktionsgebäude)
 function drawExitArrow(c,tx,ty,w,h,rot,col,a){const d=ROT_DIRS[rot],Z=G.zoom,cx=tx+w/2+d[0]*w/2,cy=ty+h/2+d[1]*h/2,L=1.7,p=(G.t*1.6)%1;
@@ -6756,12 +7087,12 @@ function drawHero(c){const Z=G.zoom,t=G.t;c.save();c.globalCompositeOperation='l
  c.restore();}
 // ---- Minikarte ----
 const MMW=210,MMH=110;
-function renderMini(){if(!G)return;const c=mmc;c.fillStyle='#000';c.fillRect(0,0,MMW,MMH);const on=hasBuilt(0,'radar')&&!lowPower(0);
+function renderMini(){if(!G)return;const c=mmc;c.fillStyle='#000';c.fillRect(0,0,MMW,MMH);const RO=G.pl.includes(ME)?ME:0,on=hasBuilt(RO,'radar')&&!lowPower(RO);
  if(!on){c.fillStyle='#333';c.font='11px sans-serif';c.textAlign='center';c.fillText(TX('render.radar_funkmast_noetig'),MMW/2,MMH/2);return;}
  const kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);
  for(let y=0;y<MH;y+=1)for(let x=0;x<MW;x+=1){const i=idx(x,y);if(G.opts.fog&&!G.exp[i])continue;const t=G.ter[i];c.fillStyle=(G.rich&&G.rich[i])?'#d4a020':G.ore[i]?'#2a8a80':t===3?'#121a20':t?'#3a3632':'#2a2826';c.fillRect(isoX(x,y)*kx,isoY(x,y)*ky,3,2);}
- for(const b of G.blds){if(!seenBy0(b))continue;c.fillStyle=b.owner===2?'#777':FAC[fOf(b.owner)].col;c.fillRect(isoX(b.x,b.y)*kx-2,isoY(b.x,b.y)*ky-1,4,3);}
- for(const u of G.units){if(u.inside||!seenBy0(u))continue;c.fillStyle=(u.owner===ME||(UT[u.type].spy&&u.disg&&hostile(u.owner,ME)))?'#fff':allied(u.owner,ME)?'#9fe0ff':FAC[fOf(u.owner)].col;c.fillRect(isoX(u.x,u.y)*kx-1,isoY(u.x,u.y)*ky-1,2,2);}
+ for(const b of G.blds){if(!seenBy0(b))continue;c.fillStyle=b.owner===2?'#777':G.pcol?pColor(b.owner):FAC[fOf(b.owner)].col;c.fillRect(isoX(b.x,b.y)*kx-2,isoY(b.x,b.y)*ky-1,4,3);}
+ for(const u of G.units){if(u.inside||!seenBy0(u))continue;c.fillStyle=(u.owner===ME||(UT[u.type].spy&&u.disg&&hostile(u.owner,ME)))?'#fff':G.pcol?pColor(u.owner):allied(u.owner,ME)?'#9fe0ff':FAC[fOf(u.owner)].col;c.fillRect(isoX(u.x,u.y)*kx-1,isoY(u.x,u.y)*ky-1,2,2);}
  c.strokeStyle='#ddd';c.strokeRect(G.cam.x*kx,G.cam.y*ky,VW/G.zoom*kx,VH/G.zoom*ky);}
 
 // ---- 0.8: sichtbare Aufrüstungen (Widerstands-Fahrzeuge) und aktive Fähigkeiten ----
@@ -6799,6 +7130,13 @@ function drawYardCranes(c){const Z=G.zoom,t=G.t;
   c.strokeStyle='rgba(150,160,170,.8)';c.lineWidth=.8*Z;c.beginPath();c.moveTo(tip[0]+1*Z,tip[1]);c.lineTo(gx+1*Z,gy-11*BZ*Z);c.stroke();
   drawSpr(c,s,gx,gy,Z);if(cr&&cr.k==='w'&&Math.sin(t*17)>.3)glow(c,gx,gy+4*Z,14*Z,'255,190,90',.5);}
  for(const e of [...G.units,...G.blds])if(e.mreg&&t-e.mreg<.9&&fOf(e.owner)==='mas'&&(!G.opts.fog||e.owner===ME||seenBy0(e))){const[x,y]=w2s(e.x,e.y,e.kind==='b'?30:14);const k=(t-e.mreg)/.9;c.fillStyle=`rgba(${ACC.mas},${.55*(1-k)})`;c.font='bold '+(9*Z|0)+'px sans-serif';c.textAlign='center';c.fillText('+',x,y-k*10*Z);}}
+
+// ===== Darstellung 0.13: Spielerfarben (Lobby-Spiele). Die Fraktionsgrafik bleibt, die Farbe kommt als Bodenring + Minimap dazu =====
+function pColor(o){const i=G.pcol&&G.pcol[o];return i!==undefined&&PLAYER_COLORS[i]?PLAYER_COLORS[i].hex:'#888';}
+function ownerMark(c,e,vp){if(!isP(e.owner)||e.owner===NEU)return;const Z=G.zoom;let x,y,rx,ry;
+ if(e.kind==='b'){[x,y]=w2s(e.x,e.y);rx=(e.w+e.h)*17*Z;ry=rx*.5;}
+ else{const p=vp||[e.x,e.y];[x,y]=w2s(p[0],p[1]);const s=(UT[e.type].sz||1)*(UT[e.type].cat==='inf'?7:12);rx=s*Z;ry=s*.5*Z;}
+ c.save();c.strokeStyle=pColor(e.owner);c.globalAlpha=e.kind==='b'?.55:.85;c.lineWidth=Math.max(1.5,(e.kind==='b'?2.5:2)*Z);c.beginPath();c.ellipse(x,y,rx,ry,0,0,6.2832);c.stroke();c.restore();}
 
 // ===== Kaltfront 0.11b – Arbeitsanimationen (nur Darstellung, keine Simulation) =====
 // Fahrzeuggebäude (Werkstatt/Schrottwerkstatt bzw. Maschinenwerk/Koloss-Werft) animieren nur, solange sie produzieren;
@@ -7040,8 +7378,8 @@ let lastSfx={};const _sfx=sfx;sfx=function(k){const n=performance.now();if(lastS
 function start(opts){
  opts=Object.assign({faction:'mas',diff:'normal',seed:(Math.random()*1e9)|0,fog:true,manual:false,mode:'mittel',map:MAP_DEF,size:SIZE_DEF},opts||{});if(!MAPS[opts.map])opts.map=MAP_DEF;if(!MAP_SIZES[opts.size])opts.size=SIZE_DEF;setMapSize(MAP_SIZES[opts.size].n);const SM=START_MODES[opts.mode]||START_MODES.mittel;
  ME=opts.me!==undefined?opts.me:0;
- const pf=opts.faction,af=pf==='mas'?'men':'mas';const myF=TEAM(ME)===1?af:pf,foeF=myF==='mas'?'men':'mas';const th=opts.themes||{};const TR=resolveThemes(THEMES[th.p]?th.p:THEME_DEF[myF],THEMES[th.a]?th.a:THEME_DEF[foeF]);applyThemes({[myF]:TR.p,[foeF]:TR.a});
- later.length=0;newState(opts);genMap(opts.seed);AMB.init=false;DARK.clear&&DARK.clear();
+ const pf=opts.faction,af=pf==='mas'?'men':'mas';const myF=opts.lobby13?(((opts.players||[]).find(p=>p.o===ME)||{}).fac||pf):(ME===1||ME===4?af:pf),foeF=myF==='mas'?'men':'mas';const th=opts.themes||{};const TR=resolveThemes(THEMES[th.p]?th.p:THEME_DEF[myF],THEMES[th.a]?th.a:THEME_DEF[foeF]);applyThemes({[myF]:TR.p,[foeF]:TR.a});
+ later.length=0;newState(opts);genMap(opts.seed);assignSpots();AMB.init=false;DARK.clear&&DARK.clear();
  for(const o of G.pl){const s=G.startPos[o],f=fOf(o);const k=addBuilding('kern',s.x-1,s.y-1,o,true);finishBld(k);
   G.cred[o]+=SM.cred;const used=new Set();SM.units[f].forEach((t,i)=>{const big=UT[t].cat==='veh';let p=nearestWalk(Math.floor(s.x+2+(i%4)*(big?1.2:.8)),Math.floor(s.y+2+(i/4|0)),10);for(let r=0;r<8&&p&&used.has(p+'')&&big;r++)p=nearestWalk(p[0]+1,p[1]+(r&1),10);if(big&&p)used.add(p+'');const x=p?p[0]+.5:s.x+2.5,y=p?p[1]+.5:s.y+2.5;addUnit(t,o,x+(big?0:(i%2)*.3),y+(big?0:((i>>1)%2)*.3));});}
  G.startMode=opts.mode;G.themes={p:TR.p,a:TR.a,shifted:TR.shifted};
@@ -7635,7 +7973,35 @@ function initI18nUi(){langSelects();initFacInfo();
   if(ctlIsOpen())ctlRender();fiHide();if(typeof lobbyRender==='function'&&!$('#lobby').classList.contains('hidden'))lobbyRender();
   sideSig='';selSig='';uwSig='';bwSig='';gbSig='';if(G){buildSide(true);updateSide();}if(typeof netBar==='function')netBar();});}
 
-// ===== Netzwerk 0.7: austauschbarer Transport, Lobby (Raumcode) und deterministischer Lockstep =====
+// ===== Netzwerk 0.13: Umgebung (Browser oder Discord-Activity) und Relais-Daten =====
+// DATEN: Relais-Broker (öffentliche MQTT-über-WebSocket-Server, kostenlos, ohne Konto). Reihenfolge = Priorität.
+//  prefix = URL-Mapping im Discord Developer Portal (Activities → URL Mappings): PREFIX → TARGET (host).
+//  Neuer Broker: Eintrag ergänzen + Mapping im Portal anlegen. Alle Spieler probieren dieselbe Reihenfolge.
+const NET_RELAYS=[
+ {id:'tbmq',host:'demo.tbmq.io',path:'/mqtt',user:'demo',prefix:'/mqtt-tbmq'},
+ {id:'eclipse',host:'mqtt.eclipseprojects.io',path:'/mqtt',prefix:'/mqtt-eclipse'}];
+// PeerJS-Vermittler (WebRTC-Signalisierung) – in Discord über das Mapping /peerjs → 0.peerjs.com
+const NET_PEERJS={host:'0.peerjs.com',prefix:'/peerjs'};
+// Transport-Reihenfolge je Umgebung und Rolle (erster erreichbarer gewinnt; Gast probiert bei „Raum nicht gefunden“ den nächsten)
+const NET_ORDER={browser:{host:['peerjs','relay'],guest:['peerjs','relay']},discord:{host:['relay','peerjs'],guest:['relay','peerjs']}};
+const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalThis.KALTFRONT_DISCORD||{};
+ const discord=q.has('frame_id')||!!D.active,instanceId=String(q.get('instance_id')||D.instanceId||'');
+ const proxied=p=>(location.protocol==='http:'?'ws:':'wss:')+'//'+location.host+p;
+ const E={discord,instanceId,channelId:q.get('channel_id')||'',guildId:q.get('guild_id')||'',forced:q.get('net')||'',
+  relays(){return NET_RELAYS.map(R=>Object.assign({},R,{url:discord?proxied(R.prefix+R.path):'wss://'+R.host+R.path}));},
+  // PeerJS-Optionen: in Discord direkt auf den Discord-Proxy zeigen (kein Umweg über CSP-blockierte Fremdadressen)
+  peerOpts(){if(!discord)return{};const sec=location.protocol!=='http:';return{host:location.hostname,port:+location.port||(sec?443:80),secure:sec,path:NET_PEERJS.prefix+'/'};},
+  order(role){if(E.forced&&TRANSPORTS[E.forced])return[E.forced];return NET_ORDER[discord?'discord':'browser'][role==='host'?'host':'guest'].filter(k=>TRANSPORTS[k]);},
+  // Raumcode aus der Discord-Instanz: alle in derselben Activity-Runde bekommen denselben Code
+  instanceCode(){if(!instanceId)return'';const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let h1=0x811c9dc5,h2=0x9747b28c;
+   for(let i=0;i<instanceId.length;i++){const c=instanceId.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^c,0x5bd1e995)^(h2>>>15);}
+   let s='';for(let i=0;i<6;i++){const v=(i<3?h1>>>(i*10):h2>>>((i-3)*10))&1023;s+=A[v%32];}return s;},
+  mappings(){return[{prefix:NET_PEERJS.prefix,target:NET_PEERJS.host}].concat(NET_RELAYS.map(R=>({prefix:R.prefix,target:R.host})));}};
+ // Sicherheitsnetz: Discord-SDK patchUrlMappings für alles, was doch noch die Originaladresse benutzt (z. B. PeerJS-ID-Abruf)
+ if(discord&&!q.has('nopatch')){try{const S=globalThis.DiscordEmbeddedAppSDK;if(S&&S.patchUrlMappings){S.patchUrlMappings(E.mappings());E.patched=true;}}catch(e){console.warn('patchUrlMappings',e);}}
+ return E;})();
+
+// ===== Netzwerk 0.7 (0.13: + RelayTransport, Rückfallkette, Discord-Runde – siehe net-env/net-mqtt/net-relay-0.13.js): austauschbarer Transport, Lobby (Raumcode) und deterministischer Lockstep =====
 //
 // SCHICHTEN
 //  1) Transport  – reine Nachrichtenleitung zwischen Browsern. Schnittstelle (jede Implementierung gleich):
@@ -7647,12 +8013,13 @@ function initI18nUi(){langSelects();initFacInfo();
 //     und LocalTransport (BroadcastChannel, nur gleicher Browser – für Tests ohne Internet, ?net=local).
 //     Ein eigener Server (z. B. WebSocket-Relay) wird später als dritte Klasse mit genau dieser Schnittstelle ergänzt
 //     und in TRANSPORTS eingetragen – Lobby und Lockstep bleiben unverändert.
-//  2) Lobby      – Raum anlegen/beitreten, Plätze (Mensch/KI/leer), Modus, Fraktion; Gastgeber startet.
+//  2) Lobby      – (0.13: net-lobby-0.13.js) bis 8 Plätze offen/zu/Mensch/KI, Fraktion/Farbe/Team je Spieler, Bereit, Chat; Gastgeber startet.
+//     TOPOLOGIE: Stern – jeder Gast ist nur mit dem Gastgeber verbunden; der Gastgeber verteilt Lobby-Zustand und Lockstep-Frames.
 //  3) Lockstep   – Gastgeber ist Taktgeber: sammelt Kommandos aller Menschen, versiegelt je Simulations-Tick einen
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=8,GAME_VER='0.12',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=9,GAME_VER='0.13',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
 function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);(globalThis.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=(globalThis.Math.random()*1e9)|0;return a;}}).getRandomValues(r);let s='';for(const x of r)s+=A[x%A.length];return s;}
 class BaseTransport{constructor(){this.h={msg:[],peer:[],err:[]};this.selfId='';this.code='';}
@@ -7664,13 +8031,13 @@ class PeerTransport extends BaseTransport{constructor(){super();this.kind='peerj
   this.role=role;return new Promise((res,rej)=>{let done=false;const fail=t=>{if(!done){done=true;rej(new Error(t));}else this._err(t);};
    const tm=setTimeout(()=>fail(role==='host'?TX('net.vermittlungsdienst_nicht_erreichbar_zeitueberschreitung'):TX('net.keine_verbindung_zum_raum')),20000);
    const ok=v=>{if(!done){done=true;clearTimeout(tm);res(v);}};
-   const tryHost=(n)=>{const c=code||roomCode();const p=new PJ(ROOM_PREFIX+c,{debug:1});this.peer=p;
+   const tryHost=(n)=>{const c=code||roomCode();const p=new PJ(ROOM_PREFIX+c,Object.assign({debug:1},NETENV.peerOpts()));this.peer=p;
     p.on('open',id=>{this.selfId=id;this.code=c;ok({code:c,selfId:id});});
     p.on('connection',cn=>this._wire(cn));
     p.on('error',e=>{if(e&&e.type==='unavailable-id'&&!code&&n<4){p.destroy();tryHost(n+1);return;}fail(peerErr(e));});
     p.on('disconnected',()=>{if(done&&!this.closed)try{p.reconnect();}catch(_){}});};
    if(role==='host'){tryHost(0);return;}
-   const p=new PJ({debug:1});this.peer=p;this.code=code;
+   const p=new PJ(Object.assign({debug:1},NETENV.peerOpts()));this.peer=p;this.code=code;
    p.on('open',id=>{this.selfId=id;const cn=p.connect(ROOM_PREFIX+code,{reliable:true,serialization:'json'});this._wire(cn,()=>ok({code,selfId:id}));});
    p.on('error',e=>fail(peerErr(e)));});}
  _wire(cn,onOpen){const id=cn.peer;cn.on('open',()=>{this.conns.set(id,cn);this._peer('join',id);if(onOpen)onOpen();});
@@ -7693,7 +8060,13 @@ class LocalTransport extends BaseTransport{constructor(){super();this.kind='loca
  send(m,to){if(!this.bc)return;if(to!==undefined)this.bc.postMessage({from:this.selfId,to,m});else for(const p of this.peers)this.bc.postMessage({from:this.selfId,to:p,m});}
  disconnect(){if(this.bc){try{this.bc.postMessage({sys:'bye',from:this.selfId});this.bc.close();}catch(_){}this.bc=null;}}}
 const TRANSPORTS={peerjs:()=>new PeerTransport(),local:()=>new LocalTransport()};
-function makeTransport(){const q=new URLSearchParams(location.search).get('net');return (TRANSPORTS[q]||TRANSPORTS.peerjs)();}
+function makeTransport(kind){const q=new URLSearchParams(location.search).get('net');return (TRANSPORTS[kind]||TRANSPORTS[q]||TRANSPORTS.peerjs)();}
+// 0.13: Verbindungsaufbau mit Rückfallkette (Reihenfolge aus NETENV.order: Browser zuerst PeerJS, Discord zuerst Relais)
+async function netConnect(role,code){const errs=[],cancel=()=>{const e=new Error('cancel');e.cancel=true;return e;};
+ for(const k of NETENV.order(role)){if(LOBBY.role!==role)throw cancel();const tr=makeTransport(k);LOBBY.tr=tr;let r;
+  try{r=await tr.connect(role,code);}catch(e){errs.push(e.message);try{tr.disconnect();}catch(_){}continue;}
+  if(LOBBY.role!==role||LOBBY.tr!==tr){try{tr.disconnect();}catch(_){}throw cancel();}return{tr,r};}
+ if(LOBBY.role!==role)throw cancel();LOBBY.tr=null;const nf=TX('net.raum_nicht_gefunden_code');throw new Error(errs.includes(nf)?nf:errs[0]||TX('net.netzwerkfehler'));}
 
 // ---- Prüfsumme des Simulationszustands (FNV-1a über Bits der Zahlen) ----
 const _hf=new Float64Array(1),_hu=new Uint32Array(_hf.buffer);
@@ -7743,7 +8116,7 @@ class NetSession{
    if(!this.started){this.waiting=TX('net.warte_auf_mitspieler_laden');netBar();return;}}
   else if(now-this.lastHost>NET_TIMEOUT){this.hostLost(TX('net.verbindung_zum_gastgeber_verloren'));return;}
   if(G.over){this.acc=0;return;}
-  this.acc=Math.min(this.acc+dt,.5);let n=0,wait=false;
+  this.acc=Math.min(this.acc+dt*(G.opts.gspeed||1),.5);let n=0,wait=false;
   while(n<12){const t=this.tick+1;
    if(this.role==='host'){if(this.acc<DT)break;let minAck=Infinity;for(const g of this.guests.values())if(!g.gone)minAck=Math.min(minAck,g.ack||0);if(t-minAck>NET_LEAD){wait=TX('net.warte_auf_mitspieler');break;}
     const ft=t+NET_DELAY,c=this.pending.splice(0);this.frames.set(ft,c);this.tr.send({v:NET_V,k:'f',t:ft,c});this.acc-=DT;this.execTick(t);n++;}
@@ -7759,77 +8132,293 @@ class NetSession{
  status(){return{role:this.role,me:this.me,tick:this.tick,desync:this.desync,checked:this.checked,lost:this.lost,waiting:this.waiting,rtt:this.rtt,started:this.started,transport:this.tr.kind,code:this.tr.code};}}
 // Systemkommandos (vom Gastgeber versiegelt, also überall im selben Tick): Platz an die KI übergeben
 function sysCmd(k,a){if(k==='_drop'&&G.pl.includes(a.o)&&G.ctl[a.o]==='human'){G.ctl[a.o]='ai';G.pdiff[a.o]='normal';const P=AIP.normal;G.diffK[a.o]=1;G.ais.push({o:a.o,P,tk:0,wave:P.wave,next:G.t+60,waves:0});if(a.o!==ME)msg(slotName(a.o)+TX('net.wird_jetzt_vom_computer'));}}
-function slotName(o){return ({0:TX('net.team_a_platz_1'),3:TX('net.team_a_platz_2'),1:TX('net.team_b_platz_1'),4:TX('net.team_b_platz_2')})[o]||(TX('net.platz')+o);}
+function slotName(o){if(G&&G.pname&&G.pname[o])return G.pname[o];const k=SLOT_OWNERS.indexOf(o);if(G&&G.opts&&G.opts.lobby13&&k>=0)return TX('net.platz')+(k+1);return ({0:TX('net.team_a_platz_1'),3:TX('net.team_a_platz_2'),1:TX('net.team_b_platz_1'),4:TX('net.team_b_platz_2')})[o]||(TX('net.platz')+o);}
 function netBar(){const el=document.getElementById('netbar');if(!el)return;const N=G&&G.net;if(!N){el.classList.add('hidden');return;}el.classList.remove('hidden');
- const S=N.status();let t=TX('net.online_raum')+S.code+' · '+slotName(S.me)+(S.rtt?' · '+S.rtt+' ms':'');
+ const S=N.status();let t=TX('net.online_raum')+S.code+' · '+slotName(S.me)+(S.rtt?' · '+S.rtt+' ms':'')+(S.transport==='relay'?' · '+TX('net.relais_kurz'):'');
  if(S.waiting)t+=' · '+S.waiting;if(S.lost)t=TX('net.verbindung_getrennt')+S.lost;if(S.desync)t+=TX('net.desync_bei_tick')+S.desync.t+' ('+S.desync.why+')';
  el.textContent=t;el.classList.toggle('warn',!!(S.desync||S.lost||S.waiting));}
 function showNetLost(why){const o=document.getElementById('netlost');if(!o)return;document.getElementById('netlost-t').textContent=why;o.classList.remove('hidden');}
 
-// ---- Lobby (Raumverwaltung über einen beliebigen Transport) ----
-const MODES_MP={'1v1':{get name(){return TX('net.1_gegen_1')},slots:{0:'human',1:'human',3:'none',4:'none'}},koop:{get name(){return TX('net.koop_gegen_ki')},slots:{0:'human',3:'human',1:'ai',4:'ai'}},'2v2':{get name(){return TX('net.2_gegen_2')},slots:{0:'human',3:'human',1:'human',4:'human'}}};
+// ---- Lobby: siehe net-lobby-0.13.js ----
+
+// ===== Lobby 0.13 (AoE-artig): bis 8 Plätze, Fraktion/Farbe/Team je Spieler, Gastgeber-Einstellungen, Bereit, Chat =====
+// Logik + Protokoll hier, Daten in data-lobby-0.13.js, Darstellung in lobbyRender (unten). Transport beliebig (net.js).
+// TOPOLOGIE: Stern. Gäste reden nur mit dem Gastgeber; er hält den Raumzustand (LOBBY.room) und schickt ihn an alle.
+// NACHRICHTEN Gast→Gastgeber: hello{game,name} · pset{fac?,col?,team?} · ready{r} · chat{t} · bye
+//             Gastgeber→Gast: welcome{o} · room{room,o} · start{cfg,o} · reject{wk} (o = Platzindex 0…7)
 const LOBBY={tr:null,role:null,room:null,me:null,guests:new Map(),err:''};
-function lobbyDefaults(){return{mode:'1v1',fac:'mas',fog:true,smode:'mittel',map:MAP_DEF,size:SIZE_DEF,slots:{0:{ctl:'human',who:'host',name:''},1:{ctl:'human'},3:{ctl:'none'},4:{ctl:'none'}},game:GAME_VER};}
+const lbEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lobbyDefaults(){const slots=[];for(let i=0;i<LOBBY_MAX;i++)slots.push({st:i===0?'open':i===1?'open':'closed',fac:'zufall',col:i,team:0,diff:'normal',ready:false});
+ slots[0].who='host';return{map:MAP_DEF,size:SIZE_DEF,smode:'mittel',cred:'standard',speed:'normal',sw:true,fog:true,slots,chat:[],game:GAME_VER};}
 function lobbyName(){const v=(document.getElementById('lb-name')||{}).value||'';return v.trim().slice(0,16)||TX('net.spieler_2');}
-async function lobbyHost(){lobbyLeave(true);LOBBY.role='host';LOBBY.err='';LOBBY.status=TX('net.verbinde_mit_vermittlungsdienst');lobbyRender();const tr=makeTransport();LOBBY.tr=tr;
- try{const r=await tr.connect('host');LOBBY.room=Object.assign(lobbyDefaults(),{code:r.code});LOBBY.room.slots[0].name=lobbyName();LOBBY.me=0;LOBBY.status=TX('net.raum_offen_code_an');}
- catch(e){LOBBY.err=e.message;LOBBY.role=null;LOBBY.tr=null;try{tr.disconnect();}catch(_){}lobbyRender();return;}
- tr.onMessage((m,from)=>lobbyHostMsg(m,from));tr.onPeer((ev,id)=>{if(ev==='leave'&&LOBBY.guests.has(id)){const g=LOBBY.guests.get(id);LOBBY.guests.delete(id);if(g.o!==undefined)lobbyFreeSlot(g.o);lobbyBroadcast();}});tr.onError(t=>{LOBBY.err=t;lobbyRender();});lobbyRender();}
-function lobbyFreeSlot(o){const s=LOBBY.room.slots[o];if(s){delete s.who;delete s.name;}}
-function lobbyHostMsg(m,from){if(!LOBBY.room||!m)return;
- if(m.k==='hello'){if(m.v!==NET_V||m.game!==GAME_VER){LOBBY.tr.send({v:NET_V,k:'reject',why:TX('net.versionen_passen_nicht_gastgeber')+GAME_VER+TX('net.protokoll')+NET_V+').',wk:'ver',wa:[GAME_VER,NET_V]},from);return;}
-  const o=lobbySeat(from);LOBBY.guests.set(from,{o,name:String(m.name||TX('net.spieler_2')).slice(0,16)});if(o!==undefined){LOBBY.room.slots[o].who=from;LOBBY.room.slots[o].name=LOBBY.guests.get(from).name;}
-  LOBBY.tr.send({v:NET_V,k:'welcome',o:o===undefined?null:o},from);lobbyBroadcast();}
- else if(m.k==='bye'&&LOBBY.guests.has(from)){const g=LOBBY.guests.get(from);LOBBY.guests.delete(from);if(g.o!==undefined)lobbyFreeSlot(g.o);lobbyBroadcast();}}
-function lobbySeat(id){for(const o of [1,3,4]){const s=LOBBY.room.slots[o];if(s.ctl==='human'&&!s.who)return o;}return undefined;}
-function lobbyReseat(){const R=LOBBY.room;for(const o of [1,3,4]){delete R.slots[o].who;delete R.slots[o].name;}for(const [id,g] of LOBBY.guests){g.o=lobbySeat(id);if(g.o!==undefined){R.slots[g.o].who=id;R.slots[g.o].name=g.name;}}}
-function lobbyBroadcast(){if(LOBBY.role!=='host'||!LOBBY.room)return;for(const [id,g] of LOBBY.guests)LOBBY.tr.send({v:NET_V,k:'room',room:LOBBY.room,o:g.o===undefined?null:g.o},id);lobbyRender();}
-function lobbySet(k,v){const R=LOBBY.room;if(LOBBY.role!=='host'||!R)return;
- if(k==='mode'&&MODES_MP[v]){R.mode=v;for(const o of [1,3,4])R.slots[o]={ctl:MODES_MP[v].slots[o],diff:R.slots[o].diff};lobbyReseat();}
- else if(k==='slot'){const [o,c]=v;if(o===0)return;const s=R.slots[o];const [ctl,diff]=c.split(':');s.ctl=ctl;s.diff=diff||undefined;lobbyReseat();}
- else R[k]=v;lobbyBroadcast();}
+const lbHuman=s=>s.st==='open'&&!!s.who,lbPlays=s=>lbHuman(s)||s.st==='ai';
+// ---- Verbindungsaufbau (Rückfallkette aus net.js) ----
+async function lobbyHost(){lobbyLeave(true);LOBBY.role='host';LOBBY.err='';LOBBY.status=TX('net.verbinde_mit_vermittlungsdienst');lobbyRender();let tr,r;
+ try{({tr,r}=await netConnect('host'));}catch(e){if(e.cancel)return;LOBBY.err=e.message;LOBBY.role=null;LOBBY.tr=null;lobbyRender();return;}
+ lobbyOpened(tr,r);}
+function lobbyOpened(tr,r,discord){LOBBY.tr=tr;LOBBY.role='host';LOBBY.room=Object.assign(lobbyDefaults(),{code:r.code});
+ if(discord)for(const S of LOBBY.room.slots)S.st='open';// Discord-Runde: alle Plätze offen, damit jeder aus dem Sprachkanal automatisch hineinkommt
+LOBBY.room.slots[0].name=lobbyName();LOBBY.me=0;LOBBY.status=TX('net.raum_offen_code_an');
+ tr.onMessage((m,from)=>lobbyHostMsg(m,from));tr.onPeer((ev,id)=>{if(ev==='leave'&&LOBBY.guests.has(id))lobbyGone(id);});tr.onError(t=>{LOBBY.err=t;lobbyRender();});lobbyRender();}
 async function lobbyJoin(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){LOBBY.err=TX('net.bitte_einen_gueltigen_raumcode');lobbyRender();return;}
- lobbyLeave(true);LOBBY.role='guest';LOBBY.err='';LOBBY.status=TX('net.verbinde_mit_raum')+code+' …';lobbyRender();const tr=makeTransport();LOBBY.tr=tr;
- tr.onMessage((m,from)=>lobbyGuestMsg(m,from));tr.onPeer((ev)=>{if(ev==='leave'&&LOBBY.role==='guest'&&!(G&&G.net)){LOBBY.err=TX('net.der_gastgeber_hat_den');LOBBY.room=null;lobbyRender();}});tr.onError(t=>{LOBBY.err=t;lobbyRender();});
- try{await tr.connect('guest',code);tr.send({v:NET_V,k:'hello',game:GAME_VER,name:lobbyName()});LOBBY.status=TX('net.verbunden_warte_auf_gastgeber');LOBBY.code=code;}
- catch(e){LOBBY.err=e.message;LOBBY.role=null;LOBBY.tr=null;try{tr.disconnect();}catch(_){}}lobbyRender();}
-function lobbyGuestMsg(m,from){if(!m)return;if(m.v!==NET_V){LOBBY.err=TX('net.protokollversion_passt_nicht');lobbyRender();return;}
- if(m.k==='reject'){LOBBY.err=m.wk==='ver'&&m.wa?TX('net.versionen_passen_nicht_gastgeber')+m.wa[0]+TX('net.protokoll')+m.wa[1]+').':m.wk==='full'?TX('net.kein_platz_in_diesem'):(m.why||TX('net.abgewiesen'));lobbyLeave(true);lobbyRender();}
- else if(m.k==='welcome'||m.k==='room'){if(m.room)LOBBY.room=Object.assign({code:LOBBY.code},m.room);LOBBY.me=m.o;LOBBY.status=m.o===null?TX('net.kein_freier_platz_in'):TX('net.bereit_der_gastgeber_startet');lobbyRender();}
- else if(m.k==='start'){lobbyStartGame(m.cfg,m.o);}}
-function lobbyPlayers(){const R=LOBBY.room,P=[];for(const o of [0,1,3,4]){const s=R.slots[o];if(!s||s.ctl==='none')continue;
-  if(s.ctl==='human'&&(o===0||s.who))P.push({o,ctl:'human'});else P.push({o,ctl:'ai',diff:s.diff||'normal'});}return P;}
-function lobbyStart(){const R=LOBBY.room;if(LOBBY.role!=='host'||!R)return;const P=lobbyPlayers();
- if(!P.some(p=>TEAM(p.o)===0)||!P.some(p=>TEAM(p.o)===1)){LOBBY.err=TX('net.beide_teams_brauchen_mindestens');lobbyRender();return;}
- const cfg={seed:(globalThis.Math.random()*1e9)|0,faction:R.fac,fog:!!R.fog,mode:R.smode,map:MAPS[R.map]?R.map:MAP_DEF,size:MAP_SIZES[R.size]?R.size:SIZE_DEF,players:P,net:true};
- for(const [id,g] of LOBBY.guests){if(g.o!==undefined&&P.some(p=>p.o===g.o&&p.ctl==='human'))LOBBY.tr.send({v:NET_V,k:'start',cfg,o:g.o},id);else LOBBY.tr.send({v:NET_V,k:'reject',why:TX('net.kein_platz_in_diesem'),wk:'full'},id);}
+ lobbyLeave(true);LOBBY.role='guest';LOBBY.err='';LOBBY.status=TX('net.verbinde_mit_raum')+code+' …';lobbyRender();let tr;
+ try{({tr}=await netConnect('guest',code));}catch(e){if(e.cancel)return;LOBBY.err=e.message;LOBBY.role=null;LOBBY.tr=null;lobbyRender();return;}
+ lobbyJoined(tr,code);}
+function lobbyJoined(tr,code){LOBBY.tr=tr;LOBBY.role='guest';
+ tr.onMessage((m,from)=>lobbyGuestMsg(m,from));tr.onPeer(ev=>{if(ev==='leave'&&LOBBY.role==='guest'&&!(G&&G.net)){LOBBY.err=TX('net.der_gastgeber_hat_den');LOBBY.room=null;lobbyRender();}});tr.onError(t=>{LOBBY.err=t;lobbyRender();});
+ const hello={v:NET_V,k:'hello',game:GAME_VER,name:lobbyName()};tr.send(hello);
+ // Hallo wiederholen, bis der Gastgeber antwortet (sein Raum kann beim gleichzeitigen Eröffnen noch im Aufbau sein)
+ let n=0;const iv=setInterval(()=>{if(LOBBY.tr!==tr||LOBBY.me!=null||LOBBY.role!=='guest'||++n>12){clearInterval(iv);return;}try{tr.send(hello);}catch(_){}},1500);LOBBY.status=TX('net.verbunden_warte_auf_gastgeber');LOBBY.code=code;lobbyRender();}
+// Discord: alle in derselben Activity-Instanz landen im selben Raum (Code aus instanceId) – wer zuerst kommt, eröffnet
+async function lobbyDiscord(){const code=NETENV.instanceCode();if(!code)return;lobbyLeave(true);LOBBY.role='auto';LOBBY.err='';LOBBY.status=TX('net.discord_suche_runde',[code]);lobbyRender();
+ const tr=makeTransport('relay');LOBBY.tr=tr;let r;
+ try{r=await tr.connect('auto',code);if(LOBBY.tr!==tr){tr.disconnect();return;}}catch(e){if(LOBBY.tr===tr){LOBBY.err=e.message;LOBBY.role=null;LOBBY.tr=null;}try{tr.disconnect();}catch(_){}lobbyRender();return;}
+ if(r.role==='host')lobbyOpened(tr,r,true);else lobbyJoined(tr,code);}
+// ---- Gastgeber: Raumzustand ----
+function lobbySeat(){const S=LOBBY.room.slots;for(let i=1;i<S.length;i++)if(S[i].st==='open'&&!S[i].who)return i;return -1;}
+function lobbyFreeCol(i){const S=LOBBY.room.slots,used=new Set(S.filter((s,j)=>j!==i&&lbPlays(s)).map(s=>s.col));for(let c=0;c<PLAYER_COLORS.length;c++)if(!used.has(c))return c;return S[i].col;}
+function lobbyColFree(i,c){return c>=0&&c<PLAYER_COLORS.length&&!LOBBY.room.slots.some((s,j)=>j!==i&&lbPlays(s)&&s.col===c);}
+function lobbyUnready(){for(const s of LOBBY.room.slots)s.ready=false;}
+function lobbyHostMsg(m,from){const R=LOBBY.room;if(!R||!m)return;const g=LOBBY.guests.get(from);
+ if(m.k==='hello'){if(m.v!==NET_V||m.game!==GAME_VER){LOBBY.tr.send({v:NET_V,k:'reject',wk:'ver',wa:[GAME_VER,NET_V]},from);return;}
+  if(g){LOBBY.tr.send({v:NET_V,k:'welcome',o:g.i},from);lobbyBroadcast();return;}// wiederholtes Hallo (Nachricht ging beim Eröffnen verloren)
+  const i=lobbySeat();if(i<0){LOBBY.tr.send({v:NET_V,k:'reject',wk:'full'},from);return;}const S=R.slots[i];
+  S.who=from;S.name=String(m.name||TX('net.spieler_2')).slice(0,16);S.ready=false;if(!lobbyColFree(i,S.col))S.col=lobbyFreeCol(i);LOBBY.guests.set(from,{i,name:S.name});
+  lobbyChatSys(TX('lobby.beigetreten',[S.name]));LOBBY.tr.send({v:NET_V,k:'welcome',o:i},from);lobbyBroadcast();return;}
+ if(!g)return;const S=R.slots[g.i];if(!S||S.who!==from)return;
+ if(m.k==='pset'){lobbyApply(g.i,m);lobbyBroadcast();}
+ else if(m.k==='ready'){S.ready=!!m.r;lobbyBroadcast();}
+ else if(m.k==='chat'){lobbyChatAdd(S.name,m.t,S.col);lobbyBroadcast();}
+ else if(m.k==='bye')lobbyGone(from);}
+// Spieler-Einstellungen eines Platzes übernehmen (geprüft); Änderungen machen den Spieler „nicht bereit“
+function lobbyApply(i,m){const S=LOBBY.room.slots[i];let ch=false;
+ if(m.fac!==undefined&&LOBBY_FACS.includes(m.fac)&&S.fac!==m.fac){S.fac=m.fac;ch=true;}
+ if(m.col!==undefined&&lobbyColFree(i,m.col|0)&&S.col!==(m.col|0)){S.col=m.col|0;ch=true;}
+ if(m.team!==undefined&&LOBBY_TEAMS.includes(m.team|0)&&S.team!==(m.team|0)){S.team=m.team|0;ch=true;}
+ if(m.diff!==undefined&&AI_DIFFS.includes(m.diff)&&S.st==='ai'){S.diff=m.diff;ch=true;}
+ if(ch)S.ready=false;}
+function lobbyGone(id){const g=LOBBY.guests.get(id);if(!g)return;LOBBY.guests.delete(id);const S=LOBBY.room&&LOBBY.room.slots[g.i];if(S&&S.who===id){delete S.who;delete S.name;S.ready=false;}lobbyChatSys(TX('lobby.verlassen',[g.name]));lobbyBroadcast();}
+function lobbyChatAdd(n,t,c){const R=LOBBY.room;t=String(t||'').replace(/\s+/g,' ').trim().slice(0,160);if(!t)return;R.chat.push({n:String(n||'').slice(0,16),t,c:c|0});if(R.chat.length>LOBBY_CHAT_MAX)R.chat.splice(0,R.chat.length-LOBBY_CHAT_MAX);}
+function lobbyChatSys(t){const R=LOBBY.room;if(!R)return;R.chat.push({n:'',t,c:-1});if(R.chat.length>LOBBY_CHAT_MAX)R.chat.shift();}
+function lobbyBroadcast(){if(LOBBY.role!=='host'||!LOBBY.room)return;for(const [id,g] of LOBBY.guests)LOBBY.tr.send({v:NET_V,k:'room',room:LOBBY.room,o:g.i},id);lobbyRender();}
+// Gastgeber-Aktionen
+function lobbySet(k,v){const R=LOBBY.room;if(LOBBY.role!=='host'||!R)return;
+ if(k==='sw'||k==='fog')R[k]=!!v;else if(k==='map'&&MAPS[v]||k==='size'&&MAP_SIZES[v]||k==='smode'&&START_MODES[v]||k==='cred'&&START_CREDS[v]!==undefined||k==='speed'&&GAME_SPEEDS[v])R[k]=v;else return;
+ lobbyUnready();lobbyBroadcast();}
+function lobbySlot(i,v){const R=LOBBY.room;if(LOBBY.role!=='host'||!R||i<=0||i>=LOBBY_MAX)return;const S=R.slots[i];
+ if(S.who&&v!=='open'){const id=S.who;LOBBY.tr.send({v:NET_V,k:'reject',wk:'kick'},id);LOBBY.guests.delete(id);lobbyChatSys(TX('lobby.entfernt',[S.name]));delete S.who;delete S.name;}
+ const [st,diff]=String(v).split(':');if(!SLOT_STATES.includes(st))return;S.st=st;S.ready=false;if(st==='ai'){S.diff=AI_DIFFS.includes(diff)?diff:'normal';if(!lobbyColFree(i,S.col))S.col=lobbyFreeCol(i);}
+ lobbyUnready();lobbyBroadcast();}
+function lobbyPreset(k){const P=LOBBY_PRESETS[k],R=LOBBY.room;if(!P||LOBBY.role!=='host'||!R)return;
+ const humans=[...LOBBY.guests.keys()];// Gäste behalten ihren Platz, wenn er menschlich bleibt; sonst neu setzen
+ for(let i=1;i<LOBBY_MAX;i++){const S=R.slots[i];if(S.who){LOBBY.guests.get(S.who).i=-1;}delete S.who;delete S.name;S.st='closed';S.team=0;}
+ R.slots[0].team=P[0][1];
+ for(let i=1;i<P.length;i++){const [st,team,diff]=P[i],S=R.slots[i];S.st=st==='ai'?'ai':'open';S.team=team;if(diff)S.diff=diff;}
+ for(const id of humans){const g=LOBBY.guests.get(id);const i=lobbySeat();if(i<0){LOBBY.tr.send({v:NET_V,k:'reject',wk:'full'},id);LOBBY.guests.delete(id);continue;}g.i=i;R.slots[i].who=id;R.slots[i].name=g.name;}
+ for(let i=0;i<LOBBY_MAX;i++)if(lbPlays(R.slots[i])&&!lobbyColFree(i,R.slots[i].col))R.slots[i].col=lobbyFreeCol(i);
+ lobbyUnready();lobbyBroadcast();}
+// eigener Platz (Gastgeber direkt, Gast per Nachricht)
+function lobbyMine(m){if(LOBBY.role==='host'){lobbyApply(0,m);lobbyBroadcast();}else if(LOBBY.tr){LOBBY.tr.send(Object.assign({v:NET_V,k:'pset'},m));}}
+function lobbyAiSet(i,m){if(LOBBY.role!=='host'||LOBBY.room.slots[i].st!=='ai')return;lobbyApply(i,m);lobbyBroadcast();}
+function lobbyReady(r){if(LOBBY.role==='guest'&&LOBBY.tr)LOBBY.tr.send({v:NET_V,k:'ready',r:!!r});}
+function lobbyChat(t){t=String(t||'').trim();if(!t)return;if(LOBBY.role==='host'){lobbyChatAdd(LOBBY.room.slots[0].name,t,LOBBY.room.slots[0].col);lobbyBroadcast();}else if(LOBBY.tr)LOBBY.tr.send({v:NET_V,k:'chat',t});}
+// Startprüfung: ≥2 Teilnehmer, ≥2 Seiten (Team 0 = eigene Seite), alle Gäste bereit, Farben eindeutig
+function lobbyCanStart(){const R=LOBBY.room;if(!R)return'x';const P=R.slots.map((s,i)=>({s,i})).filter(x=>lbPlays(x.s));if(P.length<2)return TX('lobby.mind_zwei');
+ const sides=new Set(P.map(x=>x.s.team?'t'+x.s.team:'p'+x.i));if(sides.size<2)return TX('lobby.mind_zwei_seiten');
+ if(P.some(x=>x.i>0&&lbHuman(x.s)&&!x.s.ready))return TX('lobby.nicht_alle_bereit');return'';}
+function lobbyStart(){const R=LOBBY.room;if(LOBBY.role!=='host'||!R)return;const why=lobbyCanStart();if(why){LOBBY.err=why;lobbyRender();return;}
+ const rr=()=>(globalThis.crypto?crypto.getRandomValues(new Uint32Array(1))[0]:(Math.random()*4294967296)>>>0);
+ for(let i=0;i<LOBBY_MAX;i++)if(lbPlays(R.slots[i])&&!lobbyColFree(i,R.slots[i].col))R.slots[i].col=lobbyFreeCol(i);
+ const players=[];R.slots.forEach((s,i)=>{if(!lbPlays(s))return;const fac=s.fac==='zufall'?(rr()%2?'men':'mas'):s.fac;
+  players.push({o:SLOT_OWNERS[i],ctl:s.st==='ai'?'ai':'human',diff:s.st==='ai'?s.diff:undefined,fac,col:s.col,team:s.team,name:s.st==='ai'?TX('lobby.ki_name',[TX('net.ki_'+s.diff)]):s.name});});
+ const cfg={seed:rr()%1e9,faction:players[0].fac,fog:!!R.fog,mode:R.smode,map:MAPS[R.map]?R.map:MAP_DEF,size:MAP_SIZES[R.size]?R.size:SIZE_DEF,players,net:true,lobby13:true,
+  cred:START_CREDS[R.cred]||START_CRED,gspeed:GAME_SPEEDS[R.speed]||1,noSW:!R.sw};
+ for(const [id,g] of LOBBY.guests)LOBBY.tr.send({v:NET_V,k:'start',cfg,o:SLOT_OWNERS[g.i]},id);
  lobbyStartGame(cfg,0);}
-function lobbyStartGame(cfg,me){const tr=LOBBY.tr;const opts=Object.assign({},cfg,{me,themes:menuThemes(cfg,me)});
+// ---- Gast ----
+function lobbyGuestMsg(m){if(!m)return;if(m.v!==NET_V){LOBBY.err=TX('net.protokollversion_passt_nicht');lobbyRender();return;}
+ if(m.k==='reject'){LOBBY.err=m.wk==='ver'&&m.wa?TX('net.versionen_passen_nicht_gastgeber')+m.wa[0]+TX('net.protokoll')+m.wa[1]+').':m.wk==='full'?TX('net.kein_platz_in_diesem'):m.wk==='kick'?TX('lobby.gekickt'):TX('net.abgewiesen');lobbyLeave(true);lobbyRender();}
+ else if(m.k==='welcome'||m.k==='room'){if(m.room)LOBBY.room=Object.assign({},m.room,{code:LOBBY.code});LOBBY.me=m.o;LOBBY.status=TX('lobby.im_raum');lobbyRender();}
+ else if(m.k==='start')lobbyStartGame(m.cfg,m.o);}
+function lobbyStartGame(cfg,me){const tr=LOBBY.tr;if(tr&&tr.seal)tr.seal();const opts=Object.assign({},cfg,{me,themes:menuThemes(cfg,me)});
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();}catch(_){}
  $('#lobby').classList.add('hidden');start(opts);
- const guests=new Map();if(LOBBY.role==='host')for(const [id,g] of LOBBY.guests)if(g.o!==undefined&&cfg.players.some(p=>p.o===g.o&&p.ctl==='human'))guests.set(id,{o:g.o,ack:0,seen:performance.now()});
+ const guests=new Map();if(LOBBY.role==='host')for(const [id,g] of LOBBY.guests)if(g.i>0)guests.set(id,{o:SLOT_OWNERS[g.i],ack:0,seen:performance.now()});
  G.net=new NetSession(tr,LOBBY.role,me,guests);G.paused=false;LOBBY.tr=null;LOBBY.room=null;LOBBY.guests=new Map();LOBBY.role=null;netBar();}
 function lobbyLeave(silent){if(LOBBY.tr){try{LOBBY.tr.send({v:NET_V,k:'bye'});}catch(_){}const t=LOBBY.tr;setTimeout(()=>t.disconnect(),100);}LOBBY.tr=null;LOBBY.room=null;LOBBY.role=null;LOBBY.guests=new Map();LOBBY.me=null;if(!silent){LOBBY.err='';LOBBY.status='';}}
-// Lobby-Oberfläche
-function lobbyRender(){const box=document.getElementById('lb-room');if(!box)return;const R=LOBBY.room,host=LOBBY.role==='host';
+// ---- Oberfläche ----
+function lbOpts(list,cur,lab){return list.map(v=>`<option value="${lbEsc(v)}"${String(v)===String(cur)?' selected':''}>${lbEsc(lab(v))}</option>`).join('');}
+const lbFacName=f=>f==='zufall'?TX('lobby.zufall'):f==='mas'?TX('ui.maschinen_2'):TX('ui.widerstand_2');
+const lbTeamName=t=>t?String(t):'–';
+const lbColName=c=>TX('lobby.farbe_'+PLAYER_COLORS[c].id);
+function lobbyRender(){const box=document.getElementById('lb-room');if(!box)return;const R=LOBBY.room,host=LOBBY.role==='host',me=LOBBY.me;
  $('#lb-err').textContent=LOBBY.err||'';$('#lb-status').textContent=LOBBY.status||'';$('#lb-entry').classList.toggle('hidden',!!R);
- if(!R){box.innerHTML='';return;}
- const fa=R.fac,fb=fa==='mas'?'men':'mas',FN={mas:TX('ui.maschinen_2'),men:TX('ui.widerstand_2')};
- const slotRow=o=>{const s=R.slots[o],team=TEAM(o),f=team===0?fa:fb;const occ=o===0?(s.name||TX('net.gastgeber'))+TX('net.gastgeber_2'):s.who?(s.name||TX('net.mitspieler')):'';
-  const val=s.ctl==='ai'?'ai:'+(s.diff||'normal'):s.ctl;const opts=[['human',TX('net.mensch')],['ai:leicht',TX('net.ki_leicht')],['ai:normal',TX('net.ki_normal')],['ai:schwer',TX('net.ki_schwer')]].concat(o>2?[['none',TX('net.leer')]]:[]);
-  const ctl=o===0||!host?`<span class="lb-v">${s.ctl==='human'?TX('net.mensch'):s.ctl==='none'?TX('net.leer'):TX('net.ki_'+(s.diff||'normal'))}</span>`:`<select data-slot="${o}">${opts.map(([v,l])=>`<option value="${v}"${v===val?' selected':''}>${l}</option>`).join('')}</select>`;
-  return `<tr class="${LOBBY.me===o?'me':''}"><td>${slotName(o)}</td><td class="f-${f}">${FN[f]} ${fiIcon(f)}</td><td>${ctl}</td><td>${s.ctl==='human'?(occ||TX('net.offen_ki_springt_ein')):''}${LOBBY.me===o?TX('net.du_marker'):''}</td></tr>`;};
- box.innerHTML=TX('net.raumcode_kopieren_modus_nbsp',[R.code,host?`<select id="lb-mode">${Object.keys(MODES_MP).map(k=>`<option value="${k}"${k===R.mode?' selected':''}>${MODES_MP[k].name}</option>`).join('')}</select>`:`<b>${MODES_MP[R.mode].name}</b>`,(host?TX('net.maschinen_widerstand',[fa==='mas'?' selected':'',fa==='men'?' selected':'']):`<b>${FN[fa]}</b>`)+' '+fiIcon('mas')+fiIcon('men'),host?`<select id="lb-smode">${Object.keys(START_MODES).map(k=>`<option value="${k}"${k===R.smode?' selected':''}>${START_MODES[k].name}</option>`).join('')}</select>`:`<b>${(START_MODES[R.smode]||{}).name||R.smode}</b>`,host?`<select id="lb-map">${Object.keys(MAPS).map(k=>`<option value="${k}"${k===R.map?' selected':''}>${MAPS[k].name}</option>`).join('')}</select>`:`<b>${(MAPS[R.map]||{}).name||R.map}</b>`,host?`<select id="lb-size">${Object.keys(MAP_SIZES).map(k=>`<option value="${k}"${k===R.size?' selected':''}>${MAP_SIZES[k].name}</option>`).join('')}</select>`:`<b>${(MAP_SIZES[R.size]||{}).name||R.size}</b>`,R.fog?' checked':'',host?'':' disabled',[0,3,1,4].map(slotRow).join(''),host?TX('net.spiel_starten'):'']);
+ let chat=document.getElementById('lb-chat');if(!R){box.innerHTML='';if(chat)chat.remove();return;}
+ const sel=(id,list,cur,lab,dis)=>`<select id="${id}"${dis?' disabled':''}>${lbOpts(list,cur,lab)}</select>`;
+ const set=[[TX('lobby.karte'),host?sel('lb-map',Object.keys(MAPS),R.map,k=>MAPS[k].name):lbEsc((MAPS[R.map]||{}).name)],
+  [TX('lobby.groesse'),host?sel('lb-size',Object.keys(MAP_SIZES),R.size,k=>MAP_SIZES[k].name):lbEsc((MAP_SIZES[R.size]||{}).name)],
+  [TX('lobby.startmodus'),host?sel('lb-smode',Object.keys(START_MODES),R.smode,k=>START_MODES[k].name):lbEsc((START_MODES[R.smode]||{}).name)],
+  [TX('lobby.startgeld'),host?sel('lb-cred',Object.keys(START_CREDS),R.cred,k=>TX('lobby.cred_'+k)+' ('+START_CREDS[k]+')'):lbEsc(TX('lobby.cred_'+R.cred))],
+  [TX('lobby.tempo'),host?sel('lb-speed',Object.keys(GAME_SPEEDS),R.speed,k=>TX('lobby.speed_'+k)):lbEsc(TX('lobby.speed_'+R.speed))],
+  [TX('lobby.superwaffen'),`<input type="checkbox" id="lb-sw"${R.sw?' checked':''}${host?'':' disabled'}>`],
+  [TX('lobby.nebel'),`<input type="checkbox" id="lb-fog"${R.fog?' checked':''}${host?'':' disabled'}>`]];
+ if(host)set.push([TX('lobby.vorlage'),`<select id="lb-preset"><option value="">…</option>${Object.keys(LOBBY_PRESETS).map(k=>`<option value="${k}">${lbEsc(TX('lobby.preset_'+k))}</option>`).join('')}</select>`]);
+ const used=i=>new Set(R.slots.filter((s,j)=>j!==i&&lbPlays(s)).map(s=>s.col));
+ const row=(s,i)=>{const mine=i===me,edit=mine||(host&&s.st==='ai'),plays=lbPlays(s);let who;
+  if(i===0)who=`<b>${lbEsc(s.name||TX('net.gastgeber'))}</b> <span class="lb-v">${TX('net.gastgeber_2')}</span>`;
+  else if(host){const v=s.who?'open':s.st==='ai'?'ai:'+s.diff:s.st;const o=[['open',s.who?s.name:TX('lobby.offen')],['closed',TX('lobby.geschlossen')]].concat(AI_DIFFS.map(d=>['ai:'+d,TX('net.ki_'+d)]));
+   who=`<select data-slot="${i}">${o.map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${lbEsc(l)}</option>`).join('')}</select>${s.who?` <button class="lb-kick" data-kick="${i}" title="${lbEsc(TX('lobby.entfernen'))}">✕</button>`:''}`;}
+  else who=s.who?`<b>${lbEsc(s.name)}</b>`:s.st==='ai'?TX('net.ki_'+s.diff):s.st==='open'?`<i>${TX('lobby.offen')}</i>`:`<i>${TX('lobby.geschlossen')}</i>`;
+  if(!plays)return`<tr class="lb-off"><td>${i+1}</td><td>${who}</td><td></td><td></td><td></td><td></td></tr>`;
+  const u=used(i),cols=PLAYER_COLORS.map((c,k)=>k).filter(k=>!u.has(k)||k===s.col);
+  const fi=s.fac!=='zufall'?' '+fiIcon(s.fac):'';const fac=(edit?`<select data-fac="${i}">${lbOpts(LOBBY_FACS,s.fac,lbFacName)}</select>`:lbFacName(s.fac))+fi;
+  const col=edit?`<select data-col="${i}" style="border-left:14px solid ${PLAYER_COLORS[s.col].hex}">${cols.map(k=>`<option value="${k}"${k===s.col?' selected':''} style="background:${PLAYER_COLORS[k].hex};color:#000">${lbEsc(lbColName(k))}</option>`).join('')}</select>`:`<span class="lb-sw" style="background:${PLAYER_COLORS[s.col].hex}"></span> ${lbEsc(lbColName(s.col))}`;
+  const team=edit?`<select data-team="${i}">${lbOpts(LOBBY_TEAMS,s.team,lbTeamName)}</select>`:lbTeamName(s.team);
+  const rd=s.st==='ai'?`<span class="lb-v">${TX('lobby.ki')}</span>`:i===0?`<span class="lb-v">${TX('net.gastgeber')}</span>`:mine?`<button id="lb-ready">${s.ready?TX('lobby.nicht_bereit_knopf'):TX('lobby.bereit_knopf')}</button>`:(s.ready?'<b class="lb-ok">✔</b>':'<span class="lb-v">…</span>');
+  return`<tr class="${mine?'me':''}"><td><span class="lb-sw" style="background:${PLAYER_COLORS[s.col].hex}"></span>${i+1}</td><td>${who}${mine?TX('net.du_marker'):''}</td><td>${fac}</td><td>${col}</td><td>${team}</td><td>${rd}</td></tr>`;};
+ const why=host?lobbyCanStart():'';
+ box.innerHTML=`<div class="lb-row lb-code">${TX('lobby.raumcode')} <b id="lb-code">${lbEsc(R.code)}</b><button id="lb-copy">${TX('lobby.kopieren')}</button></div>
+  <div class="lb-set">${set.map(([l,v])=>`<label>${lbEsc(l)} ${v}</label>`).join('')}</div>
+  <table class="lb-slots"><tr><th>#</th><th>${TX('lobby.spieler')}</th><th>${TX('lobby.fraktion')} ${fiIcon('mas')}${fiIcon('men')}</th><th>${TX('lobby.farbe')}</th><th>${TX('lobby.team')}</th><th>${TX('lobby.bereit')}</th></tr>${R.slots.map(row).join('')}</table>
+  <div class="lb-row" style="text-align:center">${host?`<button id="lb-start"${why?' disabled':''} title="${lbEsc(why)}">${TX('lobby.starten')}</button> <span class="sub">${lbEsc(why)}</span> `:''}<button id="lb-leave">${TX('lobby.verlassen_knopf')}</button></div>`;
+ if(!chat){chat=document.createElement('div');chat.id='lb-chat';chat.innerHTML=`<div id="lb-chatlog"></div><div class="lb-row"><input id="lb-chatin" maxlength="160" placeholder="${lbEsc(TX('lobby.chat_ph'))}" style="width:70%"> <button id="lb-chatsend">${TX('lobby.senden')}</button></div>`;
+  box.after(chat);const send=()=>{const i=$('#lb-chatin');lobbyChat(i.value);i.value='';};$('#lb-chatsend').onclick=send;$('#lb-chatin').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')send();};}
+ const log=$('#lb-chatlog');log.innerHTML=(R.chat||[]).map(c=>c.c<0?`<div class="lb-sys">${lbEsc(c.t)}</div>`:`<div><b style="color:${(PLAYER_COLORS[c.c]||{hex:'#ccc'}).hex}">${lbEsc(c.n)}:</b> ${lbEsc(c.t)}</div>`).join('');log.scrollTop=log.scrollHeight;
+ const on=(q,f)=>box.querySelectorAll(q).forEach(e=>f(e));
+ if(host){for(const k of ['map','size','smode','cred','speed'])$('#lb-'+k).onchange=e=>lobbySet(k,e.target.value);$('#lb-sw').onchange=e=>lobbySet('sw',e.target.checked);$('#lb-fog').onchange=e=>lobbySet('fog',e.target.checked);
+  $('#lb-preset').onchange=e=>{if(e.target.value)lobbyPreset(e.target.value);};$('#lb-start').onclick=lobbyStart;
+  on('select[data-slot]',s=>s.onchange=()=>lobbySlot(+s.dataset.slot,s.value));on('button[data-kick]',b=>b.onclick=()=>lobbySlot(+b.dataset.kick,'closed'));}
+ const pset=(i,m)=>i===me?lobbyMine(m):lobbyAiSet(i,m);
+ on('select[data-fac]',s=>s.onchange=()=>pset(+s.dataset.fac,{fac:s.value}));on('select[data-col]',s=>s.onchange=()=>pset(+s.dataset.col,{col:+s.value}));on('select[data-team]',s=>s.onchange=()=>pset(+s.dataset.team,{team:+s.value}));
+ const rb=$('#lb-ready');if(rb)rb.onclick=()=>lobbyReady(!R.slots[me].ready);
  const cp=$('#lb-copy');if(cp)cp.onclick=()=>{const t=R.code;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{cp.textContent=TX('net.kopiert');},()=>{const r=document.createRange();r.selectNodeContents($('#lb-code'));const s=getSelection();s.removeAllRanges();s.addRange(r);cp.textContent=TX('net.markiert_strg_c');});};
- if(host){$('#lb-mode').onchange=e=>lobbySet('mode',e.target.value);$('#lb-fac').onchange=e=>lobbySet('fac',e.target.value);$('#lb-smode').onchange=e=>lobbySet('smode',e.target.value);$('#lb-fog').onchange=e=>lobbySet('fog',e.target.checked);$('#lb-map').onchange=e=>lobbySet('map',e.target.value);$('#lb-size').onchange=e=>lobbySet('size',e.target.value);
-  box.querySelectorAll('select[data-slot]').forEach(s=>s.onchange=()=>lobbySet('slot',[+s.dataset.slot,s.value]));$('#lb-start').onclick=lobbyStart;}
  $('#lb-leave').onclick=()=>{lobbyLeave();lobbyRender();};}
 function menuThemes(cfg,me){const tp=$('#m-tp'),ta=$('#m-ta');return{p:tp&&tp.value||undefined,a:ta&&ta.value||undefined};}
 function initLobby(){$('#m-online').onclick=()=>{$('#lobby').classList.remove('hidden');lobbyRender();};
  $('#lb-back').onclick=()=>{lobbyLeave();$('#lobby').classList.add('hidden');lobbyRender();};
  $('#lb-host').onclick=()=>lobbyHost();$('#lb-join').onclick=()=>lobbyJoin($('#lb-joincode').value);$('#lb-joincode').onkeydown=e=>{if(e.key==='Enter')lobbyJoin(e.target.value);};
  $('#netlost-b').onclick=()=>{$('#netlost').classList.add('hidden');if(G&&G.net)G.net.close();if(G)G.over=G.over||'abbruch';menuShow('mainmenu');netBar();};
- const q=new URLSearchParams(location.search);if(q.get('room')){$('#lobby').classList.remove('hidden');$('#lb-joincode').value=q.get('room');}}
+ const q=new URLSearchParams(location.search);if(q.get('room')){$('#lobby').classList.remove('hidden');$('#lb-joincode').value=q.get('room');}
+ if(NETENV.discord){lobbyDiscordUi();onLang(()=>{const n=document.getElementById('lb-discord');if(n)n.remove();lobbyDiscordUi();});}}
+function lobbyDiscordUi(){if(!NETENV.discord||document.getElementById('lb-discord'))return;const code=NETENV.instanceCode();const ent=$('#lb-entry');if(!ent)return;
+ const d=document.createElement('div');d.id='lb-discord';d.className='lb-row';d.style.cssText='margin:10px 0;padding:8px 10px;border:1px solid #5865f2;background:rgba(88,101,242,.15)';
+ d.innerHTML=`<b>Discord</b> · ${TX('net.discord_runde')} <b id="lb-dc-code"></b><br><button id="lb-dc">${TX('net.discord_spielen')}</button><div class="sub" style="font-size:11px;margin-top:4px">${TX('net.discord_hinweis')}</div>`;
+ d.querySelector('#lb-dc-code').textContent=code||'–';ent.appendChild(d);d.querySelector('#lb-dc').onclick=()=>lobbyDiscord();d.querySelector('#lb-dc').disabled=!code;
+ if(code&&!$('#lb-joincode').value)$('#lb-joincode').value=code;}
+
+// ===== Netzwerk 0.13: schlanker MQTT-3.1.1-Client über WebSocket (nur QoS 0, Retain, Last Will) =====
+// Zweck: Relais-Transport für Umgebungen ohne WebRTC (Discord-Activity). Keine Fremdbibliothek, ~120 Zeilen.
+// Schnittstelle: new MiniMqtt(url,{user,keepalive,will:{topic,payload,retain}})
+//   .connect() → Promise · .subscribe([topics]) → Promise · .publish(topic,string,retain) · .onMessage(fn(topic,string))
+//   .onClose(fn(code)) · .end()
+class MiniMqtt{
+ constructor(url,o){this.url=url;this.o=o||{};this.ws=null;this.mid=1;this.subs=new Map();this.hm=[];this.hc=[];this.buf=new Uint8Array(0);this.open=false;this.ended=false;}
+ static _s(s){const b=new TextEncoder().encode(s);const o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o;}
+ static _cat(a){let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let i=0;for(const x of a){o.set(x,i);i+=x.length;}return o;}
+ static _pkt(h,parts){const body=MiniMqtt._cat(parts);const L=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;L.push(d);}while(n>0);return MiniMqtt._cat([new Uint8Array([h,...L]),body]);}
+ onMessage(f){this.hm.push(f);}onClose(f){this.hc.push(f);}
+ connect(){return new Promise((res,rej)=>{let done=false;const fail=e=>{if(!done){done=true;clearTimeout(tm);rej(e instanceof Error?e:new Error(String(e)));}};
+  const tm=setTimeout(()=>{fail(new Error('mqtt-timeout'));try{this.ws&&this.ws.close();}catch(_){}},this.o.timeout||7000);
+  let ws;try{ws=new WebSocket(this.url,['mqtt']);}catch(e){fail(e);return;}this.ws=ws;ws.binaryType='arraybuffer';
+  ws.onopen=()=>{const S=MiniMqtt._s,o=this.o,w=o.will;let fl=0x02;const pay=[S(o.clientId||('kf-'+roomCode()+roomCode()))];
+   if(w){fl|=0x04|(w.retain?0x20:0);pay.push(S(w.topic),S(w.payload||''));}if(o.user){fl|=0x80;pay.push(S(o.user));}
+   const ka=o.keepalive||30;ws.send(MiniMqtt._pkt(0x10,[S('MQTT'),new Uint8Array([4,fl,ka>>8,ka&255]),...pay]));};
+  ws.onmessage=e=>{const b=new Uint8Array(e.data);const nb=new Uint8Array(this.buf.length+b.length);nb.set(this.buf);nb.set(b,this.buf.length);this.buf=nb;this._parse(p=>{
+   if(p.t===2){if(p.b[1]!==0){fail(new Error('mqtt-connack-'+p.b[1]));try{ws.close();}catch(_){}return;}done=true;clearTimeout(tm);this.open=true;
+    const ka=(this.o.keepalive||30)*500;this.ping=setInterval(()=>{try{ws.send(new Uint8Array([0xC0,0]));}catch(_){}},ka);res(this);}
+   else if(p.t===9){const id=(p.b[0]<<8)|p.b[1];const f=this.subs.get(id);if(f){this.subs.delete(id);f(p.b[2]!==0x80);}}
+   else if(p.t===3){const tl=(p.b[0]<<8)|p.b[1];const topic=new TextDecoder().decode(p.b.subarray(2,2+tl));let i=2+tl;if((p.f>>1)&3)i+=2;const msg=new TextDecoder().decode(p.b.subarray(i));for(const f of this.hm)f(topic,msg,!!(p.f&1));}});};
+  ws.onerror=()=>fail(new Error('mqtt-ws-error'));
+  ws.onclose=ev=>{this.open=false;clearInterval(this.ping);fail(new Error('mqtt-closed-'+ev.code));if(!this.ended)for(const f of this.hc)f(ev.code);};});}
+ _parse(cb){for(;;){const b=this.buf;if(b.length<2)return;let i=1,m=1,L=0,d;do{if(i>=b.length)return;d=b[i++];L+=(d&127)*m;m*=128;}while(d&128&&i<5);if(b.length<i+L)return;
+  cb({t:b[0]>>4,f:b[0]&15,b:b.subarray(i,i+L)});this.buf=b.slice(i+L);}}
+ subscribe(topics){const id=this.mid=(this.mid%65000)+1;const parts=[new Uint8Array([id>>8,id&255])];for(const t of topics)parts.push(MiniMqtt._s(t),new Uint8Array([0]));
+  return new Promise((res,rej)=>{const tm=setTimeout(()=>{this.subs.delete(id);rej(new Error('mqtt-suback-timeout'));},6000);this.subs.set(id,ok=>{clearTimeout(tm);ok?res():rej(new Error('mqtt-suback-refused'));});
+   this.ws.send(MiniMqtt._pkt(0x82,parts));});}
+ publish(topic,msg,retain){if(!this.open)return false;try{this.ws.send(MiniMqtt._pkt(0x30|(retain?1:0),[MiniMqtt._s(topic),new TextEncoder().encode(msg)]));return true;}catch(_){return false;}}
+ end(){this.ended=true;clearInterval(this.ping);if(this.ws){try{if(this.open)this.ws.send(new Uint8Array([0xE0,0]));}catch(_){}const w=this.ws;setTimeout(()=>{try{w.close();}catch(_){}},50);}this.open=false;}}
+
+// ===== Netzwerk 0.13: RelayTransport – Nachrichten über einen öffentlichen MQTT-Broker (WebSocket) =====
+// Für Umgebungen ohne WebRTC (Discord-Activity: „WebRTC is not supported“, WebSockets laufen über URL-Mappings).
+// Gleiche Schnittstelle wie PeerTransport (siehe net.js) → Lobby und Lockstep unverändert.
+// THEMEN je Raum (b = kaltfront/n<NET_V>/<CODE>):
+//   b/owner  (retained) Aushang des Gastgebers {id,ts}; leer = Raum zu
+//   b/left   Abmeldungen {f}; auch als „Last Will“, wenn eine Verbindung abreißt
+//   b/to/<id> Posteingang je Teilnehmer: Steuerpakete {f,c:'hi'|'hi2'|'bye'|'nak'|'mv'} und Datenpakete {f,s,d:[…]}
+//   b/all    0.13: Rundsendung des Gastgebers nach Spielstart (ein Paket für alle Gäste statt eines je Gast).
+//            Beginn wird jedem Gast im eigenen Posteingang angekündigt ({__bc:s0}), so bleibt die Reihenfolge erhalten.
+// ZUVERLÄSSIGKEIT: Datenpakete tragen eine Folgenummer je Verbindung; Lücken werden per 'nak' nachgefordert
+//   (Sender hält die letzten RELAY_T.hist Pakete). Alle Nachrichten einer JS-Aufgabe werden zu einem Paket gebündelt.
+const RELAY_T={own:2500,hs:4000,claim:800,hist:1200,nak:250};
+class RelayTransport extends BaseTransport{
+ constructor(){super();this.kind='relay';this.peers=new Map();this.mq=null;this.broker='';this.owner=null;this.claims=new Set();this.waiters=[];this.fl=false;}
+ _b(){return'kaltfront/n'+NET_V+'/'+this.code;}
+ _wake(){const w=this.waiters;this.waiters=[];for(const f of w)f();}
+ _wait(test,ms){return new Promise(res=>{if(test())return res(true);const tm=setTimeout(()=>{this.waiters=this.waiters.filter(x=>x!==f);res(test());},ms);
+  const f=()=>{if(test()){clearTimeout(tm);res(true);}else this.waiters.push(f);};this.waiters.push(f);});}
+ async _open(R){const b=this._b(),id=this.selfId;this.owner=null;this.claims=new Set();this.peers.clear();
+  const mq=new MiniMqtt(R.url,{user:R.user,clientId:'kf-'+id,keepalive:20,will:{topic:b+'/left',payload:JSON.stringify({f:id})}});
+  await mq.connect();this.mq=mq;this.broker=R.id;
+  mq.onMessage((t,m,ret)=>{if(this.mq===mq)this._in(t,m,ret);});
+  mq.onClose(()=>{if(this.mq!==mq||this.closed)return;for(const id of [...this.peers.keys()])this._drop(id);this._err(TX('net.relais_getrennt'));});
+  await mq.subscribe([b+'/owner',b+'/left',b+'/to/'+id,b+'/all']);return mq;}
+ _shut(){if(this.mq){const m=this.mq;this.mq=null;m.end();}this.peers.clear();}
+ _link(id){const L={tx:0,hist:new Map(),rx:1,buf:new Map(),q:[],nakT:0,bcFrom:0,brx:0,bbuf:new Map(),bnakT:0};this.peers.set(id,L);return L;}
+ _advertise(){this.mq.publish(this._b()+'/owner',JSON.stringify({id:this.selfId,ts:Date.now(),g:GAME_VER}),true);}
+ // Beitritt: Aushang abwarten, 'hi' an den Gastgeber, auf 'hi2' warten (alte Aushänge ohne lebenden Gastgeber werden so erkannt)
+ async _join(){if(!(await this._wait(()=>this.owner&&this.owner.id&&this.owner.id!==this.selfId,RELAY_T.own)))return false;
+  const host=this.owner.id;this.hostId=host;this._ctl(host,'hi');const ok=await this._wait(()=>this.peers.has(host),RELAY_T.hs);return ok;}
+ // role: 'host' | 'guest' | 'auto' (Discord: beitreten, sonst eröffnen; gleichzeitiges Eröffnen → kleinste ID gewinnt)
+ async connect(role,code){this.role=role;this.selfId='R'+roomCode()+roomCode();let reach=0;
+  if(role==='guest'&&!code)throw new Error(TX('net.bitte_einen_gueltigen_raumcode'));
+  for(const R of NETENV.relays()){if(this.closed)break;this.code=code||roomCode();
+   try{await this._open(R);}catch(e){console.warn('Relais',R.id,e.message);continue;}reach++;
+   if(role==='host'){this._advertise();return{code:this.code,selfId:this.selfId,role:'host',broker:R.id};}
+   if(await this._join()){this.role='guest';return{code:this.code,selfId:this.selfId,role:'guest',broker:R.id};}
+   if(role==='auto'){// kein lebender Gastgeber: Raum beanspruchen; nur live gesehene Ansprüche zählen (retained = evtl. veraltet)
+    this.role='host';this.owner=null;this.claims=new Set();this._advertise();await new Promise(r=>setTimeout(r,RELAY_T.claim));
+    const win=[...this.claims].sort()[0];
+    if(win&&win!==this.selfId){// verloren: Gäste, die sich in der Anspruchsphase hier angemeldet haben, zum Gewinner umleiten
+     for(const id of [...this.peers.keys()])this._ctl(id,'mv',{h:win});this.peers.clear();
+     this.role='guest';this.owner={id:win};if(await this._join())return{code:this.code,selfId:this.selfId,role:'guest',broker:R.id};this.role='host';}
+    this._advertise();return{code:this.code,selfId:this.selfId,role:'host',broker:R.id};}
+   this._shut();}
+  throw new Error(reach&&role==='guest'?TX('net.raum_nicht_gefunden_code'):TX('net.vermittlungsdienst_nicht_erreichbar'));}
+ _in(t,m,ret){const b=this._b();let P=null;try{P=m?JSON.parse(m):null;}catch(_){return;}
+  if(t===b+'/owner'){this.owner=P&&P.id?P:null;if(this.owner&&!ret)this.claims.add(P.id);this._wake();return;}
+  if(t===b+'/left'){if(P&&P.f&&P.f!==this.selfId&&this.peers.has(P.f))this._drop(P.f);return;}
+  if(!P||!P.f||P.f===this.selfId)return;const f=P.f;
+  if(P.c==='hi'){if(this.role!=='host'||this.sealed)return;this._link(f);this._ctl(f,'hi2');this._peer('join',f);return;}
+  if(P.c==='hi2'){if((this.role!=='guest'&&this.role!=='auto')||f!==this.hostId||this.peers.has(f))return;this._link(f);this._peer('join',f);this._wake();return;}
+  const L=this.peers.get(f);if(!L)return;
+  if(P.c==='bye'){this._drop(f);return;}
+  if(P.c==='mv'){if((this.role!=='guest'&&this.role!=='auto')||f!==this.hostId||!P.h||P.h===this.selfId)return;this.peers.delete(f);this.hostId=P.h;this.owner={id:P.h};this._ctl(P.h,'hi');return;}// Gastgeber hat den Anspruch verloren → beim Gewinner anmelden
+  if(P.c==='nak'){const B=P.all?this.bc:L;if(!B)return;for(let s=P.s|0;s<=B.tx;s++){const str=B.hist.get(s);if(str){if(P.all)this.mq&&this.mq.publish(b+'/all',str);else this._pub(f,str);}else if(s>0){this._err(TX('net.relais_paket_verloren'));break;}}return;}
+  if(typeof P.s!=='number'||!Array.isArray(P.d))return;
+  if(t===b+'/all'){if(f!==this.hostId)return;if(!L.bcFrom||P.s<L.brx){if(!L.bcFrom)L.bbuf.set(P.s,P);return;}
+   if(P.s>L.brx){L.bbuf.set(P.s,P);const n=Date.now();if(n-L.bnakT>=RELAY_T.nak){L.bnakT=n;this._ctl(f,'nak',{s:L.brx,all:1});}return;}
+   this._deliver(P,f);L.brx++;this._drainB(L,f);return;}
+  if(P.s<L.rx)return;if(P.s>L.rx){L.buf.set(P.s,P);this._nak(L,f);return;}
+  this._deliver(P,f);L.rx++;while(L.buf.has(L.rx)){const Q=L.buf.get(L.rx);L.buf.delete(L.rx);this._deliver(Q,f);L.rx++;}}
+ _deliver(P,f){const L=this.peers.get(f);for(const m of P.d){if(!this.peers.has(f))return;if(m&&m.__bc){L.bcFrom=L.brx=m.__bc;for(const k of [...L.bbuf.keys()])if(k<L.brx)L.bbuf.delete(k);continue;}this._msg(m,f);}if(L&&L.bcFrom)this._drainB(L,f);}
+ _drainB(L,f){while(L.bbuf.has(L.brx)){const Q=L.bbuf.get(L.brx);L.bbuf.delete(L.brx);L.brx++;for(const m of Q.d){if(!this.peers.has(f))return;this._msg(m,f);}}}
+ _nak(L,f){const n=Date.now();if(n-L.nakT<RELAY_T.nak)return;L.nakT=n;this._ctl(f,'nak',{s:L.rx});}
+ _drop(id){if(this.peers.delete(id))this._peer('leave',id);}
+ _pub(id,str){if(this.mq)this.mq.publish(this._b()+'/to/'+id,str);}
+ _ctl(id,c,x){this._pub(id,JSON.stringify(Object.assign({f:this.selfId,c},x)));}
+ send(m,to){if(to!==undefined)this._q(to,m);else if(this.bc){this.bc.q.push(m);this._kick();}else for(const id of this.peers.keys())this._q(id,m);}
+ _kick(){if(!this.fl){this.fl=true;Promise.resolve().then(()=>this._flush());}}
+ _q(id,m){const L=this.peers.get(id);if(!L)return;L.q.push(m);this._kick();}
+ _flush(){this.fl=false;for(const [id,L] of this.peers){if(!L.q.length)continue;const s=++L.tx,str=JSON.stringify({f:this.selfId,s,d:L.q});L.q=[];
+  L.hist.set(s,str);if(L.hist.size>RELAY_T.hist)L.hist.delete(L.hist.keys().next().value);this._pub(id,str);}
+  const B=this.bc;if(B&&B.q.length&&this.mq){const s=++B.tx,str=JSON.stringify({f:this.selfId,s,d:B.q});B.q=[];B.hist.set(s,str);if(B.hist.size>RELAY_T.hist)B.hist.delete(B.hist.keys().next().value);this.mq.publish(this._b()+'/all',str);}}
+ // Spielstart: Raum nicht mehr ausgehängt, keine neuen Beitritte
+ seal(){this.sealed=true;if(this.role!=='host'||!this.mq)return;this.mq.publish(this._b()+'/owner','',true);
+  this.bc={tx:0,hist:new Map(),q:[]};for(const id of this.peers.keys())this._q(id,{__bc:1});}
+ disconnect(){if(this.closed)return;this.closed=true;if(this.mq){this._flush();const b=this._b();
+   if(this.role==='host'&&!this.sealed)this.mq.publish(b+'/owner','',true);this.mq.publish(b+'/left',JSON.stringify({f:this.selfId}));}
+  this._shut();this._wake();}}
+TRANSPORTS.relay=()=>new RelayTransport();
 
 })();
 </script></body></html>
