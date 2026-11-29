@@ -1,0 +1,1 @@
+window.DISCORD_CLIENT_ID = 'TODO';
