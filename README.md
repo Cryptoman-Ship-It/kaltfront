@@ -1,6 +1,6 @@
 # Kaltfront
 
-Frühe Entwicklungsversion (Prototyp 0.14-dev, keine Release-Version) eines isometrischen Echtzeitstrategiespiels.
+Frühe Entwicklungsversion (Prototyp 0.14.1-dev, keine Release-Version) eines isometrischen Echtzeitstrategiespiels.
 
 Das Spiel befindet sich noch in der frühen Entwicklung. Feedback und Ideen sind willkommen: [x.com/sneklover23](https://x.com/sneklover23)
 
@@ -17,7 +17,7 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
-## Neu in 0.14-dev
+## Neu in 0.14.1-dev
 
 - Komplett überarbeitete KI: vier Persönlichkeiten (Verteidiger, Aggressor, Expander, Ausgewogen; Zufall als Standard, in der Lobby wählbar), deutlich verschiedene Schwierigkeiten, Basisplanung, Expansionen, Verteidigung mit Heimgruppe, große Angriffswellen mit Rückzug, Tech- und Superwaffen-Einsatz – ohne Cheats.
 - Neutrale, einnehmbare Gebäude (Techlabor, Raffinerie, Werkstatt).
