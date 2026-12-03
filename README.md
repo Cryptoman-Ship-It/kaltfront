@@ -1,6 +1,6 @@
 # Kaltfront
 
-Frühe Entwicklungsversion (Prototyp 0.14.1-dev, keine Release-Version) eines isometrischen Echtzeitstrategiespiels.
+Frühe Entwicklungsversion (Prototyp 0.15.1, keine Release-Version) / Early development build (prototype 0.15.1, not a release) eines isometrischen Echtzeitstrategiespiels.
 
 Das Spiel befindet sich noch in der frühen Entwicklung. Feedback und Ideen sind willkommen: [x.com/sneklover23](https://x.com/sneklover23)
 
@@ -17,7 +17,23 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
-## Neu in 0.14.1-dev
+## New in 0.15.1
+- "Produced at" line in unit tooltips, collector hints on Scrap Depot / Smelting Core / Drill Extractor.
+- AI builds Geo Siphons / Trading Posts, buys Grenade Launchers and uses the new research when it pays off; AI drills sit centred in crystal fields.
+- Neutral buildings (incl. Supply Depot) always find a spot on every map and player count.
+- Rebalanced weapon/explosion sound levels, louder warning sounds.
+- Italian and French translations for all 0.15 texts.
+
+## New in 0.15
+- Concept-art portraits for every building in the build bar; symbol buttons for the sidebar tabs and commands.
+- New crystal layout with mixed rainbow crystal fields, fair start positions, maps that grow with player count.
+- Capturable neutral buildings in several sizes (Housing Block, Abandoned Factory, Supply Depot, Comms Tower); special buildings are captured by Chameleon/Hacker.
+- Passive economy building per faction (Geo Siphon / Trading Post), new research, Grenade Launcher upgrade, watchtower stealth detection, credit/unit transfer to allies.
+- Balance: Machine Artillery and Bulwark nerfed, cheaper Scavenger and Drill Extractor. Shift+A waypoint fix, amber warning colour.
+
+## Neu in 0.14.2-dev
+- In-game unit models restyled to match the production-bar portraits (palette, silhouette, key details). Gameplay, hitboxes, and data are unchanged.
+- Production-bar unit portraits from 0.14.1-dev are included.
 
 - Komplett überarbeitete KI: vier Persönlichkeiten (Verteidiger, Aggressor, Expander, Ausgewogen; Zufall als Standard, in der Lobby wählbar), deutlich verschiedene Schwierigkeiten, Basisplanung, Expansionen, Verteidigung mit Heimgruppe, große Angriffswellen mit Rückzug, Tech- und Superwaffen-Einsatz – ohne Cheats.
 - Neutrale, einnehmbare Gebäude (Techlabor, Raffinerie, Werkstatt).
