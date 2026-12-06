@@ -1,6 +1,6 @@
 # Kaltfront
 
-Frühe Entwicklungsversion (Prototyp 0.15.1, keine Release-Version) / Early development build (prototype 0.15.1, not a release) eines isometrischen Echtzeitstrategiespiels.
+Frühe Entwicklungsversion (Prototyp 0.15.4, keine Release-Version) / Early development build (prototype 0.15.4, not a release) eines isometrischen Echtzeitstrategiespiels.
 
 Das Spiel befindet sich noch in der frühen Entwicklung. Feedback und Ideen sind willkommen: [x.com/sneklover23](https://x.com/sneklover23)
 
@@ -16,6 +16,21 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-tbmq` | `demo.tbmq.io` |
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
+
+## New in 0.15.4
+- Armed Construction Yard only keeps the +50 % speed (0.55 → 0.825). The unarmed Mobile Construction Yard is back at speed 1.0 (cost 2250 and radius 16.25 stay).
+- Wall + Camera removed. Wall upgrades are flamer (F) and laser (L). Vision / stealth detection: Sensor Mast (7 tiles; already in 0.15), plus PRIMUS, the flamer wall, and Mara's True Sight research.
+- Network version 13 (not compatible with 0.15.3).
+
+## New in 0.15.3
+- True Sight: PRIMUS (7 tiles, innate) and the Machines' flamer wall (6 tiles) reveal cloaked and disguised units; Mara gains it via the new "True Sight" research (Radar, 1000).
+- Enslaved Humans are now real anti-air: 6.6 damage per shot against air (was 3.6).
+- Moloch speed 1.0 → 1.15; both mobile construction yards −750 cost and +25 % build radius; armed yard +50 % speed; Machine core 3000 → 2500.
+- Network version 12 (not compatible with 0.15.2).
+
+## New in 0.15.2
+- Bulwark Anchor Fire: direct damage 220 → 176 (−20%), area damage 220 → 110 (−50%), same 1.4-tile radius.
+- Crystallite fields grow back ~30% faster (regrowth pass every 46 steps instead of 60).
 
 ## New in 0.15.1
 - "Produced at" line in unit tooltips, collector hints on Scrap Depot / Smelting Core / Drill Extractor.
