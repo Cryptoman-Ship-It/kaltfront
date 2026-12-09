@@ -17,6 +17,10 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev11.1
+- Third free public MQTT relay (HiveMQ public broker) for the public lobby list and relayed game traffic (Discord keeps its two proxied relays).
+- Restart in the in-game menu asks for confirmation.
+
 ## New in 0.16.0-dev11
 - **Multiplayer menu:** Create Lobby (Private or Public) or Browse Lobbies – public lobbies are listed for everyone (Pages, Discord and itch builds share one list) and joined with one click.
 - **In-game menu (ESC):** Resume, Options (volume, scroll speed, language, UI style, fullscreen), Save/Load (3 slots, single player), Restart, Surrender (multiplayer), Controls, Help, Quit to Main Menu.
