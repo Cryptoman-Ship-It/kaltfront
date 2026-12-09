@@ -1,6 +1,6 @@
 # Kaltfront
 
-Frühe Entwicklungsversion (Prototyp 0.15.4, keine Release-Version) / Early development build (prototype 0.15.4, not a release) eines isometrischen Echtzeitstrategiespiels.
+Frühe Entwicklungsversion (Prototyp 0.16.0-dev10, keine Release-Version) / Early development build (prototype 0.16.0-dev10, not a release) eines isometrischen Echtzeitstrategiespiels.
 
 Das Spiel befindet sich noch in der frühen Entwicklung. Feedback und Ideen sind willkommen: [x.com/sneklover23](https://x.com/sneklover23)
 
@@ -16,6 +16,11 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-tbmq` | `demo.tbmq.io` |
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
+
+## New in 0.16.0-dev10
+- Resistance units and Bulwark remodelled (3D look), Mobile Construction Yard colours and crane fixed.
+- Research "Salvaged Machine Weapons" (was Captured Laser Cannons, cost 4000) also fits every Bulwark with the Gauss cannon; Moloch wrecks no longer drop a Gauss part.
+- Network version 17 (not compatible with earlier builds). The 3D sprite sheets live in `assets/3d/`.
 
 ## New in 0.15.4
 - Armed Construction Yard only keeps the +50 % speed (0.55 → 0.825). The unarmed Mobile Construction Yard is back at speed 1.0 (cost 2250 and radius 16.25 stay).
