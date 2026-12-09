@@ -17,6 +17,11 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev11
+- **Multiplayer menu:** Create Lobby (Private or Public) or Browse Lobbies – public lobbies are listed for everyone (Pages, Discord and itch builds share one list) and joined with one click.
+- **In-game menu (ESC):** Resume, Options (volume, scroll speed, language, UI style, fullscreen), Save/Load (3 slots, single player), Restart, Surrender (multiplayer), Controls, Help, Quit to Main Menu.
+- Network version 18 (multiplayer needs everyone on this build).
+
 ## New in 0.16.0-dev10
 - Resistance units and Bulwark remodelled (3D look), Mobile Construction Yard colours and crane fixed.
 - Research "Salvaged Machine Weapons" (was Captured Laser Cannons, cost 4000) also fits every Bulwark with the Gauss cannon; Moloch wrecks no longer drop a Gauss part.

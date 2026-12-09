@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev10</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev11</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -190,6 +190,8 @@ body.fac-men #selinfo{color:#e8dcc0}
 /* 0.14: Endstatistik */
 #end-x14{margin:10px 0 12px}#end-stats{border-collapse:collapse;margin:0 auto 8px;font-size:13px}#end-stats td,#end-stats th{padding:3px 10px;text-align:right;border-bottom:1px solid #2a2e34}#end-stats td:first-child{text-align:left}
 #end-gsel{display:flex;gap:6px;justify-content:center;margin:6px 0}#end-gsel button{padding:3px 9px;font-size:12px;opacity:.7}#end-gsel button.on{opacity:1;outline:1px solid #ffd040}#end-graph{display:block;margin:0 auto;border:1px solid #2a2e34;max-width:100%}
+#lb-list{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}#lb-list th{color:#ffd040;text-align:left;font-size:12px;padding:3px 6px}#lb-list td{padding:4px 6px;border-top:1px solid #34485c}#lb-list td.lb-j{text-align:right}#lb-list button{margin:0;padding:4px 16px;font-size:13px}#lb-list .lb-na{color:#9ab;font-size:11px}.lb-choice{display:flex;gap:16px;justify-content:center;margin-top:14px}.lb-choice button{min-width:250px;font-size:19px;padding:16px 26px}.lb-vis{margin:6px 0}
+#escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
 </style><script src="config.js"></script>
 <script src="discord-sdk.js"></script>
 <script src="discord-init.js"></script>
@@ -295,12 +297,21 @@ body.fac-men #selinfo{color:#e8dcc0}
 <div id="lobby" class="ov hidden"><div class="card" style="min-width:820px;max-height:96vh;overflow-y:auto">
  <h1 style="font-size:28px" data-i18n="sh.online"></h1><div class="sub" data-i18n="sh.raumcode_ueber_den_kostenlosen"></div>
  <div id="lb-entry"><label><span data-i18n="sh.dein_name"></span> <input id="lb-name" maxlength="16" data-i18n-ph="sh.spieler"></label>
-  <div class="lb-row" style="margin-top:10px"><button id="lb-host" data-i18n="sh.raum_erstellen"></button> <span style="margin:0 10px" data-i18n="sh.oder"></span> <input id="lb-joincode" maxlength="8" placeholder="CODE" style="text-transform:uppercase;width:110px"> <button id="lb-join" data-i18n="sh.beitreten"></button></div></div>
+  <div id="lb-choice"><div class="lb-choice"><button id="lb-c-create" data-i18n="mp.create"></button><button id="lb-c-browse" data-i18n="mp.browse"></button></div>
+   <div class="lb-row" style="margin-top:12px"><span data-i18n="mp.bycode"></span> <input id="lb-joincode" maxlength="12" placeholder="CODE" style="text-transform:uppercase;width:110px"> <button id="lb-join" data-i18n="sh.beitreten"></button></div></div>
+  <div id="lb-create" class="hidden"><h2 data-i18n="mp.create"></h2>
+   <p class="lb-vis"><label><input type="radio" name="lb-vis" id="lb-vis-priv" value="private" checked> <b data-i18n="mp.private"></b> – <span data-i18n="mp.private_d"></span></label></p>
+   <p class="lb-vis"><label><input type="radio" name="lb-vis" id="lb-vis-pub" value="public"> <b data-i18n="mp.public"></b> – <span data-i18n="mp.public_d"></span></label></p>
+   <div class="lb-row"><button id="lb-host" data-i18n="sh.raum_erstellen"></button><button class="lb-c-back" data-i18n="sh.zurueck"></button></div></div>
+  <div id="lb-browse" class="hidden"><h2 data-i18n="mp.browse"></h2><div id="lb-dir-st" class="sub" style="margin:2px 0 6px"></div>
+   <table id="lb-list"></table><div id="lb-empty" class="sub hidden" data-i18n="mp.empty"></div>
+   <div class="lb-row"><button id="lb-refresh" data-i18n="mp.refresh"></button><button class="lb-c-back" data-i18n="sh.zurueck"></button></div></div></div>
  <div id="lb-room"></div>
  <div id="lb-status" class="sub" style="margin:8px 0 0"></div><div id="lb-err" class="sub" style="color:#ff8060;margin:4px 0 0"></div>
  <div style="text-align:center"><button id="lb-back" data-i18n="sh.zurueck_zum_menue"></button></div>
  <div class="sub" style="margin-top:8px;font-size:11px" data-i18n="sh.hinweis_hinter_strengen_firewalls"></div>
 </div></div>
+<div id="escmenu" class="ov hidden"><div class="card"><div id="esc-body"></div></div></div>
 <div id="netlost" class="ov hidden"><div class="card" style="text-align:center"><h1 style="font-size:26px" data-i18n="sh.verbindung_getrennt"></h1><p id="netlost-t"></p><button id="netlost-b" data-i18n="sh.zum_menue"></button></div></div>
 <div id="netbar" class="hidden"></div>
 <div id="end" class="ov hidden"><div class="card" style="text-align:center"><h1 id="end-t" data-i18n="sh.sieg"></h1><p id="end-s"></p><button id="e-again" data-i18n="sh.neues_spiel"></button></div></div>
@@ -1142,6 +1153,34 @@ function convTarget(b,f){const C=SIZE16.conv[ruinSize(b)];return C?C[f]||null:nu
 const GAR16={slots:{S:2,M:4,L:6},woundK:.3};
 for(const k in RUINS){const R=RUINS[k];if(R.spec)continue;R.cap=R.gar?GAR16.slots[R.size||SIZE16.def]:0;}
 
+// ===== 0.16.0-dev11: data for the public lobby directory, the in-game ESC menu, options and save slots (no logic here) =====
+// Public lobby directory: retained MQTT announcements on the EXISTING relays (NETENV.relays(): tbmq + eclipse; Discord via /mqtt-tbmq, /mqtt-eclipse)
+const LOBBYDIR={
+ topicRoot:'kaltfront/lobbies',      // full topic: kaltfront/lobbies/v<NET_V>/<CODE> (only same NET_V is ever subscribed/shown)
+ fmt:1,                              // payload schema version (inside the JSON)
+ heartbeatMs:20000,                  // host re-publishes its retained announcement this often
+ ttlMs:75000,                        // announcements older than this are hidden (stale host, lost clear)
+ skewMs:30000,                       // tolerated clock skew for announcements stamped in the future
+ connectTimeoutMs:7000,              // per relay
+ browseWaitMs:2500,                  // after subscribing, how long the list shows "searching…" before the empty state
+ maxPayload:600,                     // bytes; bigger messages are ignored
+ maxList:50,                         // rows shown at most
+ nameMax:16,                         // lobby (host) name length
+ nameChars:/[^A-Za-z0-9 _\-.'!?#()\u00C0-\u017F]/g, // everything else is stripped
+ codeRe:/^[A-Z0-9]{4,12}$/,
+ // simple profanity filter: a name containing one of these (case-insensitive, after stripping) is replaced by the default player name
+ profanity:['fuck','shit','cunt','nigg','fag','bitch','whore','hitler','nazi','arsch','fotze','hure','wichs','schlampe','hurensohn','kanake'],
+};
+// In-game ESC menu, options and save slots
+const ESCMENU={
+ saveSlots:3,
+ saveKey:'kf.save.',                 // localStorage key prefix: kf.save.1 … kf.save.3
+ saveFmt:1,                          // save format version (bump when the serializer changes)
+ optKey:'kf.opts',                   // localStorage: {scroll}
+ scrollSpeeds:[0.5,0.75,1,1.5,2],    // camera scroll speed factors (1 = previous fixed speed)
+ saveWaitMs:5000,                    // max wait for pending scheduled effects before a save is written
+};
+
 // data-portraits-bld-0.15.js — building build-bar portraits (graphics only, embedded 128 px WebP).
 // Keyed "<fac>:<type>" (mas/men/neu). iconFor() in ui-0.15 checks BLD_PORTRAITS first, falls back to the procedural sprite icon.
 const BLD_PORTRAITS={
@@ -1589,7 +1628,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev10 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1641,7 +1680,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev10",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev11",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1649,7 +1688,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev10",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev11",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2028,7 +2067,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev10",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev11",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2097,7 +2136,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev10",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev11",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2489,7 +2528,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev10 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -2541,7 +2580,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev10",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev11",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -2549,7 +2588,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev10",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev11",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -2928,7 +2967,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev10",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev11",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -2997,7 +3036,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev10",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev11",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3389,7 +3428,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev10 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -3441,7 +3480,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev10",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev11",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -3449,7 +3488,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev10",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev11",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3828,7 +3867,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev10",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev11",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3897,7 +3936,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev10",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev11",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4289,7 +4328,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev10 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4341,7 +4380,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev10",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev11",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4349,7 +4388,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev10",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev11",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4728,7 +4767,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev10",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev11",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4797,7 +4836,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev10",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev11",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -5382,6 +5421,13 @@ Object.assign(I18N.en,{"v0161.drill_tip":"<b>{0}</b><div class=\"tr\">Add-on mod
 Object.assign(I18N.it,{"v0161.drill_tip":"<b>{0}</b><div class=\"tr\">Add-on module · {1}</div><div>Every unit this building produces afterwards starts at veteran rank 1. Uses {2} energy.</div><div class=\"ts\">Cost {3} · Build time {4}</div>","v0161.drill_desc":"Units produced here start at veteran rank 1 (","v0161.drill_active":"units start at veteran rank 1","v0161.drill_ready":" complete: new units start at veteran rank 1."});
 Object.assign(I18N.fr,{"v0161.drill_tip":"<b>{0}</b><div class=\"tr\">Add-on module · {1}</div><div>Every unit this building produces afterwards starts at veteran rank 1. Uses {2} energy.</div><div class=\"ts\">Cost {3} · Build time {4}</div>","v0161.drill_desc":"Units produced here start at veteran rank 1 (","v0161.drill_active":"units start at veteran rank 1","v0161.drill_ready":" complete: new units start at veteran rank 1."});
 
+// ===== 0.16.0-dev11: multiplayer menu, public lobby browser, in-game ESC menu =====
+// en + de; it/fr use the English texts until translated.
+Object.assign(I18N.de,{"esc.options":"Optionen","esc.controls":"Steuerung","esc.lang":"Sprache","mp.create":"Lobby erstellen","mp.browse":"Lobbys durchsuchen","mp.bycode":"Oder mit Raumcode beitreten:","mp.private":"Privat","mp.private_d":"nur Spieler mit Raumcode oder Einladungslink können beitreten","mp.public":"Öffentlich","mp.public_d":"für alle unter „Lobbys durchsuchen“ sichtbar (bekommt auch einen Raumcode)","mp.public_note":"Öffentliche Lobby – sichtbar unter „Lobbys durchsuchen“, bis sie voll ist oder das Spiel startet.","mp.refresh":"Aktualisieren","mp.empty":"Gerade keine öffentlichen Lobbys. Erstelle eine oder aktualisiere gleich noch einmal.","mp.col_lobby":"Lobby","mp.col_players":"Spieler","mp.col_mode":"Modus","mp.col_age":"Aktualisiert","mp.age_s":"vor {0} s","mp.age_m":"vor {0} min","mp.st_relays":"Lobby-Relais verbunden: {0}/{1}","mp.st_search":"suche …","mp.st_offline":"Die Lobby-Relais sind nicht erreichbar. Verbindung prüfen und „Aktualisieren“ drücken oder mit Raumcode beitreten.","mp.unreachable":"Aus Discord nicht erreichbar","esc.title":"Spielmenü","esc.paused":"Spiel pausiert","esc.mp_note":"Im Mehrspieler läuft das Spiel weiter","esc.resume":"Weiter","esc.save":"Spiel speichern","esc.load":"Spiel laden","esc.restart":"Neu starten","esc.surrender":"Aufgeben","esc.help":"Hilfe","esc.quit":"Zum Hauptmenü","esc.na_mp":"Im Mehrspieler nicht verfügbar","esc.na_sp":"Nur im Mehrspieler verfügbar","esc.already":"Du bist bereits besiegt","esc.cancel":"Abbrechen","esc.surr_q":"Diese Partie aufgeben? Das zählt als Niederlage.","esc.quit_q_sp":"Zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.","esc.quit_q_mp":"Partie verlassen und zum Hauptmenü zurückkehren?","esc.surr_other":"{0} hat aufgegeben.","esc.opt_saved":"Einstellungen werden in diesem Browser gespeichert.","esc.vol_master":"Gesamtlautstärke","esc.vol_music":"Musiklautstärke","esc.no_music":"In dieser Version noch keine Musik","esc.vol_sfx":"Effektlautstärke","esc.scroll":"Scrollgeschwindigkeit","esc.style":"UI-Stil","esc.style_base":"Basis","esc.style_dark":"Dunkel","esc.fullscreen":"Vollbild","esc.fs_on":"Ein","esc.fs_off":"Aus","esc.fs_na":"Vollbild ist hier nicht verfügbar.","esc.slot":"Platz {0}","esc.slot_empty":"leer","esc.save_here":"Speichern","esc.load_here":"Laden","esc.saved":"In Platz {0} gespeichert.","esc.loaded":"Spiel aus Platz {0} geladen.","esc.save_fail":"Speichern fehlgeschlagen.","esc.save_full":"Speichern fehlgeschlagen: Browserspeicher ist voll.","esc.save_bad":"Dieser Spielstand ist beschädigt und kann nicht geladen werden.","esc.save_incompat":"Dieser Spielstand stammt aus Version {0} und kann in Version {1} nicht geladen werden."});
+Object.assign(I18N.en,{"esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
+Object.assign(I18N.it,{"esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
+Object.assign(I18N.fr,{"esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
+
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
 // TX(schlüssel,[werte]) – {0},{1} … werden ersetzt; fehlt ein Text, gilt Deutsch, sonst der Schlüssel selbst
@@ -5842,7 +5888,7 @@ function noteLost(o,type){if(!isP(o)||!G.stats.lostBy)return;const m=G.stats.los
 function noteKillMat(by,kType,vType){if(!isP(by)||!G.stats.killMat)return;const M=G.stats.killMat[by];if(!M[kType])M[kType]={};M[kType][vType]=(M[kType][vType]||0)+1;}
 function kill(t,by){if(isSpec(t)){specFall(t,by);return;}// 0.14: Kartengebäude fallen neutral zurück
  t.dead=true;const k=t.lastSrc&&ent(t.lastSrc);if(by!==undefined&&by!==t.owner&&isP(by)){G.stats.kills[by]++;if(k&&!k.dead&&k.owner===by&&k.kind==='u')gainXP(k,t.kind==='u'?UT[t.type].cost:BT[t.type].cost*.5);noteKillMat(by,k?k.type:'unbekannt',t.type);}if(isP(t.owner)){G.stats.lost[t.owner]++;noteLost(t.owner,t.type);}
- if(t.kind==='b'){ejectGar(t);removeBuilding(t);boom(t.x,t.y,1.2+t.w*.3);for(let i=0;i<t.w*2;i++)setTimeoutSim(i*.18,()=>boom(t.tx+rnd()*t.w,t.ty+rnd()*t.h,.7));
+ if(t.kind==='b'){ejectGar(t);removeBuilding(t);boom(t.x,t.y,1.2+t.w*.3);for(let i=0;i<t.w*2;i++)setTimeoutSim(i*.18,laterFx({k:'bboom',tx:t.tx,ty:t.ty,w:t.w,h:t.h}));// dev11: data-described so save games can store pending effects
   if(BT[t.type].ruin){for(let y=t.ty;y<t.ty+t.h;y++)for(let x=t.tx;x<t.tx+t.w;x++)G.deco[idx(x,y)]=2;}
   if(t.owner===ME)msg(bname(t.type,t.style)+TX('sim.zerstoert'));}
  else{const D=UT[t.type];if(t.hackBy)t.hackBy=null;if(D.hackr&&t.links&&t.links.length)releaseLinks(t,TX('sim.hacker_gefallen_verbindung_abgerissen'));
@@ -5852,6 +5898,7 @@ function kill(t,by){if(isSpec(t)){specFall(t,by);return;}// 0.14: Kartengebäude
 function gainXP(u,v){u.xp=(u.xp||0)+v;const base=Math.max(300,UT[u.type].cost);let r=0;for(let i=0;i<3;i++)if(u.xp>=VET.need[i]*base)r=i+1;
  if(r>(u.vet||0)){u.vet=r;u.hp=Math.min(u.maxhp,u.hp+u.maxhp*.25);G.parts.push({k:'promo',x:u.x,y:u.y,z:24,vz:10,t:0,life:1.2});if(u.owner===ME)msg(UT[u.type].name+TX('sim.befoerdert')+VET[UT[u.type].fac][r]+'!');sfx('ready');}}
 const later=[];function setTimeoutSim(dl,f){later.push({at:G.t+dl,f});}
+function laterFx(d){const f=()=>{if(d.k==='bboom')boom(d.tx+rnd()*d.w,d.ty+rnd()*d.h,.7);};f.d=d;return f;}// dev11: rebuilt from f.d when a save is loaded
 function boom(x,y,s){G.parts.push({k:'boom',x,y,z:6,t:0,life:.7*s,s});for(let i=0;i<6*s;i++)G.parts.push({k:'smoke',x:x+(rnd()-.5)*s*.6,y:y+(rnd()-.5)*s*.6,z:8,vz:12+rnd()*16,t:0,life:1.5+rnd()*1.5,s:.6+rnd()*s});for(let i=0;i<8*s;i++)G.parts.push({k:'spark',x,y,z:8,vx:(rnd()-.5)*3,vy:(rnd()-.5)*3,vz:20+rnd()*40,t:0,life:.6+rnd()*.4});sfx('boom');}
 function puff(x,y){G.parts.push({k:'puff',x,y,z:4,t:0,life:.5,s:.5});}
 // ---- EMP ----
@@ -10091,7 +10138,7 @@ function resize(){VW=innerWidth-232-POWERBAR_W;// 0.14: Platz für die senkrecht
 function loop(t){const dt=Math.min(.1,(t-lastT)/1000||0);lastT=t;
  if(G&&G.net)G.net.pump(dt);
  else if(G&&!G.paused&&!G.over&&$('#help').classList.contains('hidden')){acc+=dt*G.speed;let n=0;while(acc>=DT&&n<12){step();acc-=DT;n++;}if(n>=12)acc=0;}
- if(G){const sp=700*dt/G.zoom;let dx=0,dy=0;if(keysDown.ArrowLeft)dx-=sp;if(keysDown.ArrowRight)dx+=sp;if(keysDown.ArrowUp)dy-=sp;if(keysDown.ArrowDown)dy+=sp;
+ if(G){const sp=700*dt*(OPTS.scroll||1)/G.zoom;let dx=0,dy=0;if(keysDown.ArrowLeft)dx-=sp;if(keysDown.ArrowRight)dx+=sp;if(keysDown.ArrowUp)dy-=sp;if(keysDown.ArrowDown)dy+=sp;
   if(mouse.in&&!drag&&G.opts.edge!==false){const E=14;if(mouse.x<E)dx-=sp;if(mouse.x>VW-E)dx+=sp;if(mouse.y<E)dy-=sp;if(mouse.y>VH-E)dy+=sp;}G.cam.x+=dx;G.cam.y+=dy;clampCam();}
  render();if(mmTick%3===0)updateCursor();if(++mmTick%6===0){renderMini();updateSide();}
  requestAnimationFrame(loop);}
@@ -10611,6 +10658,137 @@ annexHost=function(o,type){const f=fOf(o);return G.blds.find(b=>b.owner===o&&b.t
    L.push({k:'annex',t:'x:'+b.type,name:annexName('men'),kind:TX('ui.anbau_modul'),cost:c,time:ANNEX.time,desc:TX('v0161.drill_desc')+(-ANNEX.pow)+TX('ui.energie_2'),st,why,prog:st==='run'?b.annex:st==='done'?1:0});}
   return L;};}
 
+// ===== 0.16.0-dev11: in-game ESC menu (Resume, Options, Save/Load, Restart, Surrender, Quit, Controls/Help) =====
+// Logic + rendering only; constants in data-mp-0.16.js, texts in i18n/v0162.js. Uses the existing .ov/.card look (base + dark).
+const ESC={open:false,view:'main',wasPaused:false,msg:'',confirm:null};
+const escSP=()=>!!G&&!G.net;
+function escIsOpen(){return ESC.open;}
+function escOpen(){if(!G||G.over)return;ESC.open=true;ESC.view='main';ESC.msg='';ESC.confirm=null;
+ if(escSP()){ESC.wasPaused=!!G.paused;G.paused=true;}// SP / skirmish vs AI: the simulation pauses; MP never pauses
+ $('#escmenu').classList.remove('hidden');escRender();}
+function escClose(){if(!ESC.open)return;ESC.open=false;$('#escmenu').classList.add('hidden');if(G&&escSP())G.paused=ESC.wasPaused;}
+// ---- options (persisted: sound -> kf.snd, style -> kf.style, language -> LANG_STORE, scroll -> kf.opts) ----
+function escOptLoad(){try{const o=JSON.parse(localStorage.getItem(ESCMENU.optKey)||'null');if(o&&ESCMENU.scrollSpeeds.includes(+o.scroll))OPTS.scroll=+o.scroll;}catch(_){}if(!OPTS.scroll)OPTS.scroll=1;}
+function escOptSave(){try{localStorage.setItem(ESCMENU.optKey,JSON.stringify({scroll:OPTS.scroll||1}));}catch(_){}}
+function escSetVol(k,v){if(typeof SNDP==='undefined')return;SNDP.cfg[k]=Math.max(0,Math.min(1,v));if(typeof sndpApply==='function')sndpApply();if(typeof sndpSave==='function')sndpSave();}
+function escStyleId(){return typeof KSTYLE!=='undefined'?KSTYLE.id:null;}
+function escFullscreen(){const d=document;try{if(d.fullscreenElement){d.exitFullscreen();}else if(d.documentElement.requestFullscreen){d.documentElement.requestFullscreen().catch(()=>{ESC.msg=TX('esc.fs_na');escRender();});}else{ESC.msg=TX('esc.fs_na');}}catch(_){ESC.msg=TX('esc.fs_na');}escRender();}
+// ---- save / load (SP only). Full sim state: graph serializer (shared references, Map/Set, typed arrays, sparse arrays) ----
+function kfB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);}
+function kfUnB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+const KF_TA={Uint8Array,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array,Uint8ClampedArray};
+function kfSerialize(root,skip){const cnt=new Map(),skipped=[];
+ const isPlain=v=>{const p=Object.getPrototypeOf(v);return p===Object.prototype||p===null;};
+ const walk=v=>{if(v===null||typeof v!=='object')return;const c=cnt.get(v)||0;cnt.set(v,c+1);if(c)return;
+  if(Array.isArray(v)){for(let i=0;i<v.length;i++)if(i in v)walk(v[i]);}else if(ArrayBuffer.isView(v))return;else if(v instanceof Map){for(const [k,x] of v){walk(k);walk(x);}}else if(v instanceof Set){for(const x of v)walk(x);}
+  else if(isPlain(v)){for(const k of Object.keys(v))if(!(v===root&&skip.includes(k)))walk(v[k]);}};
+ walk(root);const ids=new Map();let nid=0;
+ const enc=(v,path)=>{if(v===undefined)return{$u:1};if(typeof v==='function'){if(v.d)return{$f:v.d};skipped.push(path);return undefined;}
+  if(typeof v==='number'&&!Number.isFinite(v))return{$n:String(v)};if(v===null||typeof v!=='object')return v;
+  if(ids.has(v))return{$r:ids.get(v)};const multi=cnt.get(v)>1,id=multi?nid++:-1;if(multi)ids.set(v,id);const tag=o=>{if(multi)o.$i=id;return o;};
+  if(Array.isArray(v)){const a=[];for(let i=0;i<v.length;i++){if(i in v){const e=enc(v[i],path+'['+i+']');a.push(e===undefined?{$u:1}:e);}else a.push({$h:1});}return multi?{$i:id,$a:a}:a;}
+  if(ArrayBuffer.isView(v)){const n=v.constructor.name;if(!KF_TA[n]){skipped.push(path+':'+n);return undefined;}return tag({$t:n,$b:kfB64(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))});}
+  if(v instanceof Map)return tag({$m:[...v].map(([k,x])=>[enc(k,path+'<k>'),enc(x,path+'<v>')])});
+  if(v instanceof Set)return tag({$s:[...v].map(x=>enc(x,path+'<s>'))});
+  if(!isPlain(v)){skipped.push(path+':'+(v.constructor&&v.constructor.name));return undefined;}
+  const o={};if(multi)o.$i=id;for(const k of Object.keys(v)){if(v===root&&skip.includes(k))continue;const e=enc(v[k],path+'.'+k);if(e!==undefined)o[k]=e;}return o;};
+ return{data:enc(root,'G'),skipped};}
+function kfDeserialize(d,mkFn){const reg=[];
+ const dec=v=>{if(v===null||typeof v!=='object')return v;
+  if(Array.isArray(v)){const a=new Array(v.length);for(let i=0;i<v.length;i++){const x=v[i];if(x&&x.$h)continue;a[i]=dec(x);}return a;}
+  if('$r' in v)return reg[v.$r];if('$u' in v)return undefined;if('$n' in v)return Number(v.$n);if('$f' in v)return mkFn(v.$f);
+  if('$a' in v){const a=new Array(v.$a.length);reg[v.$i]=a;for(let i=0;i<v.$a.length;i++){const x=v.$a[i];if(x&&x.$h)continue;a[i]=dec(x);}return a;}
+  if('$t' in v){const T=KF_TA[v.$t];if(!T)throw new Error('bad typed array');const u=kfUnB64(v.$b);const r=new T(u.buffer,0,u.byteLength/T.BYTES_PER_ELEMENT);if('$i' in v)reg[v.$i]=r;return r;}
+  if('$m' in v){const m=new Map();if('$i' in v)reg[v.$i]=m;for(const [k,x] of v.$m)m.set(dec(k),dec(x));return m;}
+  if('$s' in v){const s=new Set();if('$i' in v)reg[v.$i]=s;for(const x of v.$s)s.add(dec(x));return s;}
+  const o={};if('$i' in v)reg[v.$i]=o;for(const k of Object.keys(v)){if(k==='$i')continue;o[k]=dec(v[k]);}return o;};
+ return dec(d);}
+const ESC_SKIP=['net'];// never saved (SP has no session)
+function kfSnapshot(){if(!G)throw new Error('no game');const later_=later.map(L=>({at:L.at,f:L.f}));
+ const S=kfSerialize({G,later:later_},[]);// later entries carry data-described functions ({$f})
+ return{fmt:ESCMENU.saveFmt,ver:GAME_VER,netv:NET_V,me:ME,rnd:typeof rnd.st==='function'?rnd.st():null,state:S.data,skipped:S.skipped};}
+function kfRestore(snap){
+ const o=kfDeserialize(snap.state,d=>laterFx(d));const g=o.G;if(!g||!g.opts||!Array.isArray(g.units))throw new Error('bad state');
+ setMapSize(MAP_SIZES[g.opts.size]?MAP_SIZES[g.opts.size].n:MAP_SIZES[SIZE_DEF].n);
+ ME=snap.me|0;G=g;G.net=null;rnd=mulberry(snap.rnd|0);later.length=0;for(const L of o.later||[])later.push(L);
+ const mf=fOf(ME),ff=mf==='mas'?'men':'mas';if(G.themes&&THEMES[G.themes.p]&&THEMES[G.themes.a])applyThemes({[mf]:G.themes.p,[ff]:G.themes.a});
+ AMB.init=false;DARK.clear&&DARK.clear();bakeTerrain();updateFog();$('#pause').classList.add('hidden');menuShow(null);$('#end').classList.add('hidden');
+ curKind='';curFac='';sideSig='';selSig='';buildSide(true);return G;}
+function escSlotMeta(i){try{return JSON.parse(localStorage.getItem(ESCMENU.saveKey+i+'.meta')||'null');}catch(_){return{bad:true};}}
+function escSave(i){if(!escSP())return false;let snap;try{snap=kfSnapshot();}catch(e){ESC.msg=TX('esc.save_fail');escRender();return false;}
+ if(snap.skipped.length)console.warn('save: skipped non-data fields',snap.skipped.slice(0,20));
+ const meta={fmt:snap.fmt,ver:snap.ver,ts:Date.now(),map:G.mapId||G.opts.map,size:G.opts.size,t:G.t,fac:fOf(ME)};
+ try{localStorage.setItem(ESCMENU.saveKey+i,JSON.stringify(snap));localStorage.setItem(ESCMENU.saveKey+i+'.meta',JSON.stringify(meta));}
+ catch(e){try{localStorage.removeItem(ESCMENU.saveKey+i);localStorage.removeItem(ESCMENU.saveKey+i+'.meta');}catch(_){}ESC.msg=TX('esc.save_full');escRender();return false;}
+ ESC.msg=TX('esc.saved',[i]);escRender();return true;}
+// returns '' on success or the reason shown to the player (never throws)
+function escLoad(i){if(!escSP())return TX('esc.na_mp');let snap;try{snap=JSON.parse(localStorage.getItem(ESCMENU.saveKey+i)||'null');}catch(_){snap=undefined;}
+ if(snap===null)return TX('esc.slot_empty');if(!snap||typeof snap!=='object')return TX('esc.save_bad');
+ if(snap.fmt!==ESCMENU.saveFmt||snap.ver!==GAME_VER)return TX('esc.save_incompat',[String(snap.ver||'?'),GAME_VER]);
+ const keep=G;try{kfRestore(snap);}catch(e){console.warn('load failed',e);G=keep;return TX('esc.save_bad');}
+ ESC.wasPaused=false;escClose();msg(TX('esc.loaded',[i]));return '';}
+// ---- surrender (MP): deterministic lockstep command, ends via the existing defeat path ----
+CMDX.surr=function(o){if(!G.surr)G.surr={};if(G.surr[o])return;G.surr[o]=1;
+ for(const b of G.blds)if(b.owner===o&&!b.dead)kill(b);for(const u of G.units)if(u.owner===o&&!u.dead)kill(u);
+ if(o!==ME)msg(TX('esc.surr_other',[(G.pname&&G.pname[o])||TX('net.spieler_2')]));};
+{const _a=alive;alive=function(o){if(G&&G.surr&&G.surr[o])return false;return _a(o);};}
+function escSurrender(){if(escSP()||!G||G.over||G.defeated)return;cmd('surr',{});escClose();}
+function escQuit(){escClose();if(G&&G.net){try{G.net.close();}catch(_){}}if(G)G.over=G.over||'abbruch';menuShow('mainmenu');if(typeof netBar==='function')netBar();}
+function escRestart(){if(!escSP())return;const o=Object.assign({},G.opts);escClose();start(o);}
+// ---- rendering ----
+function escBtn(id,label,dis,why){return `<button id="${id}"${dis?' disabled':''}>${lbEsc(label)}${dis&&why?`<span class="esc-why">${lbEsc(why)}</span>`:''}</button>`;}
+function escRender(){const B=document.getElementById('esc-body');if(!B||!ESC.open)return;const sp=escSP(),mpWhy=TX('esc.na_mp');let h='';
+ if(ESC.confirm){h=`<h1 style="font-size:24px">${lbEsc(ESC.confirm.t)}</h1><p>${lbEsc(ESC.confirm.q)}</p><div class="esc-l">${escBtn('esc-yes',ESC.confirm.yes)}${escBtn('esc-no',TX('esc.cancel'))}</div>`;}
+ else if(ESC.view==='main'){
+  h=`<h1 style="font-size:28px">${lbEsc(TX('esc.title'))}</h1>`+(sp?`<div class="sub">${lbEsc(TX('esc.paused'))}</div>`:`<div class="esc-note">${lbEsc(TX('esc.mp_note'))}</div>`)+`<div class="esc-l">`+
+   escBtn('esc-resume',TX('esc.resume'))+escBtn('esc-opt',TX('esc.options'))+
+   escBtn('esc-save',TX('esc.save'),!sp,mpWhy)+escBtn('esc-load',TX('esc.load'),!sp,mpWhy)+escBtn('esc-restart',TX('esc.restart'),!sp,mpWhy)+
+   escBtn('esc-surr',TX('esc.surrender'),sp||!!G.defeated,sp?TX('esc.na_sp'):TX('esc.already'))+
+   escBtn('esc-ctl',TX('esc.controls'))+escBtn('esc-help',TX('esc.help'))+escBtn('esc-quit',TX('esc.quit'))+`</div>`;}
+ else if(ESC.view==='opt'){const c=typeof SNDP!=='undefined'?SNDP.cfg:{master:1,sfx:1};const sl=(id,v)=>`<input type="range" id="${id}" min="0" max="100" value="${Math.round(v*100)}">`;
+  const st=escStyleId(),fs=!!document.fullscreenElement;
+  h=`<h1 style="font-size:26px">${lbEsc(TX('sh.optionen_2'))}</h1><div class="sub">${lbEsc(TX('esc.opt_saved'))}</div>`+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.vol_master'))}</span>${sl('esc-vm',c.master)}</div>`+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.vol_music'))}<span class="esc-why">${lbEsc(TX('esc.no_music'))}</span></span><input type="range" id="esc-vmu" min="0" max="100" value="0" disabled></div>`+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.vol_sfx'))}</span>${sl('esc-vs',c.sfx)}</div>`+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.scroll'))}</span><select id="esc-scroll">${ESCMENU.scrollSpeeds.map(v=>`<option value="${v}"${v===(OPTS.scroll||1)?' selected':''}>${v}×</option>`).join('')}</select></div>`+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.lang'))}</span><select id="esc-lang">${LANGS.filter(l=>I18N[l.id]).map(l=>`<option value="${l.id}"${l.id===LANG?' selected':''}>${lbEsc(l.name)}</option>`).join('')}</select></div>`+
+   (st?`<div class="esc-row"><span>${lbEsc(TX('esc.style'))}</span><select id="esc-style"><option value="base"${st==='base'?' selected':''}>${lbEsc(TX('esc.style_base'))}</option><option value="dark"${st==='dark'?' selected':''}>${lbEsc(TX('esc.style_dark'))}</option></select></div>`:'')+
+   `<div class="esc-row"><span>${lbEsc(TX('esc.fullscreen'))}</span><button id="esc-fs" style="margin:0;padding:5px 16px;font-size:13px">${lbEsc(fs?TX('esc.fs_off'):TX('esc.fs_on'))}</button></div>`+
+   `<div class="esc-l">${escBtn('esc-back',TX('sh.zurueck'))}</div>`;}
+ else if(ESC.view==='save'||ESC.view==='load'){const sv=ESC.view==='save';let rows='';
+  for(let i=1;i<=ESCMENU.saveSlots;i++){const m=escSlotMeta(i);const d=m&&!m.bad?`${new Date(m.ts).toLocaleString()} · ${MAPS[m.map]?MAPS[m.map].name:'?'} · ${fmtT(m.t||0)}`:(m&&m.bad?TX('esc.save_bad'):TX('esc.slot_empty'));
+   rows+=`<div class="esc-slot"><span><b>${lbEsc(TX('esc.slot',[i]))}</b> – ${lbEsc(d)}</span>${sv?`<button data-save="${i}">${lbEsc(TX('esc.save_here'))}</button>`:`<button data-load="${i}"${m?'':' disabled'}>${lbEsc(TX('esc.load_here'))}</button>`}</div>`;}
+  h=`<h1 style="font-size:26px">${lbEsc(sv?TX('esc.save'):TX('esc.load'))}</h1>${rows}<div class="esc-l">${escBtn('esc-back',TX('sh.zurueck'))}</div>`;}
+ h+=`<div class="esc-msg" id="esc-msg">${lbEsc(ESC.msg||'')}</div>`;B.innerHTML=h;
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+ on('esc-resume',escClose);on('esc-opt',()=>{ESC.view='opt';ESC.msg='';escRender();});on('esc-back',()=>{ESC.view='main';ESC.msg='';escRender();});
+ on('esc-save',()=>{ESC.view='save';ESC.msg='';escRender();});on('esc-load',()=>{ESC.view='load';ESC.msg='';escRender();});on('esc-restart',escRestart);
+ on('esc-surr',()=>{ESC.confirm={t:TX('esc.surrender'),q:TX('esc.surr_q'),yes:TX('esc.surrender'),f:escSurrender};escRender();});
+ on('esc-quit',()=>{ESC.confirm={t:TX('esc.quit'),q:sp?TX('esc.quit_q_sp'):TX('esc.quit_q_mp'),yes:TX('esc.quit'),f:escQuit};escRender();});
+ on('esc-yes',()=>{const f=ESC.confirm.f;ESC.confirm=null;f();});on('esc-no',()=>{ESC.confirm=null;escRender();});
+ on('esc-ctl',()=>{escClose();ctlOpen();});on('esc-help',()=>{escClose();toggleHelp();});
+ B.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>escSave(+b.dataset.save));
+ B.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const r=escLoad(+b.dataset.load);if(r){ESC.msg=r;escRender();}});
+ const vm=document.getElementById('esc-vm');if(vm)vm.oninput=e=>escSetVol('master',e.target.value/100);
+ const vs=document.getElementById('esc-vs');if(vs)vs.oninput=e=>escSetVol('sfx',e.target.value/100);
+ const sc=document.getElementById('esc-scroll');if(sc)sc.onchange=e=>{OPTS.scroll=+e.target.value||1;escOptSave();};
+ const lg=document.getElementById('esc-lang');if(lg)lg.onchange=e=>applyLang(e.target.value,true);
+ const sy=document.getElementById('esc-style');if(sy)sy.onchange=e=>{window.kfStyle(e.target.value,true);escRender();};
+ on('esc-fs',escFullscreen);}
+// ---- ESC key precedence: cancel placement/selection/help/pinned info first; open the menu only if there is nothing to cancel ----
+function escNothingToCancel(){if(!G||G.over||inMenu())return false;if(G.mode)return false;if(ctlIsOpen())return false;if(typeof fiPin!=='undefined'&&fiPin)return false;
+ const h=document.getElementById('help');if(h&&!h.classList.contains('hidden'))return false;return true;}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+ if(ESC.open){e.preventDefault();e.stopImmediatePropagation();escClose();return;}// ESC always closes the whole menu (= Resume)
+ if(!escNothingToCancel())return;// existing handlers cancel placement / close help / unpin info
+ if(G.sel&&G.sel.length){G.sel=[];e.stopImmediatePropagation();return;}// second step: clear the selection
+ e.preventDefault();e.stopImmediatePropagation();escOpen();},true);
+{const _im=inMenu;inMenu=function(){return _im()||ESC.open;};}
+{const _ms=menuShow;menuShow=function(id){if(id&&ESC.open){ESC.open=false;$('#escmenu').classList.add('hidden');}return _ms(id);};}
+onLang(()=>{if(ESC.open)escRender();});
+escOptLoad();
+
 // ===== Netzwerk 0.13: Umgebung (Browser oder Discord-Activity) und Relais-Daten =====
 // DATEN: Relais-Broker (öffentliche MQTT-über-WebSocket-Server, kostenlos, ohne Konto). Reihenfolge = Priorität.
 //  prefix = URL-Mapping im Discord Developer Portal (Activities → URL Mappings): PREFIX → TARGET (host).
@@ -10657,7 +10835,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=17,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17 */ GAME_VER='0.16.0-dev10',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev11',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
 function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);(globalThis.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=(globalThis.Math.random()*1e9)|0;return a;}}).getRandomValues(r);let s='';for(const x of r)s+=A[x%A.length];return s;}
 class BaseTransport{constructor(){this.h={msg:[],peer:[],err:[]};this.selfId='';this.code='';}
@@ -11066,6 +11244,114 @@ class RelayTransport extends BaseTransport{
    if(this.role==='host'&&!this.sealed)this.mq.publish(b+'/owner','',true);this.mq.publish(b+'/left',JSON.stringify({f:this.selfId}));}
   this._shut();this._wake();}}
 TRANSPORTS.relay=()=>new RelayTransport();
+
+// ===== 0.16.0-dev11: public lobby directory (logic only; UI in ui-mp-0.16.js, constants in data-mp-0.16.js) =====
+// Transport: ONLY the existing MQTT relays from NETENV.relays() (tbmq + eclipse; itch: NET_ITCH.relays; Discord: proxied /mqtt-tbmq, /mqtt-eclipse).
+// Protocol (topic kaltfront/lobbies/v<NET_V>/<CODE>, QoS 0):
+//  · host publishes a RETAINED JSON announcement {f,v,code,name,map,size,mode,pl,max,tr,ts,g} on every relay it reaches, re-published every heartbeatMs
+//  · host connects with a last will = empty retained payload on the same topic (broker clears the lobby if the host vanishes)
+//  · host clears explicitly (empty retained payload) when the lobby fills, the game starts or the host leaves
+//  · browsers subscribe kaltfront/lobbies/v<NET_V>/+ on every relay, validate + sanitize, merge/dedupe by code (newest ts wins), hide entries older than ttlMs
+const mqttNew=(url,o)=>new (globalThis.KF_MQTT_MOCK||MiniMqtt)(url,o);// tests inject a mock broker (KF_MQTT_MOCK)
+function ldirTopic(code){return LOBBYDIR.topicRoot+'/v'+NET_V+'/'+(code||'+');}
+function ldirClientId(){return 'kfl-'+roomCode()+roomCode();}
+function ldirName(s){let n=String(s==null?'':s).replace(LOBBYDIR.nameChars,'').replace(/\s+/g,' ').trim().slice(0,LOBBYDIR.nameMax);
+ const low=n.toLowerCase().replace(/[^a-z\u00e0-\u017f]/g,'');if(!n||LOBBYDIR.profanity.some(w=>low.includes(w)))n=TX('net.spieler_2');return n;}
+// strict schema check; returns null (ignore), {code,clear:true} or a sanitized entry
+function ldirParse(topic,msg){const pre=LOBBYDIR.topicRoot+'/v'+NET_V+'/';if(typeof topic!=='string'||!topic.startsWith(pre))return null;
+ const code=topic.slice(pre.length);if(!LOBBYDIR.codeRe.test(code))return null;if(msg==null||msg==='')return{code,clear:true};
+ if(typeof msg!=='string'||msg.length>LOBBYDIR.maxPayload)return null;let o;try{o=JSON.parse(msg);}catch(_){return null;}
+ if(!o||typeof o!=='object'||Array.isArray(o)||o.f!==LOBBYDIR.fmt||o.v!==NET_V||o.code!==code)return null;
+ const int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;if(!int(o.pl,0,LOBBY_MAX)||!int(o.max,1,LOBBY_MAX)||!Number.isFinite(o.ts))return null;
+ return{code,name:ldirName(o.name),map:typeof o.map==='string'&&MAPS[o.map]?o.map:null,size:typeof o.size==='string'&&MAP_SIZES[o.size]?o.size:null,
+  mode:typeof o.mode==='string'&&START_MODES[o.mode]?o.mode:null,pl:o.pl,max:o.max,tr:['p2p','relay','hybrid','local'].includes(o.tr)?o.tr:'p2p',ts:o.ts,g:String(o.g||'').slice(0,24)};}
+function ldirFresh(e,now){now=now||Date.now();return now-e.ts<=LOBBYDIR.ttlMs&&e.ts-now<=LOBBYDIR.skewMs;}
+// kind of the host's game transport (so browsers can tell whether they can reach it)
+function ldirTrKind(tr){if(typeof HybridTransport!=='undefined'&&tr instanceof HybridTransport)return'hybrid';if(typeof RelayTransport!=='undefined'&&tr instanceof RelayTransport)return'relay';
+ if(typeof LocalTransport!=='undefined'&&tr instanceof LocalTransport)return'local';return'p2p';}
+// can this client reach a host of that transport kind? Discord activities have no WebRTC (relay only)
+function ldirReachable(e){if(e.tr==='local')return true;if(NETENV.discord)return e.tr==='relay'||e.tr==='hybrid';return true;}
+
+// ---- host side ----
+class LobbyAnnouncer{
+ constructor(code){this.code=code;this.topic=ldirTopic(code);this.cons=new Set();this.info=null;this.last='';this.closed=false;this.timer=null;}
+ open(){for(const R of NETENV.relays())this._conn(R,0);this.timer=setInterval(()=>this._pub(),LOBBYDIR.heartbeatMs);return this;}
+ _conn(R,n){if(this.closed)return;const mq=mqttNew(R.url,{user:R.user,clientId:ldirClientId(),keepalive:30,timeout:LOBBYDIR.connectTimeoutMs,will:{topic:this.topic,payload:'',retain:true}});
+  mq.onClose(()=>{this.cons.delete(mq);if(!this.closed&&n<5)setTimeout(()=>this._conn(R,n+1),10000);});// bounded reconnect while the lobby is open
+  mq.connect().then(()=>{if(this.closed){mq.end();return;}this.cons.add(mq);if(this.info)mq.publish(this.topic,this._payload(),true);})
+   .catch(e=>{console.warn('lobby directory: relay '+R.id+' unreachable',e&&e.message);});}
+ _payload(){return JSON.stringify(Object.assign({f:LOBBYDIR.fmt,v:NET_V,code:this.code},this.info,{ts:Date.now(),g:GAME_VER}));}
+ _pub(){if(!this.info||this.closed)return;const p=this._payload();for(const mq of this.cons)mq.publish(this.topic,p,true);}
+ set(info){const k=JSON.stringify(info);if(k===this.last)return;this.last=k;this.info=info;this._pub();}
+ clear(){if(this.info===null&&this.last==='')return;this.info=null;this.last='';for(const mq of this.cons)mq.publish(this.topic,'',true);}
+ close(){if(this.closed)return;this.clear();this.closed=true;clearInterval(this.timer);for(const mq of this.cons)mq.end();this.cons.clear();}
+ get relays(){return this.cons.size;}
+}
+
+// ---- browser side ----
+class LobbyBrowser{
+ constructor(onChange){this.onChange=onChange||(()=>{});this.cons=new Set();this.list=new Map();this.cleared=new Map();this.ok=0;this.fail=0;this.total=0;this.t0=0;this.closed=false;this.timer=null;}
+ open(){this.t0=Date.now();const R=NETENV.relays();this.total=R.length;for(const r of R)this._conn(r);this.timer=setInterval(()=>this._changed(),5000);return this;}
+ _conn(R){const mq=mqttNew(R.url,{user:R.user,clientId:ldirClientId(),keepalive:30,timeout:LOBBYDIR.connectTimeoutMs});
+  mq.onMessage((t,m)=>this.msg(t,m,R.id));
+  mq.connect().then(()=>{if(this.closed){mq.end();return;}this.cons.add(mq);return mq.subscribe([ldirTopic()]);})
+   .then(()=>{if(this.closed)return;this.ok++;this._changed();})
+   .catch(e=>{if(this.closed)return;this.fail++;console.warn('lobby directory: relay '+R.id+' unreachable',e&&e.message);this._changed();});}
+ msg(t,m,rid){const p=ldirParse(t,m);if(!p)return;const cur=this.list.get(p.code);
+  if(p.clear){if(cur)this.cleared.set(p.code,cur.ts);this.list.delete(p.code);this._changed();return;}
+  const cl=this.cleared.get(p.code);if(cl!=null&&p.ts<=cl)return;// stale copy from the other relay after a clear
+  if(cur&&cur.ts>p.ts){cur.via.add(rid);return;}
+  p.via=cur?cur.via:new Set();p.via.add(rid);this.list.set(p.code,p);this._changed();}
+ rows(now){now=now||Date.now();return [...this.list.values()].filter(e=>ldirFresh(e,now)&&e.pl<e.max).sort((a,b)=>b.ts-a.ts).slice(0,LOBBYDIR.maxList);}
+ state(){if(this.ok+this.fail<this.total&&Date.now()-this.t0<LOBBYDIR.browseWaitMs+LOBBYDIR.connectTimeoutMs)return this.ok?'partial':'connecting';return this.ok?'ok':'offline';}
+ _changed(){if(!this.closed)this.onChange(this);}
+ close(){this.closed=true;clearInterval(this.timer);for(const mq of this.cons)mq.end();this.cons.clear();}
+}
+
+// ===== 0.16.0-dev11: multiplayer menu (Create Lobby / Browse Lobbies), public lobby announcement hooks, lobby browser UI =====
+const LDIR={host:null,browse:null,panel:'choice'};
+function lbShow(p){for(const k of ['choice','create','browse']){const el=document.getElementById('lb-'+k);if(el)el.classList.toggle('hidden',k!==p);}}
+function lbPanel(p){LDIR.panel=p;lbShow(p);
+ if(p==='browse')ldirBrowseOpen();else ldirBrowseClose();}
+function lbPublicChosen(){const r=document.getElementById('lb-vis-pub');return !!(r&&r.checked);}
+// ---- host: keep the announcement in sync with the room (called after every lobby render) ----
+function ldirInfo(){const R=LOBBY.room;if(!R)return null;const S=R.slots;
+ return{name:ldirName(S[0].name||lobbyName()),map:R.map,size:R.size,mode:R.smode,pl:S.filter(lbHuman).length,max:S.filter(s=>s.st==='open').length,tr:LDIR.hostTr||'p2p'};}
+function ldirSync(){const A=LDIR.host;if(!A)return;if(LOBBY.role!=='host'||!LOBBY.room||LOBBY.room.code!==A.code){ldirHostClose();return;}
+ const I=ldirInfo();if(I.pl>=I.max)A.clear();else A.set(I);}// full -> cleared; re-announced when a seat frees up
+function ldirHostClose(){if(LDIR.host){LDIR.host.close();LDIR.host=null;}}
+// ---- browser list ----
+function ldirBrowseOpen(){ldirBrowseClose();LDIR.browse=new LobbyBrowser(()=>ldirRenderList()).open();ldirRenderList();
+ setTimeout(()=>ldirRenderList(),LOBBYDIR.browseWaitMs);}
+function ldirBrowseClose(){if(LDIR.browse){LDIR.browse.close();LDIR.browse=null;}}
+function ldirAge(ts){const s=Math.max(0,Math.round((Date.now()-ts)/1000));return s<60?TX('mp.age_s',[s]):TX('mp.age_m',[Math.round(s/60)]);}
+function ldirRenderList(){const B=LDIR.browse,tb=document.getElementById('lb-list'),em=document.getElementById('lb-empty'),st=document.getElementById('lb-dir-st');if(!tb||!B)return;
+ const rows=B.rows(),state=B.state(),wait=Date.now()-B.t0<LOBBYDIR.browseWaitMs;
+ st.textContent=state==='offline'?TX('mp.st_offline'):TX('mp.st_relays',[B.ok,B.total])+(state==='connecting'||wait?' · '+TX('mp.st_search'):'');
+ if(!rows.length){tb.innerHTML='';em.classList.toggle('hidden',state==='connecting'||wait);em.textContent=state==='offline'?TX('mp.st_offline'):TX('mp.empty');return;}
+ em.classList.add('hidden');
+ tb.innerHTML=`<tr><th>${lbEsc(TX('mp.col_lobby'))}</th><th>${lbEsc(TX('lobby.karte'))}</th><th>${lbEsc(TX('mp.col_players'))}</th><th>${lbEsc(TX('mp.col_mode'))}</th><th>${lbEsc(TX('mp.col_age'))}</th><th></th></tr>`+
+  rows.map(e=>{const ok=ldirReachable(e);return `<tr data-code="${lbEsc(e.code)}"><td>${lbEsc(e.name)}</td><td>${lbEsc(e.map?MAPS[e.map].name:'?')}${e.size?' · '+lbEsc(MAP_SIZES[e.size].name):''}</td><td>${e.pl}/${e.max}</td><td>${lbEsc(e.mode?START_MODES[e.mode].name:'–')}</td><td>${lbEsc(ldirAge(e.ts))}</td>`+
+   `<td class="lb-j">${ok?`<button data-join="${lbEsc(e.code)}">${lbEsc(TX('sh.beitreten'))}</button>`:`<span class="lb-na">${lbEsc(TX('mp.unreachable'))}</span>`}</td></tr>`;}).join('');
+ tb.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>{const c=b.dataset.join;ldirBrowseClose();$('#lb-joincode').value=c;lobbyJoin(c);});}
+// ---- hooks into the existing lobby (net-lobby-0.13.js) ----
+{const _h=lobbyHost;lobbyHost=async function(){LDIR.wantPub=lbPublicChosen();ldirBrowseClose();return _h();};}
+{const _o=lobbyOpened;lobbyOpened=function(tr,r,discord){ldirHostClose();_o(tr,r,discord);
+ if(!discord&&LDIR.wantPub&&LOBBY.room){LDIR.hostTr=ldirTrKind(tr);LDIR.host=new LobbyAnnouncer(LOBBY.room.code).open();LOBBY.room.pub=true;ldirSync();}LDIR.wantPub=false;lobbyRender();};}
+{const _r=lobbyRender;lobbyRender=function(){_r();ldirSync();const box=document.getElementById('lb-room');
+ if(box&&LOBBY.room&&LDIR.host&&LOBBY.role==='host'&&!document.getElementById('lb-pubnote')){const d=document.createElement('div');d.id='lb-pubnote';d.className='sub';d.style.margin='6px 0 0';d.textContent=TX('mp.public_note');box.prepend(d);}
+ lbShow(LDIR.panel);};}
+{const _s=lobbyStartGame;lobbyStartGame=function(cfg,me){ldirHostClose();ldirBrowseClose();return _s(cfg,me);};}
+{const _l=lobbyLeave;lobbyLeave=function(silent){ldirHostClose();return _l(silent);};}
+{const _j=lobbyJoin;lobbyJoin=async function(code){ldirBrowseClose();const r=await _j(code);if(!LOBBY.room&&!LOBBY.role&&LDIR.panel==='browse'&&!$('#lobby').classList.contains('hidden'))ldirBrowseOpen();return r;};}
+{const _i=initLobby;initLobby=function(){_i();
+ const _on=$('#m-online').onclick;$('#m-online').onclick=()=>{_on();if(!LOBBY.room&&!LOBBY.role)lbPanel('choice');};
+ const _bk=$('#lb-back').onclick;$('#lb-back').onclick=()=>{ldirBrowseClose();_bk();LDIR.panel='choice';};
+ $('#lb-c-create').onclick=()=>lbPanel('create');$('#lb-c-browse').onclick=()=>lbPanel('browse');
+ document.querySelectorAll('#lobby .lb-c-back').forEach(b=>b.onclick=()=>lbPanel('choice'));
+ $('#lb-refresh').onclick=()=>ldirBrowseOpen();
+ onLang(()=>{const n=document.getElementById('lb-pubnote');if(n)n.textContent=TX('mp.public_note');ldirRenderList();});
+ addEventListener('pagehide',()=>{if(LDIR.host)LDIR.host.close();});};}
 
 // ===== Art layer "Neon Pop" (art pass 1, test scene) =====
 // Purely visual skin. Never touches sim state, RNG or data tables. Toggle: F8, ?skin=pop|classic, localStorage 'kf.skin'.
