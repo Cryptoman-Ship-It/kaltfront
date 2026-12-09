@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev11.1</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev12</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -1181,6 +1181,18 @@ const ESCMENU={
  saveWaitMs:5000,                    // max wait for pending scheduled effects before a save is written
 };
 
+// ===== 0.16.0-dev12: data for the dark scalable UI (numbers only, no logic). Palette stays in style-dark.js (--dk*, --iv, --acc …) =====
+const UIDARK={
+ refH:1080,        // window height at which the dark UI has its design size (sidebar 232 px, --u 1.12 px)
+ sideW:232,        // sidebar width in CSS px at the design size (the engine layout constant of the base UI)
+ maxK:1.6,         // largest UI scale (sidebar, panels, menus) – reached at about 1730 px window height
+ minPanelK:.86,    // info panels / tooltips shrink down to this scale on small windows (720 px height)
+ smallH:720,       // window height at which minPanelK applies
+ uMin:.8,uPerPx:.00104,// --u (px) = clamp(uMin, uPerPx * window height, uPerPx * refH * maxK): unit for fonts/paddings/card heights in the sidebar
+ miniMaxS:4,       // minimap backing store is at most this many times its logical 210x110 (HiDPI / large sidebar)
+ // sizes checked by the screenshot set: 1280x720, 1366x768, 1920x1080, 2560x1440 (see docs/STYLE-TEST.md, dev12 section)
+};
+
 // data-portraits-bld-0.15.js — building build-bar portraits (graphics only, embedded 128 px WebP).
 // Keyed "<fac>:<type>" (mas/men/neu). iconFor() in ui-0.15 checks BLD_PORTRAITS first, falls back to the procedural sprite icon.
 const BLD_PORTRAITS={
@@ -1628,7 +1640,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11.1 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev12 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1680,7 +1692,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev11.1",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev12",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1688,7 +1700,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev11.1",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev12",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2067,7 +2079,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev11.1",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev12",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2136,7 +2148,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev11.1",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev12",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2528,7 +2540,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11.1 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev12 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -2580,7 +2592,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev11.1",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev12",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -2588,7 +2600,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev11.1",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev12",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -2967,7 +2979,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev11.1",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev12",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3036,7 +3048,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev11.1",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev12",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3428,7 +3440,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11.1 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev12 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -3480,7 +3492,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev11.1",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev12",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -3488,7 +3500,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev11.1",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev12",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3867,7 +3879,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev11.1",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev12",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3936,7 +3948,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev11.1",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev12",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4328,7 +4340,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev11.1 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev12 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4380,7 +4392,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev11.1",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev12",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4388,7 +4400,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev11.1",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev12",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4767,7 +4779,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev11.1",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev12",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4836,7 +4848,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev11.1",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev12",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -10838,7 +10850,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev11.1',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev12',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
 function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=new Uint32Array(6);(globalThis.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=(globalThis.Math.random()*1e9)|0;return a;}}).getRandomValues(r);let s='';for(const x of r)s+=A[x%A.length];return s;}
 class BaseTransport{constructor(){this.h={msg:[],peer:[],err:[]};this.selfId='';this.code='';}
@@ -12039,6 +12051,148 @@ if(typeof document!=='undefined'){
  window.kfStyle=(id,save)=>{const r=kfStyle(id);if(save!==false)try{localStorage.setItem('kf.style',r);}catch(_){}return r;};
  window.__KSTYLE=KSTYLE;
 }
+
+// ===== 0.16.0-dev12: dark scalable in-game UI – CSS layer (only active with body.ui-dark; Base style untouched) =====
+// Same tokens as the style test (style-dark.js: --dk0…--dkl, --iv, --ivd, --acc, --tx, --txd; Bahnschrift/Consolas system font stacks – no font files).
+// Scale variables (set by uiScaleApply in ui-dark-0.16.js): --ks sidebar/menus (>=1), --kp info panels + tooltips, --sw sidebar width, --uu unit.
+const UIDARK_CSS=`
+html body.ui-dark.ui-dark.ui-dark{--u:var(--uu,1.12px);--f:Bahnschrift,'DIN Alternate','Arial Narrow',Verdana,sans-serif;--m:Consolas,'Courier New',monospace;--ring:0 0 0 1px #000,0 0 0 3px #2b2f35,0 0 0 4px #4a4f57,0 0 0 5px rgba(217,207,184,.3),0 0 0 7px #101113,0 0 0 8px #000}
+/* ---- sidebar (width scales; design size 232 px at 1080 px window height) ---- */
+html body.ui-dark.ui-dark.ui-dark #side{width:var(--sw,232px)!important}
+html body.ui-dark.ui-dark.ui-dark #netbar,html body.ui-dark.ui-dark.ui-dark #pause{left:calc(50% - var(--sw,232px)/2)!important}
+html body.ui-dark.ui-dark.ui-dark #grpbar{left:calc((100vw - var(--sw,232px) - 26px)/2)!important}
+html body.ui-dark.ui-dark.ui-dark #give15{right:var(--sw,232px)!important}
+html body.ui-dark.ui-dark.ui-dark #pause{font:700 calc(40px*var(--kp,1))/1 var(--f)!important;letter-spacing:.3em;color:var(--iv)!important;text-shadow:0 0 14px rgba(var(--accg),.5),0 2px 0 #000!important}
+html body.ui-dark.ui-dark.ui-dark #netbar{background:rgba(11,12,14,.85)!important;border:1px solid #000!important;box-shadow:0 0 0 1px #33373e!important;border-radius:2px!important;color:var(--tx)!important;font:calc(11px*var(--kp,1)) var(--f)!important;letter-spacing:.06em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark #netbar.warn{color:#e0a040!important;box-shadow:0 0 0 1px #6a4a1a!important}
+html body.ui-dark.ui-dark.ui-dark #abil button.ab{background:linear-gradient(#2a2e33,#16181b)!important;color:var(--iv)!important;border:1px solid #000!important;border-radius:2px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #30343a!important;font:700 max(8px,calc(9*var(--u))) var(--f)!important}
+html body.ui-dark.ui-dark.ui-dark #selinfo .sn{font:700 max(11px,calc(12*var(--u))) var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--iv)}
+html body.ui-dark.ui-dark.ui-dark #selinfo .sd{color:var(--txd);font-family:var(--m)}
+/* ---- scrollbars ---- */
+html body.ui-dark.ui-dark.ui-dark *{scrollbar-width:thin;scrollbar-color:#3c4149 #0e0f11}
+/* ---- selection / info panels (#unitwin, #bldwin) ---- */
+html body.ui-dark.ui-dark.ui-dark #unitwin,html body.ui-dark.ui-dark.ui-dark #bldwin{zoom:var(--kp,1);max-height:calc((100vh - 20px)/var(--kp,1))!important;font:11px var(--f)!important;color:var(--tx)!important;border-radius:2px!important;padding:8px 9px!important;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),radial-gradient(120% 30% at 30% 0%,rgba(255,255,255,.05),transparent 60%),linear-gradient(#17191c,#0d0e10)!important;
+ border:1px solid #000!important;border-top:2px solid var(--acc)!important;box-shadow:0 0 0 1px #33373e,0 0 0 3px #0e0f11,0 0 0 4px rgba(217,207,184,.2),0 10px 26px rgba(0,0,0,.65)!important}
+html body.ui-dark.ui-dark.ui-dark #unitwin.fac-men,html body.ui-dark.ui-dark.ui-dark #bldwin.fac-men{--acc:#e0a040;--accg:224,160,64}
+html body.ui-dark.ui-dark.ui-dark #unitwin.fac-mas,html body.ui-dark.ui-dark.ui-dark #bldwin.fac-mas{--acc:#e2343e;--accg:226,52,62}
+html body.ui-dark.ui-dark.ui-dark #unitwin.fac-mas,html body.ui-dark.ui-dark.ui-dark #bldwin.fac-mas{font-family:var(--f)!important}
+html body.ui-dark.ui-dark.ui-dark .uw-h canvas{border:1px solid #000!important;box-shadow:0 0 0 1px #33373e;background:#08090a}
+html body.ui-dark.ui-dark.ui-dark .uw-n{font:700 14px var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--iv)}
+html body.ui-dark.ui-dark.ui-dark .uw-r{color:var(--txd);font:10px var(--m)}
+html body.ui-dark.ui-dark.ui-dark .uw-grp span{background:#141619;border:1px solid #000;box-shadow:0 0 0 1px #2c3036;border-radius:2px;color:var(--tx)}
+html body.ui-dark.ui-dark.ui-dark .uw-hp{background:#08090a;border:1px solid #000;box-shadow:0 0 0 1px #2c3036;border-radius:2px;height:13px}
+html body.ui-dark.ui-dark.ui-dark .uw-hp i{background:linear-gradient(#6fae52,#3a6a2c);border-radius:1px}
+html body.ui-dark.ui-dark.ui-dark .uw-hp.low i{background:linear-gradient(#d8663a,#7a2a14)}
+html body.ui-dark.ui-dark.ui-dark .uw-hp span{font:700 10px var(--m);letter-spacing:.04em}
+html body.ui-dark.ui-dark.ui-dark .uw-st{font-family:var(--m);font-size:10.5px}
+html body.ui-dark.ui-dark.ui-dark .uw-st td{border-bottom:1px solid #23262b!important;color:var(--tx)}
+html body.ui-dark.ui-dark.ui-dark .uw-st td:first-child{color:var(--txd)!important;font-family:var(--f);letter-spacing:.03em}
+html body.ui-dark.ui-dark.ui-dark .uw-sec{color:var(--acc)!important;font:700 10px var(--f)!important;letter-spacing:.16em!important;border-bottom:1px solid rgba(var(--accg),.35)!important;margin-top:9px}
+html body.ui-dark.ui-dark.ui-dark .uw-note,html body.ui-dark.ui-dark.ui-dark .bw-q+*{color:var(--txd)}
+html body.ui-dark.ui-dark.ui-dark .bw-status{color:var(--acc)!important}
+html body.ui-dark.ui-dark.ui-dark .uw-ab button,html body.ui-dark.ui-dark.ui-dark .bw-it .bi{background:linear-gradient(#1c1f23,#0e0f11)!important;border:1px solid #000!important;border-radius:2px!important;box-shadow:0 0 0 1px #2e3238,inset 0 1px 0 rgba(255,255,255,.05)!important;color:var(--tx)!important;font-family:var(--f)}
+html body.ui-dark.ui-dark.ui-dark .uw-ab button:not(:disabled):hover,html body.ui-dark.ui-dark.ui-dark .bw-it .bi:hover{box-shadow:0 0 0 1px var(--ivd),0 0 10px rgba(var(--accg),.25)!important;border-color:#000!important}
+html body.ui-dark.ui-dark.ui-dark .uw-ab button em,html body.ui-dark.ui-dark.ui-dark .bw-it .bi em{color:var(--iv)!important;background:rgba(8,9,10,.88)!important;border:1px solid #4a4f57!important;border-radius:2px;font-family:var(--m)}
+html body.ui-dark.ui-dark.ui-dark .bw-it .bi .co{color:var(--iv)!important;border-radius:2px;font-family:var(--m)}
+html body.ui-dark.ui-dark.ui-dark .bw-it .st-cash .co{color:#e0805a!important}
+html body.ui-dark.ui-dark.ui-dark .bw-it .bi .nm,html body.ui-dark.ui-dark.ui-dark .uw-ab button span{font-family:var(--f);letter-spacing:0;color:var(--tx)}
+html body.ui-dark.ui-dark.ui-dark .it .nm{letter-spacing:.01em!important}
+html body.ui-dark.ui-dark.ui-dark .bw-q .bq{background:#0a0b0c;border:1px solid #000;box-shadow:0 0 0 1px #30343a;border-radius:2px}
+html body.ui-dark.ui-dark.ui-dark .bw-q .bq.run{box-shadow:0 0 0 1px var(--acc)}
+html body.ui-dark.ui-dark.ui-dark .bw-q .bq i,html body.ui-dark.ui-dark.ui-dark .uw-up .uc .tp{background:var(--acc)}
+html body.ui-dark.ui-dark.ui-dark .uw-up .uc{background:linear-gradient(#17191c,#0e0f11);border:1px solid #000;box-shadow:0 0 0 1px #2e3238;border-radius:2px}
+html body.ui-dark.ui-dark.ui-dark .uw-up .un{color:var(--iv);font-family:var(--f);letter-spacing:.03em}
+html body.ui-dark.ui-dark.ui-dark .uw-up .ut{color:var(--txd)}
+html body.ui-dark.ui-dark.ui-dark .uw-up .st-ok:hover{border-color:#000;background:linear-gradient(#20242a,#121417);box-shadow:0 0 0 1px var(--ivd)}
+html body.ui-dark.ui-dark.ui-dark .uw-up .st-done{border-color:#000;box-shadow:0 0 0 1px #3a5a3a}
+html body.ui-dark.ui-dark.ui-dark .bw-b{border-radius:2px;font-family:var(--f);letter-spacing:.06em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark .bw-b.b-run{color:var(--acc)}
+html body.ui-dark.ui-dark.ui-dark #grpbar .gb b{color:var(--iv)}
+/* ---- tooltips (#tip build/unit/map tips, #fitip faction info) ---- */
+html body.ui-dark.ui-dark.ui-dark #tip,html body.ui-dark.ui-dark.ui-dark #fitip{background:linear-gradient(#17191c,#0d0e10)!important;border:1px solid #000!important;border-top:2px solid var(--acc)!important;border-radius:2px!important;color:var(--tx)!important;
+ box-shadow:0 0 0 1px #33373e,0 0 0 3px #0e0f11,0 0 0 4px rgba(217,207,184,.2),0 8px 22px rgba(0,0,0,.65)!important;font:calc(12px*var(--kp,1))/1.4 var(--f)!important}
+html body.ui-dark.ui-dark.ui-dark #tip{width:calc(250px*var(--kp,1))!important;padding:calc(7px*var(--kp,1)) calc(9px*var(--kp,1))!important}
+html body.ui-dark.ui-dark.ui-dark #tip b{font:700 calc(13px*var(--kp,1)) var(--f)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--iv)!important}
+html body.ui-dark.ui-dark.ui-dark #tip .tr{color:var(--acc);font-size:calc(10.5px*var(--kp,1));letter-spacing:.1em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark #tip .ts{color:var(--txd);font:calc(11px*var(--kp,1)) var(--m);border-top:1px solid #2a2e34}
+html body.ui-dark.ui-dark.ui-dark #tip .rq{font-size:calc(11px*var(--kp,1))}
+html body.ui-dark.ui-dark.ui-dark #tip .ok{color:#8fc87a}html body.ui-dark.ui-dark.ui-dark #tip .no{color:#e0705a}
+html body.ui-dark.ui-dark.ui-dark #tip kbd,html body.ui-dark.ui-dark.ui-dark #fitip kbd{background:#08090a;color:var(--iv);border:1px solid #4a4f57;border-radius:2px;font:calc(11px*var(--kp,1)) var(--m)}
+html body.ui-dark.ui-dark.ui-dark #fitip{max-width:calc(440px*var(--kp,1))!important;padding:calc(10px*var(--kp,1)) calc(14px*var(--kp,1))!important}
+html body.ui-dark.ui-dark.ui-dark #fitip h3{font:700 calc(15px*var(--kp,1)) var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--acc)!important}
+html body.ui-dark.ui-dark.ui-dark #fitip.f-mas{--acc:#e2343e;--accg:226,52,62}html body.ui-dark.ui-dark.ui-dark #fitip.f-men{--acc:#e0a040;--accg:224,160,64}
+html body.ui-dark.ui-dark.ui-dark #fitip h4{color:var(--iv);font:700 calc(11px*var(--kp,1)) var(--f);letter-spacing:.12em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark .fi{background:#0e0f11;border-color:var(--ivd);color:var(--iv);font-family:var(--f)}
+html body.ui-dark.ui-dark.ui-dark .fi:hover,html body.ui-dark.ui-dark.ui-dark .fi.on{background:var(--iv);color:#000}
+/* ---- menus: ESC menu, lobby screens, options, setup, controls, help, end screen (all .ov > .card) ---- */
+html body.ui-dark.ui-dark.ui-dark .ov:not(.bgimg){background-color:rgba(4,5,7,.7)}
+html body.ui-dark.ui-dark.ui-dark .ov>.card{zoom:var(--ks,1);max-height:calc(94vh/var(--ks,1));position:relative;font-family:var(--f);color:var(--tx);border-radius:2px;padding:20px 28px;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),radial-gradient(120% 30% at 30% 0%,rgba(255,255,255,.05),transparent 60%),linear-gradient(#17191c,#0d0e10);
+ border:1px solid #000;border-top:2px solid var(--acc);box-shadow:var(--ring),0 16px 40px rgba(0,0,0,.7)}
+html body.ui-dark.ui-dark.ui-dark #controls .card{width:calc(92vw/var(--ks,1))}
+html body.ui-dark.ui-dark.ui-dark #menu .card,html body.ui-dark.ui-dark.ui-dark #campaign .card,html body.ui-dark.ui-dark.ui-dark #credits .card,html body.ui-dark.ui-dark.ui-dark #options .card{background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px),radial-gradient(120% 30% at 30% 0%,rgba(255,255,255,.05),transparent 60%),linear-gradient(#17191c,#0d0e10)}
+html body.ui-dark.ui-dark.ui-dark .card h1{font:700 40px var(--f);letter-spacing:.22em;color:var(--iv);text-shadow:0 0 14px rgba(var(--accg),.35),0 2px 0 #000;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark .card h2{font:700 14px var(--f);letter-spacing:.16em;color:var(--acc);text-transform:uppercase;border-bottom:1px solid rgba(var(--accg),.3);padding-bottom:3px}
+html body.ui-dark.ui-dark.ui-dark .card .sub,html body.ui-dark.ui-dark.ui-dark .card .uw-note{color:var(--txd)}
+html body.ui-dark.ui-dark.ui-dark .card button{background:linear-gradient(#2a2e33,#16181b);color:var(--tx);border:1px solid #000;border-radius:2px;clip-path:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #30343a;text-shadow:0 1px 0 #000;
+ font:700 13px var(--f);letter-spacing:.1em;text-transform:uppercase;padding:9px 22px}
+html body.ui-dark.ui-dark.ui-dark .card button:hover:not(:disabled){background:linear-gradient(#34383e,#1e2125);color:#fff;box-shadow:inset 0 -2px 0 var(--acc),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--ivd)}
+html body.ui-dark.ui-dark.ui-dark .card button:disabled{opacity:.4}
+html body.ui-dark.ui-dark.ui-dark .card button small,html body.ui-dark.ui-dark.ui-dark .card button .esc-why{color:var(--txd);text-transform:none;letter-spacing:.02em;font-weight:400}
+html body.ui-dark.ui-dark.ui-dark .card input[type=text],html body.ui-dark.ui-dark.ui-dark .card input:not([type]),html body.ui-dark.ui-dark.ui-dark #lobby input,html body.ui-dark.ui-dark.ui-dark .card select{background:#08090a;color:var(--tx);border:1px solid #000;box-shadow:0 0 0 1px #30343a;border-radius:2px;font:13px var(--f);padding:4px 6px}
+html body.ui-dark.ui-dark.ui-dark .card input[type=range]{accent-color:var(--acc)}
+html body.ui-dark.ui-dark.ui-dark .card input[type=checkbox],html body.ui-dark.ui-dark.ui-dark .card input[type=radio]{accent-color:var(--acc)}
+html body.ui-dark.ui-dark.ui-dark .m-foot{background:linear-gradient(rgba(13,14,16,0),rgba(13,14,16,.97) 24%)}
+html body.ui-dark.ui-dark.ui-dark kbd{background:#08090a;color:var(--iv);border:1px solid #4a4f57;border-radius:2px;font-family:var(--m)}
+html body.ui-dark.ui-dark.ui-dark .ctl-sec td{border-bottom:1px solid #23262b}html body.ui-dark.ui-dark.ui-dark .ctl-sec td:first-child{color:var(--iv)}
+/* lobby */
+html body.ui-dark.ui-dark.ui-dark .lb-slots td,html body.ui-dark.ui-dark.ui-dark .lb-slots th{border-bottom:1px solid #23262b}
+html body.ui-dark.ui-dark.ui-dark .lb-slots th{color:var(--txd);font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark .lb-slots tr.me td{background:rgba(var(--accg),.1)}
+html body.ui-dark.ui-dark.ui-dark .lb-slots .f-mas{color:#e2343e}html body.ui-dark.ui-dark.ui-dark .lb-slots .f-men{color:#e0a040}
+html body.ui-dark.ui-dark.ui-dark .lb-code b{background:#08090a;color:var(--iv);border:1px solid #000;box-shadow:0 0 0 1px #30343a;border-radius:2px;text-shadow:0 0 10px rgba(var(--accg),.35)}
+html body.ui-dark.ui-dark.ui-dark #lb-chat,html body.ui-dark.ui-dark.ui-dark #lb-chatlog{border-color:#23262b}html body.ui-dark.ui-dark.ui-dark #lb-chatlog{background:#08090a}
+html body.ui-dark.ui-dark.ui-dark #lb-list th{color:var(--acc);font:700 11px var(--f);letter-spacing:.12em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark #lb-list td{border-top:1px solid #23262b}
+html body.ui-dark.ui-dark.ui-dark .lb-choice button{font-size:15px;min-width:250px;padding:16px 26px}
+html body.ui-dark.ui-dark.ui-dark #lb-list button{padding:4px 16px;font-size:12px}
+/* ESC menu extras */
+html body.ui-dark.ui-dark.ui-dark #escmenu .esc-slot{border-top:1px solid #23262b}
+html body.ui-dark.ui-dark.ui-dark #escmenu .esc-note,html body.ui-dark.ui-dark.ui-dark #escmenu .esc-msg{color:var(--acc)}
+html body.ui-dark.ui-dark.ui-dark #escmenu h1{font-size:28px}
+/* end screen */
+html body.ui-dark.ui-dark.ui-dark #end-stats td,html body.ui-dark.ui-dark.ui-dark #end-stats th{border-bottom:1px solid #23262b}
+html body.ui-dark.ui-dark.ui-dark #end-gsel button.on{outline:1px solid var(--acc)}
+/* main menu: same chrome instead of the blue tint (logo font unchanged) */
+html body.ui-dark.ui-dark.ui-dark .mm-in{background:linear-gradient(rgba(12,13,15,.7),rgba(7,8,10,.82));border:1px solid rgba(217,207,184,.22);border-top:2px solid var(--acc);clip-path:none;border-radius:2px;box-shadow:0 0 50px rgba(0,0,0,.8),inset 0 0 30px rgba(255,255,255,.03);zoom:var(--ks,1)}
+html body.ui-dark.ui-dark.ui-dark .mm-t{color:var(--iv);text-shadow:0 0 18px rgba(var(--accg),.45),0 3px 0 #000}
+html body.ui-dark.ui-dark.ui-dark .mm-s,html body.ui-dark.ui-dark.ui-dark .mm-ver{color:var(--ivd)}
+html body.ui-dark.ui-dark.ui-dark .mm-in button{background:linear-gradient(#2a2e33,#16181b);color:var(--tx);border:1px solid #000;clip-path:none;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #30343a;font:700 15px var(--f);letter-spacing:.14em;text-transform:uppercase}
+html body.ui-dark.ui-dark.ui-dark .mm-in button:hover{background:linear-gradient(#34383e,#1e2125);color:#fff;box-shadow:inset 0 -2px 0 var(--acc),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--ivd)}
+html body.ui-dark.ui-dark.ui-dark .mm-in button small{color:var(--txd);text-transform:none;letter-spacing:.02em;font-weight:400}
+html body.ui-dark.ui-dark.ui-dark #skinbtn,html body.ui-dark.ui-dark.ui-dark #sndbtn{font-family:var(--f)}
+`;
+if(typeof document!=='undefined'){const st=document.createElement('style');st.id='kf-ui-dark';st.textContent=UIDARK_CSS;document.head.appendChild(st);}
+
+// ===== 0.16.0-dev12: dark scalable in-game UI (Phase 2 step 3) – logic. CSS: ui-dark-0.16.css.js, numbers: data-ui-dark-0.16.js =====
+// Scales the dark UI (sidebar width, panels, tooltips, menus) with the window height and keeps the minimap sharp on HiDPI.
+// Base style: nothing changes (232 px sidebar, no scaling). Resources stay in the sidebar (#top); there is no top resource bar.
+const UIS={k:1,kp:1,u:1,sw:UIDARK.sideW,s:1};
+function uiDarkOn(){return typeof KSTYLE!=='undefined'&&KSTYLE.id==='dark';}
+function uiScaleApply(){const h=window.innerHeight||UIDARK.refH,dark=uiDarkOn();let k=1,kp=1;
+ if(dark){k=Math.max(1,Math.min(UIDARK.maxK,h/UIDARK.refH));
+  kp=h>=UIDARK.refH?k:Math.min(1,UIDARK.minPanelK+(1-UIDARK.minPanelK)*Math.max(0,(h-UIDARK.smallH)/(UIDARK.refH-UIDARK.smallH)));}
+ const u=Math.max(UIDARK.uMin,Math.min(UIDARK.uPerPx*UIDARK.refH*UIDARK.maxK,UIDARK.uPerPx*h));
+ UIS.k=+k.toFixed(3);UIS.kp=+kp.toFixed(3);UIS.u=+u.toFixed(3);UIS.sw=Math.round(UIDARK.sideW*k);
+ const r=document.documentElement.style;r.setProperty('--ks',UIS.k);r.setProperty('--kp',UIS.kp);r.setProperty('--uu',UIS.u+'px');r.setProperty('--sw',UIS.sw+'px');}
+// minimap: backing store follows its displayed size x devicePixelRatio (drawing code keeps using the logical 210x110 through a transform)
+function uiMiniRes(){if(typeof mm==='undefined'||!mm||!mmc)return;const w=mm.getBoundingClientRect().width||MMW,dpr=window.devicePixelRatio||1;
+ const S=Math.max(1,Math.min(UIDARK.miniMaxS,Math.round(w*dpr/MMW)));if(mm.width!==MMW*S||mm.height!==MMH*S){mm.width=MMW*S;mm.height=MMH*S;}mmc.setTransform(S,0,0,S,0,0);UIS.s=S;}
+resize=function(){uiScaleApply();if(typeof cv==='undefined'||!cv)return;VW=innerWidth-UIS.sw-POWERBAR_W;VH=innerHeight;cv.width=VW;cv.height=VH;if(G)clampCam();uiMiniRes();const pe=document.getElementById('pwv');if(pe)pe.style.right=UIS.sw+'px';};
+{const _p=pwvEl;pwvEl=function(){const e=_p();if(e)e.style.right=UIS.sw+'px';return e;};}
+{const _k=window.kfStyle;if(typeof _k==='function')window.kfStyle=(id,save)=>{const r=_k(id,save);try{resize();}catch(_){}return r;};}
+uiScaleApply();
 
 // ===== Sound assets (CC0, Kenney.nl – see kaltfront-artpass-sound-credits.md). MP3 mono 32 kHz 48 kbps, base64 =====
 const SNDPOP_ASSETS={expl_s1:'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',

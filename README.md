@@ -17,6 +17,9 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev12
+- Dark, scalable in-game UI (Phase 2 step 3): info panels, tooltips, in-game menu, options and lobby screens in the dark style; scaling for 1280×720 up to 2560×1440; sharper minimap on HiDPI screens. Base/Dark stays selectable in Options.
+
 ## New in 0.16.0-dev11.1
 - Third free public MQTT relay (HiveMQ public broker) for the public lobby list and relayed game traffic (Discord keeps its two proxied relays).
 - Restart in the in-game menu asks for confirmation.
