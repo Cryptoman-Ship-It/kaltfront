@@ -17,6 +17,10 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev13
+- Phase 3 batch 1: true-3D map props (street lamps, car/bus wrecks, rail wagons, fire barrels, rubble, trees, rocks), also at the map edge.
+- Cross-play fix: itch.io players can join Pages/Discord lobbies again.
+
 ## New in 0.16.0-dev12
 - Dark, scalable in-game UI (Phase 2 step 3): info panels, tooltips, in-game menu, options and lobby screens in the dark style; scaling for 1280×720 up to 2560×1440; sharper minimap on HiDPI screens. Base/Dark stays selectable in Options.
 
