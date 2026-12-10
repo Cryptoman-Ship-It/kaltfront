@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev17</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev18</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -794,6 +794,52 @@ const RMAP14={feat:[['river',.22],['ridges',.18],['crater',.16],['xriver',.24],[
 // Brücken: Leben, Wiederaufbau (Kosten/Zeit, jeder Spieler über den Reparatur-Modus), Panzerklasse
 const BRIDGE14={hp:2600,arm:'bld',rebuildCost:600,rebuildT:20,rebuildHp:.6};
 BT.bruecke={fac:'neu',n:{},w:1,h:1,cost:0,hp:BRIDGE14.hp,pow:0,req:[],cat:null,sight:0,arm:BRIDGE14.arm,ruin:0};
+
+// ===== 0.16.0-dev18: map type "City" – three hand-built city maps (pure data; logic: sim-maps-city-0.16.js) =====
+// Coordinates are in 64-units (scaled to the chosen map size like every other map; tile x/y, 0..64), always for the
+// canonical part of the map: sym 2 = the half of player 0 (and partner A), the other half is the point mirror;
+// sym 4 = the quarter of player 0, the other three quarters are 90° rotations about the map centre.
+// Only existing content: civil ruins (RUINS keys), capturable neutral buildings (NEUTRAL.size keys), props
+// (lampe, pkw, bus, waggon, fass, schutt, baumtot), wrecks, ground decals (crater / rubble), roads (asphalt) and water.
+//  start:  player spots of the canonical part ([P] or [P, A]); the ids are filled by the logic (sym 2: P, mirror E, A, mirror B;
+//          sym 4: P and its rotations)
+//  pl:     supported player counts; other counts fall back to the standard procedural layout (on the city terrain)
+//  roads:  [x0,y0,x1,y1,width]  (lampSpacing per map: lamps along both sides, 0 = none)
+//  water:  [x,y,r] discs       rocks: [x0,y0,x1,y1] rubble-rock rectangles (blocking)
+//  fields: [x,y,kind]  kind: main (r 3.2), nat (r 3.0, 18 % rich nodes), exp (r 3.0), rich (r 2.2, all rich), mix (r 2.8, 22 % rich)
+//  neutral:[key,x,y] top-left tile of the footprint, or [key,'mitte'] for the single building on the map centre
+//  ruins:  [x,y,ruinKey] (2x2, top-left tile)   props: [model,x,y]   wrecks: [x,y]   craters / rubble: [x,y] decal tiles
+const MAP_TYPES={city:{maps:['city_crossing','city_districts','city_quarters']}};
+MAPS.city_crossing={type:'city',start:[12,52],start2:[22,58],lakes:[],rocks:0,ore:[],rich:[],ruins:[],wrecks:0,props:0,
+ hand:{sym:2,pl:[2],start:[[12,52]],lampSpacing:7,
+  roads:[[2,32,62,32,2.2],[32,2,32,62,2.2],[12,51,12,33,1.6],[13,52,31,52,1.6],[22,22,42,22,1.4],[42,22,42,42,1.4],[22,42,22,62,1.4],[2,42,22,42,1.4]],
+  water:[[17,9,2.4]],
+  rocks:[[3,49,4,50],[27,61,28,62]],
+  fields:[[5,58,'main'],[27,58,'nat'],[27,27,'rich'],[19,19,'mix']],
+  neutral:[['techlab','mitte'],['kraff',36,26],['werkstatt',24,46],['wohnblock',5,25],['fabrikhalle',46,36]],
+  ruins:[[16,36,'platte'],[25,36,'kirche'],[16,45,'tanke'],[7,45,'hof'],[36,45,'schule'],[36,56,'buero'],[56,46,'markt'],[26,13,'bahnhof'],[36,14,'klinik'],[6,8,'parkhaus'],[44,52,'halle'],[7,31,'tanke'],[52,40,'kirche'],[48,60,'tanke'],[6,38,'wasser'],[17,57,'hof']],
+  props:[['pkw',14,30.5],['bus',29,34],['pkw',20,47],['pkw',34,49],['waggon',22.5,14],['schutt',18,40],['schutt',30,44],['fass',10,44],['schutt',39,59],['baumtot',3,34],['baumtot',3,44],['baumtot',25,49]],
+  wrecks:[[20,38],[38,58]],craters:[[19,28],[29,48],[45,47],[9,21]],rubble:[[18,48],[38,47],[27,39]]}};
+MAPS.city_districts={type:'city',start:[9,46],start2:[19,56],lakes:[],rocks:0,ore:[],rich:[],ruins:[],wrecks:0,props:0,
+ hand:{sym:2,pl:[4,2],start:[[9,46],[19,56]],lampSpacing:7,
+  roads:[[2,32,62,32,2.2],[32,2,32,62,2.2],[10,45,26,38,1.6],[20,55,26,38,1.6],[26,38,32,32,1.6],[2,24,24,24,1.4],[24,24,24,2,1.4],[40,62,40,44,1.4],[40,44,62,44,1.4]],
+  water:[[47,52,2.6]],
+  rocks:[[2,58,3,59],[14,62,15,62]],
+  fields:[[3,51,'main'],[14,61,'main'],[4,36,'nat'],[30,59,'nat'],[27,27,'rich'],[20,20,'mix']],
+  neutral:[['techlab',36,25],['kraff',22,46],['kraff',46,40],['werkstatt',26,17],['wohnblock',8,26],['fabrikhalle',44,56]],
+  ruins:[[11,27,'platte'],[19,28,'kirche'],[33,47,'tanke'],[26,48,'hof'],[34,55,'schule'],[56,48,'buero'],[49,37,'markt'],[6,16,'bahnhof'],[16,9,'klinik'],[36,37,'parkhaus'],[5,8,'tanke'],[56,30,'hof'],[12,40,'tanke'],[29,40,'halle'],[52,56,'wasser'],[8,58,'tanke']],
+  props:[['pkw',20,40.5],['bus',29,36],['pkw',17,51],['pkw',34,42],['waggon',4,19],['schutt',28,43],['fass',25,50.5],['schutt',38,52],['baumtot',2,44],['baumtot',25,62],['baumtot',10,22]],
+  wrecks:[[16,44],[37,50]],craters:[[22,30],[30,45],[42,50],[14,22]],rubble:[[24,51],[35,49],[21,31]]}};
+MAPS.city_quarters={type:'city',start:[12,52],start2:[12,12],lakes:[],rocks:0,ore:[],rich:[],ruins:[],wrecks:0,props:0,
+ hand:{sym:4,pl:[4,2],start:[[12,52]],lampSpacing:7,
+  roads:[[22,22,42,22,1.6],[13,51,22,42,1.6],[12,46,12,18,1.4],[4,58,9,54,1.2]],
+  water:[[32,6,2.2]],
+  rocks:[[2,30,3,31],[2,33,3,34]],
+  fields:[[5,59,'main'],[25,58,'nat'],[25,32,'rich'],[7,26,'mix']],
+  neutral:[['techlab','mitte'],['kraff',16,32],['werkstatt',24,46],['wohnblock',6,40]],
+  ruins:[[17,38,'platte'],[16,25,'kirche'],[30,40,'tanke'],[24,51,'hof'],[34,56,'schule'],[44,58,'buero'],[35,50,'markt'],[40,48,'wasser'],[6,33,'tanke'],[18,58,'halle']],
+  props:[['pkw',20,44],['bus',27,23.5],['pkw',14,40],['schutt',19,30],['fass',26,53.5],['schutt',33,45],['baumtot',3,52],['baumtot',29,61]],
+  wrecks:[[18,48],[30,36]],craters:[[21,35],[30,47],[9,33]],rubble:[[19,40],[32,58]]}};
 
 // 0.14-dev: Bedien-Daten (getrennt von der Logik)
 const UI14={shiftN:5};
@@ -1637,7 +1683,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev17 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1689,7 +1735,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev17",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev18",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1697,7 +1743,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev17",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev18",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2076,7 +2122,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev17",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev18",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2145,7 +2191,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev17",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev18",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2537,7 +2583,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev17 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -2589,7 +2635,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev17",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev18",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -2597,7 +2643,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev17",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev18",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -2976,7 +3022,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev17",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev18",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3045,7 +3091,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev17",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev18",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3437,7 +3483,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev17 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -3489,7 +3535,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev17",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev18",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -3497,7 +3543,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev17",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev18",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3876,7 +3922,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev17",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev18",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3945,7 +3991,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev17",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev18",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4337,7 +4383,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev17 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4389,7 +4435,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev17",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev18",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4397,7 +4443,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev17",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev18",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4776,7 +4822,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev17",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev18",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4845,7 +4891,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev17",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev18",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -5436,6 +5482,16 @@ Object.assign(I18N.de,{"esc.restart_q":"Neu starten? Nicht gespeicherter Fortsch
 Object.assign(I18N.en,{"esc.restart_q":"Restart this match? Unsaved progress is lost.","esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
 Object.assign(I18N.it,{"esc.restart_q":"Restart this match? Unsaved progress is lost.","esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
 Object.assign(I18N.fr,{"esc.restart_q":"Restart this match? Unsaved progress is lost.","esc.options":"Options","esc.controls":"Controls","esc.lang":"Language","mp.create":"Create Lobby","mp.browse":"Browse Lobbies","mp.bycode":"Or join with a room code:","mp.private":"Private","mp.private_d":"only players with the room code or invite link can join","mp.public":"Public","mp.public_d":"listed in Browse Lobbies for everyone (also gets a room code)","mp.public_note":"Public lobby – listed in Browse Lobbies until it is full or the game starts.","mp.refresh":"Refresh","mp.empty":"No public lobbies right now. Create one or refresh in a moment.","mp.col_lobby":"Lobby","mp.col_players":"Players","mp.col_mode":"Mode","mp.col_age":"Updated","mp.age_s":"{0} s ago","mp.age_m":"{0} min ago","mp.st_relays":"Lobby relays connected: {0}/{1}","mp.st_search":"searching …","mp.st_offline":"Could not reach the lobby relays. Check your connection and press Refresh, or join with a room code.","mp.unreachable":"Not reachable from Discord","esc.title":"Game Menu","esc.paused":"Game paused","esc.mp_note":"Game continues in multiplayer","esc.resume":"Resume","esc.save":"Save Game","esc.load":"Load Game","esc.restart":"Restart","esc.surrender":"Surrender","esc.help":"Help","esc.quit":"Quit to Main Menu","esc.na_mp":"Not available in multiplayer","esc.na_sp":"Only available in multiplayer","esc.already":"You are already defeated","esc.cancel":"Cancel","esc.surr_q":"Give up this match? It counts as a defeat.","esc.quit_q_sp":"Quit to the main menu? Unsaved progress is lost.","esc.quit_q_mp":"Leave the match and return to the main menu?","esc.surr_other":"{0} surrendered.","esc.opt_saved":"Settings are saved in this browser.","esc.vol_master":"Master volume","esc.vol_music":"Music volume","esc.no_music":"No music in this version yet","esc.vol_sfx":"Effects volume","esc.scroll":"Scroll speed","esc.style":"UI style","esc.style_base":"Base","esc.style_dark":"Dark","esc.fullscreen":"Fullscreen","esc.fs_on":"Enter","esc.fs_off":"Exit","esc.fs_na":"Fullscreen is not available here.","esc.slot":"Slot {0}","esc.slot_empty":"empty","esc.save_here":"Save","esc.load_here":"Load","esc.saved":"Saved to slot {0}.","esc.loaded":"Game loaded from slot {0}.","esc.save_fail":"Saving failed.","esc.save_full":"Saving failed: browser storage is full.","esc.save_bad":"This save is damaged and cannot be loaded.","esc.save_incompat":"This save is from version {0} and cannot be loaded in version {1}."});
+
+// ===== 0.16.0-dev18: map type "City" – three hand-built city maps (names stay English in every language, can be renamed) =====
+{const N={"MAPS.city_crossing.name":"City Crossing (1v1)","MAPS.city_districts.name":"City Districts (2v2)","MAPS.city_quarters.name":"City Quarters (4 players)","maptype.city":"City"};
+ const EN={"MAPS.city_crossing.desc":"Hand-built city map for 1 vs 1: two avenues cross at the Secret Technology Lab, a ring road around the centre, ruined blocks, equal fields for both sides and contested rich crystals.",
+  "MAPS.city_districts.desc":"Hand-built city map for 2 vs 2 (also 1 vs 1): each team holds a corner district with two bases, avenues and side streets lead to the contested centre.",
+  "MAPS.city_quarters.desc":"Hand-built city map for 4 players (free-for-all or 2 vs 2, also 1 vs 1): four identical quarters around a ring road, rich crystals at the centre."};
+ const DE={"MAPS.city_crossing.desc":"Handgebaute Stadtkarte für 1 gegen 1: Zwei Alleen kreuzen sich am Geheimen Techniklabor, eine Ringstraße um die Mitte, Ruinenblöcke, gleiche Felder für beide Seiten und umkämpfte reiche Kristalle.",
+  "MAPS.city_districts.desc":"Handgebaute Stadtkarte für 2 gegen 2 (auch 1 gegen 1): Jedes Team hält ein Eckviertel mit zwei Basen, Alleen und Seitenstraßen führen zur umkämpften Mitte.",
+  "MAPS.city_quarters.desc":"Handgebaute Stadtkarte für 4 Spieler (jeder gegen jeden oder 2 gegen 2, auch 1 gegen 1): vier gleiche Viertel um eine Ringstraße, reiche Kristalle in der Mitte."};
+ Object.assign(I18N.de,N,DE,{"maptype.city":"Stadt"});Object.assign(I18N.en,N,EN);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],N,EN);}
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -6707,6 +6763,90 @@ function gaussRes16(u){if(u&&u.type==='bollwerk'&&!u.gauss&&G.res[u.owner]&&G.re
 {const _wb=wpnBase;wpnBase=function(u){gaussRes16(u);return _wb(u);};}
 {const _to=turOf;turOf=function(u){gaussRes16(u);return _to(u);};}
 {const _tu=tickUnit;tickUnit=function(u,dt){if(gaussRes16(u)&&!u.dead){G.parts.push({k:'ring',x:u.x,y:u.y,z:10,t:0,life:.7,s:1.6});}return _tu(u,dt);};}
+
+// ===== 0.16.0-dev18: hand-built maps (map type "City") – builds the map from MAPS[id].hand (data-maps-city-0.16.js) =====
+// genMap still runs first (same seed handling, ground variation G.tv); for a hand map everything it placed is then replaced by
+// the hand layout. Fairness by construction: every canonical item is copied with the map's symmetry group on the integer tile
+// grid (sym 2: point mirror, sym 4: 90° rotations about the centre), crystallite amounts are rolled once and copied, so every
+// start gets exactly the same terrain, fields and buildings. Deterministic (own seeded generator, no Math.random), lockstep-safe.
+// assignSpots: hand maps keep their spots (no ring layout / procedural fields); unsupported player counts use the standard path.
+function hand18(M){return M&&M.hand?M.hand:null;}
+function hand18On(){const H=hand18(MAPS[G.mapId]);if(!H)return null;const n=(G.pl||[]).length||2;return H.pl.includes(n)?H:null;}
+// symmetry group on tiles (t) and on footprints of size s (top-left tile)
+function hand18Group(sym){const W=MW,Hh=MH;
+ const rot=([x,y])=>[W-1-y,x],mir=([x,y])=>[W-1-x,Hh-1-y];
+ const rotF=([x,y],s)=>[W-s-y,x],mirF=([x,y],s)=>[W-s-x,Hh-s-y];
+ const rotP=([x,y])=>[W-y,x],mirP=([x,y])=>[W-x,Hh-y];
+ if(sym===4){const T=[q=>q,q=>rot(q),q=>rot(rot(q)),q=>rot(rot(rot(q)))],F=[(q,s)=>q,(q,s)=>rotF(q,s),(q,s)=>rotF(rotF(q,s),s),(q,s)=>rotF(rotF(rotF(q,s),s),s)],
+  P=[q=>q,q=>rotP(q),q=>rotP(rotP(q)),q=>rotP(rotP(rotP(q)))];return{T,F,P,face:[0,Math.PI/2,Math.PI,Math.PI*1.5]};}
+ return{T:[q=>q,q=>mir(q)],F:[(q,s)=>q,(q,s)=>mirF(q,s)],P:[q=>q,q=>mirP(q)],face:[0,Math.PI]};}
+const HAND18={fields:{main:{r:3.2,mix:0,rich:0},nat:{r:3.0,mix:.18,rich:0},exp:{r:3.0,mix:0,rich:0},rich:{r:2.2,mix:0,rich:1},mix:{r:2.8,mix:.22,rich:0}},
+ baseR:7,neuStart:11,lampOff:1.6};
+function hand18Build(M){const H=M.hand,S=MW/64,T=G.ter,g=hand18Group(H.sym),R=mulberry(((G.opts.seed|0)^0x18c17e)>>>0),fail=[];
+ const sc=v=>Math.round(v*S),scp=([x,y])=>[sc(x),sc(y)];
+ // 1) remove everything genMap placed
+ for(const b of G.blds.slice()){removeBuilding(b);G.byId.delete(b.id);}G.blds=[];for(const w of G.wrecks)G.byId.delete(w.id);G.wrecks=[];
+ G.props=[];G.doods=[];T.fill(0);G.ore.fill(0);G.rich.fill(0);G.deco.fill(0);G.occ.fill(0);G.wells=[];G.mix=new Uint8Array(NT);
+ const allT=(x,y,f)=>{for(const t of g.T){const [a,b]=t([x,y]);if(inb(a,b))f(a,b,idx(a,b));}};
+ // 2) start spots
+ const st=[];for(const q of H.start){const p=scp(q);for(let k=0;k<g.T.length;k++)st.push({k,j:st.length,p:g.T[k](p)});}
+ const spot=(i,k)=>{const p=g.T[k](scp(H.start[i]));return{x:p[0],y:p[1]};};
+ if(H.sym===4){G.startPos=[];G.startPos[0]=spot(0,0);G.startPos[1]=spot(0,2);G.startPos[3]=spot(0,1);G.startPos[4]=spot(0,3);}
+ else{G.startPos=[];G.startPos[0]=spot(0,0);G.startPos[1]=spot(0,1);if(H.start[1]){G.startPos[3]=spot(1,0);G.startPos[4]=spot(1,1);}}
+ const spots=G.startPos.filter(Boolean),nearStart=(x,y,r)=>spots.some(s=>(s.x-x)*(s.x-x)+(s.y-y)*(s.y-y)<r*r);
+ // 3) water discs and rock rectangles (canonical tiles, then the group)
+ for(const [x,y,r] of H.water||[]){const cx=x*S,cy=y*S,rr=r*S;for(let ty=Math.floor(cy-rr-1);ty<=cy+rr+1;ty++)for(let tx=Math.floor(cx-rr-1);tx<=cx+rr+1;tx++){const dx=tx+.5-cx,dy=ty+.5-cy;if(dx*dx+dy*dy<=rr*rr)allT(tx,ty,(a,b,i)=>{T[i]=3;});}}
+ let dv=0;for(const [x0,y0,x1,y1] of H.rocks||[]){const a0=sc(x0),b0=sc(y0),a1=Math.max(a0,sc(x1)),b1=Math.max(b0,sc(y1));for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++){const v=(dv++*37)%1000;allT(x,y,(a,b,i)=>{if(T[i])return;T[i]=1;G.doods.push({x:a+.5,y:b+.5,t:1,v});});}}
+ // 4) roads (asphalt decal tiles)
+ const road=new Uint8Array(NT);
+ for(const [x0,y0,x1,y1,w] of H.roads||[]){const ax=x0*S,ay=y0*S,bx=x1*S,by=y1*S,hw=w*S/2,L2=(bx-ax)*(bx-ax)+(by-ay)*(by-ay)||1;
+  for(let ty=Math.floor(Math.min(ay,by)-hw-1);ty<=Math.max(ay,by)+hw+1;ty++)for(let tx=Math.floor(Math.min(ax,bx)-hw-1);tx<=Math.max(ax,bx)+hw+1;tx++){
+   const px=tx+.5,py=ty+.5;let u=((px-ax)*(bx-ax)+(py-ay)*(by-ay))/L2;u=u<0?0:u>1?1:u;const dx=px-(ax+(bx-ax)*u),dy=py-(ay+(by-ay)*u);
+   if(dx*dx+dy*dy<=hw*hw)allT(tx,ty,(a,b,i)=>{if(T[i]!==3){G.deco[i]=3;road[i]=1;}});}}
+ // 5) crystallite fields: amounts rolled once on the canonical field, copied to every symmetric copy
+ for(const [x,y,kind] of H.fields||[]){const F=HAND18.fields[kind]||HAND18.fields.exp,[cx,cy]=scp([x,y]),cells=[];
+  for(let yy=cy-3;yy<=cy+3;yy++)for(let xx=cx-3;xx<=cx+3;xx++){const dx=xx-cx,dy=yy-cy,d=Math.sqrt(dx*dx+dy*dy);if(d>=F.r)continue;
+   if(F.rich||d<1.2||R()<.85)cells.push([xx,yy,Math.round(240+R()*300*(1-d/(F.r+.8)))]);}
+  const k=F.mix>0?Math.max(1,Math.round(cells.length*F.mix)):0,mixed=new Set();const L=cells.map((c,i)=>i);for(let j=0;j<k&&L.length;j++)mixed.add(L.splice((R()*L.length)|0,1)[0]);
+  for(const t of g.T){const [wx,wy]=t([cx,cy]);if(!inb(wx,wy)){fail.push('field '+kind);continue;}
+   for(let yy=wy-4;yy<=wy+4;yy++)for(let xx=wx-4;xx<=wx+4;xx++){if(!inb(xx,yy))continue;const dx=xx-wx,dy=yy-wy;if(dx*dx+dy*dy>F.r*F.r+1.5)continue;const i=idx(xx,yy);if(T[i]===1||T[i]===2)T[i]=0;G.deco[i]=0;road[i]=0;}
+   cells.forEach(([xx,yy,v],ci)=>{const [a,b]=t([xx,yy]);if(!inb(a,b))return;const i=idx(a,b);if(T[i]===3)T[i]=0;G.ore[i]=v;if(F.rich||mixed.has(ci))G.rich[i]=1;if(!F.rich&&mixed.has(ci))G.mix[i]=1;});
+   const w={x:wx,y:wy};if(F.rich)w.rich=1;else if(F.mix)w.mix=1;G.wells.push(w);}}
+ // 6) buildings: footprint must be free in every copy (nudged on the canonical grid up to 3 tiles, deterministic)
+ const freeAt=(x,y,s,minStart,road0)=>{if(x<2||y<2||x+s>MW-2||y+s>MH-2)return false;for(let yy=y-1;yy<y+s+1;yy++)for(let xx=x-1;xx<x+s+1;xx++){if(!inb(xx,yy))return false;const i=idx(xx,yy);if(T[i]||G.ore[i]||G.occ[i])return false;
+   if(road0&&xx>=x&&xx<x+s&&yy>=y&&yy<y+s&&road[i])return false;}
+  if(nearStart(x+s/2,y+s/2,minStart))return false;for(const w of G.wells){const dx=w.x+.5-(x+s/2),dy=w.y+.5-(y+s/2),gg=(w.rich?2.2:3.2)+s/2+1;if(dx*dx+dy*dy<gg*gg)return false;}return true;};
+ const place=(x,y,s,minStart,label,mk)=>{const base=scp([x,y]);for(let r=0;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const q=[base[0]+dx,base[1]+dy];
+   const C=g.F.map(f=>f(q,s));const key=new Set(C.map(c=>c+''));if(key.size!==C.length)continue;if(!C.every(c=>freeAt(c[0],c[1],s,minStart,true)))continue;C.forEach((c,k)=>mk(c[0],c[1],k));return true;}
+  fail.push(label);return false;};
+ const putN=(rt,x,y,s)=>{const b=addBuilding(s===4?'ruine4':s===3?'ruine3':'ruine',x,y,2,true);b.gar=[];b.seed=(x*7+y)%9+1;b.rt=rt;b.maxhp=NEUTRAL.capture.hp;b.hp=b.maxhp;return b;};
+ for(const [rt,a,b0] of H.neutral||[]){const s=NEUTRAL.size[rt]||2;
+  if(a==='mitte'){const c=(MW-s)>>1;if(freeAt(c,c,s,0,false))putN(rt,c,c,s);else fail.push('mitte '+rt);continue;}
+  place(a,b0,s,HAND18.neuStart,'neutral '+rt,(x,y)=>putN(rt,x,y,s));}
+ for(const [x,y,rt] of H.ruins||[])place(x,y,2,9,'ruin '+rt,(bx,by)=>{const b=addBuilding('ruine',bx,by,2,true);b.gar=[];b.seed=(bx*7+by)%9+1;b.rt=rt;});
+ // 7) props, lamps along the roads, wrecks, decals (continuous coordinates, copied with the group)
+ const propOk=(px,py)=>{if(!inb(px|0,py|0))return false;const i=idx(px|0,py|0);return !(T[i]||G.occ[i]||G.ore[i])&&!nearStart(px,py,HAND18.baseR);};
+ const addProp=(m,x,y,o)=>{const p=[x*S,y*S];const C=g.P.map(f=>f(p));if(!C.every(c=>propOk(c[0],c[1])))return false;const sv=(((x*13+y*7)|0)%9+9)%9;
+  for(const [px,py] of C){G.props.push(Object.assign({m,x:px,y:py,s:sv,ph:((px*3.1+py*1.7)%6.28)},o||{}));if(o&&o.block)T[idx(px|0,py|0)]=4;}return true;};
+ const PO={pkw:{block:1},bus:{block:1},waggon:{block:1},fass:{fire:1},lampe:{lamp:1}};
+ for(const [m,x,y] of H.props||[])if(!addProp(m,x,y,PO[m]))fail.push('prop '+m+' '+x+','+y);
+ if(H.lampSpacing)for(const [x0,y0,x1,y1,w] of H.roads||[]){const L=Math.hypot(x1-x0,y1-y0),n=Math.floor(L/H.lampSpacing),nx=-(y1-y0)/L,ny=(x1-x0)/L,off=w/2+HAND18.lampOff;
+  for(let k=1;k<=n;k++){const t=(k-.5)/n,side=k%2?1:-1;addProp('lampe',x0+(x1-x0)*t+nx*off*side,y0+(y1-y0)*t+ny*off*side,PO.lampe);}}
+ for(const [x,y] of H.wrecks||[]){const p=[x*S,y*S];const C=g.P.map(f=>f(p));if(!C.every(c=>propOk(c[0],c[1])&&walkT(c[0]|0,c[1]|0))){fail.push('wreck '+x+','+y);continue;}C.forEach((c,k)=>addWreck(c[0],c[1],.6+g.face[k],'wrack','neu',400));}
+ for(const [list,v] of [[H.craters||[],1],[H.rubble||[],2]])for(const q of list){const [x,y]=scp(q);allT(x,y,(a,b,i)=>{if(!T[i]&&!G.ore[i]&&!road[i])G.deco[i]=v;});}
+ G.doods=G.doods.filter(d=>T[idx(d.x|0,d.y|0)]===d.t);
+ G.hand18={fail,sym:H.sym};return fail;}
+{const _gm=genMap;genMap=function(seed){const r=_gm(seed);const M=MAPS[G.mapId];if(hand18(M))hand18Build(M);return r;};}
+// spots for hand maps: skirmish uses the ids set above; lobby games put team mates next to each other (ring order, as core.js)
+{const _as=assignSpots;assignSpots=function(){const M=MAPS[G.mapId],H=hand18(M);if(!H)return _as();
+ if(!hand18On()){// unsupported player count: standard ring spots + procedural fields/neutral buildings on the city terrain
+  if(!G.startPos[3]&&M.start2){const S=MW/64,A={x:Math.round(M.start2[0]*S),y:Math.round(M.start2[1]*S)};G.startPos[3]=A;G.startPos[4]={x:MW-1-A.x,y:MH-1-A.y};}
+  if(!G.opts.lobby13&&G.pl.length>2){const clr=new Uint8Array(NT);for(const o of G.pl){const s=G.startPos[o];if(!s)continue;clearArea15(s.x,s.y,6.5,clr);carve15(s.x,s.y,MW>>1,MH>>1,clr);}sweep15(clr);layout15();neutral15();return;}
+  for(const b of G.blds.slice())if(isSpec(b)){removeBuilding(b);G.byId.delete(b.id);}G.blds=G.blds.filter(b=>!b.dead);return _as();}
+ if(!G.opts.lobby13)return;const n=G.pl.length,ids=[0,1,3,4].filter(i=>G.startPos[i]);
+ const cx=(MW-1)/2,cy=(MH-1)/2,pa=p=>{const dx=p.x-cx,dy=p.y-cy,s=Math.abs(dx)+Math.abs(dy)||1;return dy>=0?(dx>=0?dy/s:1-dx/s):(dx<0?2-dy/s:3+dx/s);};
+ const pool=n<=2?[G.startPos[0],G.startPos[1]]:ids.map(i=>G.startPos[i]);const ring=pool.map(p=>({p,a:pa(p)})).dsort((a,b)=>a.a-b.a).map(r=>r.p);
+ const Rn=ring.length,order=G.pl.slice().dsort((a,b)=>TEAM(a)-TEAM(b)||a-b),SP=[];order.forEach((o,k)=>{SP[o]=ring[Math.floor(k*Rn/n)];});G.startPos=SP;};}
 
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
@@ -10847,7 +10987,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev17',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev18',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -11366,6 +11506,17 @@ function ldirRenderList(){const B=LDIR.browse,tb=document.getElementById('lb-lis
  $('#lb-refresh').onclick=()=>ldirBrowseOpen();
  onLang(()=>{const n=document.getElementById('lb-pubnote');if(n)n.textContent=TX('mp.public_note');ldirRenderList();});
  addEventListener('pagehide',()=>{if(LDIR.host)LDIR.host.close();});};}
+
+// ===== 0.16.0-dev18: map selectors – maps with a map type (MAPS[k].type, e.g. "City") are grouped under that type =====
+// UI only (option order/grouping); the option values (map ids) are unchanged, so lobby settings and the protocol stay as they are.
+function mapGroup18(sel){if(!sel||sel.tagName!=='SELECT'||sel.dataset.g18===LANG+sel.options.length)return;const cur=sel.value,G2={};
+ for(const o of Array.from(sel.querySelectorAll('option'))){const M=MAPS[o.value];if(!M||!M.type)continue;(G2[M.type]=G2[M.type]||[]).push(o);}
+ for(const t in G2){const og=document.createElement('optgroup');og.label=TX('maptype.'+t);for(const o of G2[t])og.appendChild(o);sel.appendChild(og);}
+ sel.value=cur;sel.dataset.g18=LANG+sel.options.length;}
+function mapDesc18(){const ms=document.getElementById('m-map'),d=document.getElementById('m-mapd');if(!ms||!d)return;const M=MAPS[ms.value];if(M&&M.hand)d.textContent=M.desc;}
+{const _im=initMainMenu;initMainMenu=function(){_im();const ms=document.getElementById('m-map');mapGroup18(ms);mapDesc18();if(ms)ms.addEventListener('change',mapDesc18);
+ onLang(()=>{const s=document.getElementById('m-map');if(s){s.dataset.g18='';mapGroup18(s);}mapDesc18();});};}
+{const _lr=lobbyRender;lobbyRender=function(){_lr();mapGroup18(document.getElementById('lb-map'));};}
 
 // ===== Art layer "Neon Pop" (art pass 1, test scene) =====
 // Purely visual skin. Never touches sim state, RNG or data tables. Toggle: F8, ?skin=pop|classic, localStorage 'kf.skin'.

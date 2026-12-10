@@ -17,6 +17,9 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev18
+- New map type City with three hand-built, exactly symmetric maps: City Crossing (1v1), City Districts (2v2) and City Quarters (4 players, free-for-all or 2v2). Road networks, ruined blocks of all sizes, a main field and a natural expansion per start, richer contested crystallite toward the middle, and a few special buildings at contested spots. Existing maps unchanged.
+
 ## New in 0.16.0-dev17
 - Look pass (3D art mode, purely visual): ash-map ground darker and colder, forest trees and rocks slightly brighter; Machines conduits glow only while their owner has power (unpowered conduits stay, dark) and also run over long distances (up to 24 tiles) to join separate building clusters.
 
