@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev22
+- Visual only (3D art mode, Base and Dark style); no stats, costs, build times or footprints changed.
+- Machines: Geo Siphon is a slowly pulsing heart on a taproot; Drill Extractor has root claws gripping the crystallite; Spider Tank has 8 legs and a walk cycle; Long-Range Platform has a walk cycle.
+- Resistance: construction sites show a scaffold and the builder crew works in place with welding sparks; the building fills in with progress.
+- New main menu background art.
+
 ## New in 0.16.0-dev21
 - Machines design pass: no base plates any more; large buildings stand on root feet, small towers and walls in a flush ground collar (thin team-colour seams). Machine Works and Colossus Forge rebuilt, most Machines buildings reworked, three units touched up.
 - Conversion Hall and Hideout are 3x3 now (models +50 %, stats unchanged).
