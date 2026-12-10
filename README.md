@@ -17,6 +17,9 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev16
+- Phase 3 batch 4 (3D art mode, purely visual): death effects per type (infantry blood droplets and a fading pool; robots spark, smoke and a small explosion; vehicles extra sparks and a scorch crater), building damage stages (smoke and sparks at 50 % health or lower, fire at 25 % or lower), scorch craters under destroyed vehicles and buildings, fading track marks behind tracked vehicles.
+
 ## New in 0.16.0-dev15
 - Phase 3 batch 3: dark 3D ground (ash / forest textures, crater and rubble decals, asphalt roads with dashed centre line, dark water with shore, continued ground and softer rings outside the map); Resistance building life (roof fans while producing, amber warning lamp at the vehicle exit while the door is open, generator smoke while powered); flat root-like Machines ground conduits between Machines buildings (purely visual).
 
