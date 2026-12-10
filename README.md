@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev24
+- Hand-built maps: Ash Field, River, Ruins, Crater, Passes, Forest and River Cross each have their own hand-made layout for 2, 4, 6 and 8 players (3, 5 and 7 use the next larger layout). Only map layouts changed; no stats, costs, build times, footprints or rules changed.
+- City maps: City Crossing gains 4/6/8-player layouts, City Districts and City Quarters gain 6/8.
+- Zufallskarte stays procedural and uses the CRYST20 crystallite layout (verified for 2-8 players).
+- All layouts are symmetric, every start has one main and one natural field, and all starts and fields are reachable on the ground.
+
 ## New in 0.16.0-dev23
 - Fixes batch; no stats, costs, build times or footprints changed.
 - Resistance Construction Titan now has a walk cycle (Base and Dark style).
