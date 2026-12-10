@@ -17,6 +17,9 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev15
+- Phase 3 batch 3: dark 3D ground (ash / forest textures, crater and rubble decals, asphalt roads with dashed centre line, dark water with shore, continued ground and softer rings outside the map); Resistance building life (roof fans while producing, amber warning lamp at the vehicle exit while the door is open, generator smoke while powered); flat root-like Machines ground conduits between Machines buildings (purely visual).
+
 ## New in 0.16.0-dev14
 - True-3D neutral buildings of the ruined city (15 types + 7 capturable special buildings) with standing, damaged and rubble states; destroyed ruins leave their rubble.
 - Captured special buildings show the owner colour; Fortified Barracks and Assimilation Nodes have 3D variants for every convertible building; garrisoned ruins light their windows.
