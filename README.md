@@ -17,6 +17,9 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev17
+- Look pass (3D art mode, purely visual): ash-map ground darker and colder, forest trees and rocks slightly brighter; Machines conduits glow only while their owner has power (unpowered conduits stay, dark) and also run over long distances (up to 24 tiles) to join separate building clusters.
+
 ## New in 0.16.0-dev16
 - Phase 3 batch 4 (3D art mode, purely visual): death effects per type (infantry blood droplets and a fading pool; robots spark, smoke and a small explosion; vehicles extra sparks and a scorch crater), building damage stages (smoke and sparks at 50 % health or lower, fire at 25 % or lower), scorch craters under destroyed vehicles and buildings, fading track marks behind tracked vehicles.
 
