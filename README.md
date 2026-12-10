@@ -17,6 +17,10 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev19
+- Clear building classes: special buildings are only the Secret Technology Lab and the Crystallite Refinery (Chameleon / Hacker); neutral buildings (Repair Workshop, Housing Block, Abandoned Factory, Supply Depot, Comms Tower) go to the Assimilator / Construction Titan. All tooltips name the class.
+- Procedural maps: special buildings scale with the player count (2 players 1 lab + 2 refineries, 4 players 2 labs + 4 refineries) and there are more neutral buildings. Crystallite layout unchanged.
+
 ## New in 0.16.0-dev18
 - New map type City with three hand-built, exactly symmetric maps: City Crossing (1v1), City Districts (2v2) and City Quarters (4 players, free-for-all or 2v2). Road networks, ruined blocks of all sizes, a main field and a natural expansion per start, richer contested crystallite toward the middle, and a few special buildings at contested spots. Existing maps unchanged.
 

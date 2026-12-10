@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev18</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev19</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -718,18 +718,18 @@ const AI_NODE_SING=2;
 const AI_ARMY={garK:.3,rallyD:7,gatherR:7,gatherT:45,regroupT:30,stallT:200,waveBase:3,threatR:6,focusN:3};
 
 // ===== Daten 0.14: Einnehmbare neutrale Kartengebäude (reine Daten). Logik: sim-neutral-0.14.js, Grafik: art-neutral-0.14.js =====
-// Sie sind Ruinen-Sorten (BT.ruine, Besitzer 2) mit spec. Einnehmen: Assimilator (Maschinen) bzw. Bau-Titan (Widerstand, aus der Roboterhalle);
+// Sie sind Ruinen-Sorten (BT.ruine, Besitzer 2) mit capt (= Schlüssel in NEUTRAL.eff; 'einnehmbar'). Einnehmen: Assimilator (Maschinen) bzw. Bau-Titan (Widerstand, aus der Roboterhalle);
 // die Einheit geht dabei im Gebäude auf. Zerstört man ein eingenommenes Gebäude, fällt es wieder neutral (halbe Lebenspunkte).
 Object.assign(RUINS,{
- techlab:{gar:0,conv:0,cap:0,spec:'techlab'},
- kraff:{gar:0,conv:0,cap:0,spec:'kraff'},
- werkstatt:{gar:0,conv:0,cap:0,spec:'werkstatt'}});
+ techlab:{gar:0,conv:0,cap:0,capt:'techlab'},
+ kraff:{gar:0,conv:0,cap:0,capt:'kraff'},
+ werkstatt:{gar:0,conv:0,cap:0,capt:'werkstatt'}});
 const NEUTRAL={
  capBy:['assim','bautitan'],
  wellGap:6,
  // „normale“ Einnahme-Boni wie bei umgebauten Ruinen: Abwehrwaffe, schnellere Infanterie-Ausbildung, einmalige Beute, Sichtweite
  capture:{prodInf:1.25,loot:500,sight:9,hp:1800,wpn:{dmg:45,rng:6,rof:1.4,wh:'en',fx:'en'}},
- spec:{
+ eff:{
   // Pflicht für Hochtechnologie-Forschung und Superwaffe (in Gefechten); zusätzlich +25 % Forschungstempo
   techlab:{resK:1.25,hiRes:['laserkan','mehrkanal','emitter','legierung'],sw:1},
   // +15 % Einkommen je eingenommener Raffinerie, beliebig stapelbar (2 = +30 % …)
@@ -987,7 +987,7 @@ UT.fernpl.wpn=Object.assign({},UT.fernpl.wpn,{dmg:136,rng:10,rof:5.45,wh:'artm'}
 VS.artm=Object.assign({},VS.art);{const k=.65/.8;for(const a of ['bld','wall','bunk'])if(VS.art[a]!=null)VS.artm[a]=+(VS.art[a]*k).toFixed(4);}
 // Bollwerk: −10,7 % Leben (1400→1250), Belagerungsschaden −12 % (250→220)
 UT.bollwerk.hp=1250;UT.bollwerk.deploy.wpn=Object.assign({},UT.bollwerk.deploy.wpn,{dmg:220});
-// Einnehmen: Chamäleon und Hacker nehmen SPEZIAL-Gebäude ein (beide 1000), Bau-Titan und Assimilator nur NORMALE neutrale Gebäude
+// Einnehmen: Chamäleon und Hacker nehmen SPEZIALgebäude ein (nur Labor + Raffinerie; beide 1000), Bau-Titan und Assimilator nur NEUTRALE Gebäude
 UT.hacker.cost=1000;UT.chamaeleon.cost=1000;
 UT.assim.hp=520;            // 420→520 (+24 %)
 UT.bautitan.hp=1050;UT.bautitan.wpn=Object.assign({},UT.bautitan.wpn,{dmg:80});// 900→1050 Leben (+17 %), Schaden 70→80 (+14 %)
@@ -1016,22 +1016,24 @@ VS.artm.wall=+(VS.art.wall*.65/.8).toFixed(4);VS.artm.bunk=+(VS.art.bunk*.65/.8)
 BT.wacht.det=7;
 // --- Neutrale Gebäude 0.15: SPEZIAL (Chamäleon/Hacker) und NORMAL (Bau-Titan/Assimilator), verschiedene Größen ---
 Object.assign(RUINS,{
- wohnblock:{gar:0,conv:0,cap:0,spec:'wohnblock'},
- fabrikhalle:{gar:0,conv:0,cap:0,spec:'fabrikhalle'},
- depot:{gar:0,conv:0,cap:0,spec:'depot'},
- funkturm:{gar:0,conv:0,cap:0,spec:'funkturm'}});
+ wohnblock:{gar:0,conv:0,cap:0,capt:'wohnblock'},
+ fabrikhalle:{gar:0,conv:0,cap:0,capt:'fabrikhalle'},
+ depot:{gar:0,conv:0,cap:0,capt:'depot'},
+ funkturm:{gar:0,conv:0,cap:0,capt:'funkturm'}});
 BT.ruine3={n:BT.ruine.n,w:3,h:3,cost:0,hp:900,pow:0,req:[],cat:null,sight:5,ruin:1,cap:0};
 BT.ruine4={n:BT.ruine.n,w:4,h:4,cost:0,hp:900,pow:0,req:[],cat:null,sight:5,ruin:1,cap:0};
 NEUTRAL.capBy=['assim','bautitan','chamaeleon','hacker'];
-NEUTRAL.kind={techlab:'spec',kraff:'spec',werkstatt:'norm',wohnblock:'norm',fabrikhalle:'norm',depot:'norm',funkturm:'norm'};
-NEUTRAL.by={spec:['chamaeleon','hacker'],norm:['assim','bautitan']};
+// 0.16.0-dev19: klare Trennung. 'special' = Spezialgebäude (NUR Technologielabor + Kristallit-Raffinerie), eingenommen von Chamäleon / Hacker.
+// 'neutral' = normale neutrale Gebäude (Werkstatt, Wohnblock, Fabrikhalle, Depot, Funkturm; zivile Ruinen werden gar nicht eingenommen, sondern umgebaut), eingenommen von Assimilator / Bau-Titan.
+NEUTRAL.kind={techlab:'special',kraff:'special',werkstatt:'neutral',wohnblock:'neutral',fabrikhalle:'neutral',depot:'neutral',funkturm:'neutral'};
+NEUTRAL.by={special:['chamaeleon','hacker'],neutral:['assim','bautitan']};
 NEUTRAL.size={techlab:2,kraff:2,werkstatt:2,wohnblock:2,fabrikhalle:4,depot:3,funkturm:2};
-Object.assign(NEUTRAL.spec,{
+Object.assign(NEUTRAL.eff,{
  wohnblock:{prod:'inf'},            // bildet Infanterie aus (zählt als Kaserne)
  fabrikhalle:{prod:'veh'},          // baut Fahrzeuge (wie eine Panzerhalle/Maschinenwerk)
  depot:{inc:3},                     // +3 Kristallit/s
  funkturm:{sight:14,det:8}});       // weite Sicht, erkennt Getarnte
-// Platzierung (64er-Koordinaten, punktsymmetrische Paare); Spezial-Gebäude eher in der Mitte
+// Platzierung (64er-Koordinaten, punktsymmetrische Paare). Seit 0.16.0-dev19 wird diese Liste je Spielerzahl aus NEUTRAL.plan16 (data-neutral-0.16.js) gebaut; unten nur noch die Vorgabe für 2 Spieler.
 NEUTRAL.mapDef15=[['techlab','mitte'],['kraff',24,36],['werkstatt',30,52],['wohnblock',18,40],['depot',36,46],['funkturm',26,26],['fabrikhalle',40,30]];
 // --- Startplätze und Karten 0.15 ---
 Object.assign(MAP_SIZES.klein,{n:60});Object.assign(MAP_SIZES.mittel,{n:76});Object.assign(MAP_SIZES.gross,{n:96});
@@ -1185,7 +1187,7 @@ const SIZE16={
  conv:{L:{men:'fabrik',mas:'fabrik'},M:{men:'fkaserne',mas:'assimk'},S:null},   // Tank Hall / Machine Works; Fortified Barracks / Assimilation Node
  buildT:3,                                                    // seconds the converted building needs to finish (as the barracks merge)
  failMemo:60};                                                // AI: skip a ruin for 60 s after a failed (no room) conversion
-for(const k in RUINS){const R=RUINS[k];if(R.spec)continue;R.size=SIZE16.of[k]||SIZE16.def;R.conv=SIZE16.conv[R.size]?1:0;}
+for(const k in RUINS){const R=RUINS[k];if(R.capt)continue;R.size=SIZE16.of[k]||SIZE16.def;R.conv=SIZE16.conv[R.size]?1:0;}
 function ruinSize(b){const R=b&&b.rt&&RUINS[b.rt];return R&&R.size||SIZE16.def;}
 function convTarget(b,f){const C=SIZE16.conv[ruinSize(b)];return C?C[f]||null:null;}
 // --- Item 5: garrison in neutral buildings (user decision 2026-12-08). Slots follow the size class
@@ -1194,7 +1196,30 @@ function convTarget(b,f){const C=SIZE16.conv[ruinSize(b)];return C?C[f]||null:nu
 // When a garrisoned building is destroyed, the infantry inside gets out wounded: it loses woundK of its
 // maximum HP (deterministic, never below 1 HP). Leaving by the exit button or a conversion does not hurt.
 const GAR16={slots:{S:2,M:4,L:6},woundK:.3};
-for(const k in RUINS){const R=RUINS[k];if(R.spec)continue;R.cap=R.gar?GAR16.slots[R.size||SIZE16.def]:0;}
+for(const k in RUINS){const R=RUINS[k];if(R.capt)continue;R.cap=R.gar?GAR16.slots[R.size||SIZE16.def]:0;}
+
+// ===== Data 0.16.0-dev19: placement plan for capturable map buildings on the procedural maps (pure data) =====
+// Logic: sim-neutral-0.16.js. Replaces the flat NEUTRAL.mapDef15 list (3 specials + 10 neutral buildings on every map).
+// Terms (owner decision): SPECIAL buildings = Secret Technology Lab + Crystallite Refinery only (Chameleon / Hacker).
+//   NEUTRAL buildings = Repair Workshop, Housing Block, Abandoned Factory, Supply Depot, Comms Tower (Assimilator / Construction Titan)
+//   plus the civil ruins (garrison, conversion by size). Names/positions are 64-grid coordinates; every entry is placed as a point-symmetric
+//   PAIR (two buildings) except 'mitte' (one building on the map centre).
+// Entry: [minPlayers, maxPlayers, type, x, y]   (x = 'mitte' for the centre)
+NEUTRAL.plan16={
+ special:[
+  [2,2,'techlab','mitte'],                         // 1 lab on 1v1 maps
+  [3,6,'techlab',18,24],                           // 3-6 players: 2 labs (pair on the flank diagonal, equally far from every base)
+  [7,8,'techlab','mitte'],[7,8,'techlab',18,24],   // 7-8 players: 3 labs
+  [2,8,'kraff',24,36],                             // 1v1: 2 refineries (one pair) ...
+  [3,8,'kraff',38,46],                             // ... 3-4 players: 4 ...
+  [5,8,'kraff',14,34],                             // ... 5-6 players: 6 ...
+  [7,8,'kraff',46,52]],                            // ... 7-8 players: 8
+ neutral:[                                          // capturable neutral buildings (norm): base set as before, more with more players
+  [2,8,'werkstatt',30,52],[2,8,'wohnblock',18,40],[2,8,'depot',36,46],[2,8,'funkturm',26,26],[2,8,'fabrikhalle',40,30],
+  [4,8,'werkstatt',12,30],[4,8,'funkturm',22,48],
+  [6,8,'depot',44,20],[6,8,'wohnblock',34,12]],
+ // civil ruins (small / medium / large, garrison + conversion): top the map up to at least this many single buildings
+ civil:{min:{klein:10,mittel:14,gross:18},perPlayer:2,gap:12}};
 
 // ===== 0.16.0-dev11: data for the public lobby directory, the in-game ESC menu, options and save slots (no logic here) =====
 // Public lobby directory: retained MQTT announcements on the EXISTING relays (NETENV.relays(): tbmq + eclipse; Discord via /mqtt-tbmq, /mqtt-eclipse)
@@ -1683,7 +1708,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev19 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1735,7 +1760,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev18",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev19",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1743,7 +1768,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev18",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev19",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2122,7 +2147,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev18",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev19",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2191,7 +2216,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev18",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev19",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2583,7 +2608,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev19 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -2635,7 +2660,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev18",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev19",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -2643,7 +2668,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev18",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev19",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3022,7 +3047,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev18",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev19",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3091,7 +3116,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev18",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev19",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3483,7 +3508,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev19 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -3535,7 +3560,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev18",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev19",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -3543,7 +3568,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev18",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev19",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3922,7 +3947,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev18",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev19",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3991,7 +4016,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev18",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev19",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4383,7 +4408,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev18 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev19 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4435,7 +4460,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev18",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev19",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4443,7 +4468,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev18",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev19",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4822,7 +4847,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev18",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev19",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4891,7 +4916,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev18",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev19",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -5749,7 +5774,7 @@ function msg(t,o){if(o!==undefined&&o!==ME)return;G.msgs.push({t,at:G.t});if(G.m
 
 // ===== Simulation 0.7 (deterministisch, bis zu 4 Spieler in 2 Teams) =====
 const CATS=['inf','veh'];
-function infBoost(o){let k=1;for(const b of G.blds)if(b.owner===o&&b.built>=1&&!b.emp){if(BT[b.type].prodInf)k=Math.max(k,BT[b.type].prodInf);else if(isSpec(b))k=Math.max(k,NEUTRAL.capture.prodInf);}return k;}
+function infBoost(o){let k=1;for(const b of G.blds)if(b.owner===o&&b.built>=1&&!b.emp){if(BT[b.type].prodInf)k=Math.max(k,BT[b.type].prodInf);else if(isCapturable(b))k=Math.max(k,NEUTRAL.capture.prodInf);}return k;}
 function prodSpeed(o,cat){let k=lowPower(o)?.45:1;k*=G.diffK[o];if(cat==='inf')k*=infBoost(o);return k;}
 function buildTime(cost){return Math.max(2.5,cost/BUILD.unitK);}
 // Gebäude-Bauzeit (Sekunden) je Fraktion: Nano-Schwarm schnell, Bautrupp langsamer (n Trupps helfen)
@@ -5836,7 +5861,7 @@ function tickProd(dt){
    i++;}
   for(let j=Math.min(slots,Q.q.length);j<Q.ps.length;j++)Q.ps[j]=0;
   Q.prog=Q.ps[0]||0;Q.prog2=Q.ps[1]||0;}
-  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(specCount(o,'techlab')?NEUTRAL.spec.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
+  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
 }
 function parSlots(o,cat){let n=0;for(const b of G.blds)if(b.owner===o&&b.built>=1&&!b.dead&&!b.emp&&canSpawnAt(b,cat))n+=(b.type==='kern'&&b.style==='men')?YARD.slots:b.annex>=1?2:1;return n;}
 function buildAnnex(b){if(!b||b.dead||b.style!=='mas'||!ANNEX.at.includes(b.type)||b.annex||b.built<1)return false;if(G.cred[b.owner]<ANNEX.cost){msg(TX('sim.nicht_genug')+RES_NAME+'.',b.owner);return false;}
@@ -5951,7 +5976,7 @@ function splash(x,y,r,amt,wh,owner){for(const u of G.units){if(u.dead||u.inside)
 function noteBuilt(o,type){if(!isP(o)||!G.stats.built)return;const m=G.stats.built[o];m[type]=(m[type]||0)+1;}
 function noteLost(o,type){if(!isP(o)||!G.stats.lostBy)return;const m=G.stats.lostBy[o];m[type]=(m[type]||0)+1;}
 function noteKillMat(by,kType,vType){if(!isP(by)||!G.stats.killMat)return;const M=G.stats.killMat[by];if(!M[kType])M[kType]={};M[kType][vType]=(M[kType][vType]||0)+1;}
-function kill(t,by){if(isSpec(t)){specFall(t,by);return;}// 0.14: Kartengebäude fallen neutral zurück
+function kill(t,by){if(isCapturable(t)){captFall(t,by);return;}// 0.14: Kartengebäude fallen neutral zurück
  t.dead=true;const k=t.lastSrc&&ent(t.lastSrc);if(by!==undefined&&by!==t.owner&&isP(by)){G.stats.kills[by]++;if(k&&!k.dead&&k.owner===by&&k.kind==='u')gainXP(k,t.kind==='u'?UT[t.type].cost:BT[t.type].cost*.5);noteKillMat(by,k?k.type:'unbekannt',t.type);}if(isP(t.owner)){G.stats.lost[t.owner]++;noteLost(t.owner,t.type);}
  if(t.kind==='b'){ejectGar(t);removeBuilding(t);boom(t.x,t.y,1.2+t.w*.3);for(let i=0;i<t.w*2;i++)setTimeoutSim(i*.18,laterFx({k:'bboom',tx:t.tx,ty:t.ty,w:t.w,h:t.h}));// dev11: data-described so save games can store pending effects
   if(BT[t.type].ruin){for(let y=t.ty;y<t.ty+t.h;y++)for(let x=t.tx;x<t.tx+t.w;x++)G.deco[idx(x,y)]=2;}
@@ -6143,10 +6168,10 @@ function releaseLinks(u,why){for(const id of (u.links||[])){const t=ent(id);if(!
  u.links=[];}
 // ---- Garnison & Umbau ----
 function ejectGar(b){if(!b.gar||!b.gar.length)return;for(const id of b.gar){const u=ent(id);if(!u)continue;u.inside=0;u.o={t:'idle'};const t=nearestWalk(b.tx+(rnd()*b.w|0),b.ty+b.h,5)||[b.tx,b.ty+b.h];u.x=t[0]+.5;u.y=t[1]+.5;}b.gar=[];if(BT[b.type].ruin)b.owner=2;}
-function tickRuin(b,dt){if(isSpec(b)){tickSpec(b,dt);return;}if(!b.gar||!b.gar.length)return;b.gar=b.gar.filter(i=>{const u=ent(i);return u&&!u.dead;});if(!b.gar.length){b.owner=2;return;}
+function tickRuin(b,dt){if(isCapturable(b)){tickCapt(b,dt);return;}if(!b.gar||!b.gar.length)return;b.gar=b.gar.filter(i=>{const u=ent(i);return u&&!u.dead;});if(!b.gar.length){b.owner=2;return;}
  for(const id of b.gar){const u=ent(id),w=wpnOf(u);if(!w||w.wh==='claw')continue;u.cd-=dt;if(u.cd>0)continue;const t=findTarget(b,w,w.rng+1,b.owner);if(t){u.cd=rofOf(u,w);const fx={x:b.tx+.3+rnd()*(b.w-.6),y:b.ty+.3+rnd()*(b.h-.6)};fire(b,w,t,b.owner,fx);}}}
 function doMerge(u,t){const D=UT[u.type],type=D.merge;let tx,ty;
- if(isSpec(t)){if(canCapture(u,t))captureSpec(u,t);else u.o={t:'idle'};return;}// 0.14
+ if(isCapturable(t)){if(canCapture(u,t))captureBld(u,t);else u.o={t:'idle'};return;}// 0.14
  let rt=null;if(t.kind==='b'){if(!BT[t.type].ruin||(t.rt&&!RUINS[t.rt].conv)||t.owner!==2&&t.owner!==u.owner){if(u.owner===ME)msg(TX('sim.dieses_gebaeude_kann_nicht'));u.o={t:'idle'};return;}rt=t.rt;ejectGar(t);tx=t.tx;ty=t.ty;removeBuilding(t);}
  else if(t.kind==='w'&&type==='assimk'){tx=Math.floor(t.x)-1;ty=Math.floor(t.y)-1;let ok=false;for(const [ox,oy] of [[0,0],[1,0],[0,1],[1,1]])if(canPlace(type,tx+ox,ty+oy,u.owner,{free:true,ignore:u})){tx+=ox;ty+=oy;ok=true;break;}if(!ok){if(u.owner===ME)msg(TX('sim.kein_platz_am_wrack'));u.o={t:'idle'};return;}t.dead=true;}
  else{u.o={t:'idle'};return;}
@@ -6315,25 +6340,25 @@ function doInfil(u,b){const o=u.owner,v=b.owner,ty=b.type;let k='emp',n=SPY.emp;
 
 // ===== Simulation 0.14: einnehmbare neutrale Kartengebäude (Technologielabor, Kristallit-Raffinerie, Reparaturwerkstatt) =====
 // Deterministisch (keine Uhrzeit, kein Math.random). Daten: data-neutral-0.14.js
-function isSpec(b){return !!(b&&b.kind==='b'&&b.type==='ruine'&&b.rt&&RUINS[b.rt]&&RUINS[b.rt].spec);}
-function specOf(b){return isSpec(b)?RUINS[b.rt].spec:null;}
-function specCount(o,k){let n=0;for(const b of G.blds)if(!b.dead&&b.owner===o&&specOf(b)===k)n++;return n;}
+function isCapturable(b){return !!(b&&b.kind==='b'&&b.type==='ruine'&&b.rt&&RUINS[b.rt]&&RUINS[b.rt].capt);}
+function captOf(b){return isCapturable(b)?RUINS[b.rt].capt:null;}
+function captCount(o,k){let n=0;for(const b of G.blds)if(!b.dead&&b.owner===o&&captOf(b)===k)n++;return n;}
 // Team-weit: ein eingenommenes Labor gilt für alle Verbündeten
-function hasTechlab(o){if(G.opts.noLab)return true;for(const b of G.blds)if(!b.dead&&specOf(b)==='techlab'&&isP(b.owner)&&(b.owner===o||allied(b.owner,o)))return true;return false;}
-function resLabOk(o,id){return !NEUTRAL.spec.techlab.hiRes.includes(id)||hasTechlab(o);}
-function incMul(o){const n=specCount(o,'kraff');return 1+NEUTRAL.spec.kraff.inc*n;}
-function canCapture(u,b){return !!u&&!u.dead&&NEUTRAL.capBy.includes(u.type)&&isSpec(b)&&b.owner!==u.owner&&!allied(b.owner,u.owner);}
-function captureSpec(u,b){const o=u.owner,prev=b.owner,C=NEUTRAL.capture;u.dead=true;u.o={t:'idle'};G.sel=G.sel.filter(i=>i!==u.id);
+function hasTechlab(o){if(G.opts.noLab)return true;for(const b of G.blds)if(!b.dead&&captOf(b)==='techlab'&&isP(b.owner)&&(b.owner===o||allied(b.owner,o)))return true;return false;}
+function resLabOk(o,id){return !NEUTRAL.eff.techlab.hiRes.includes(id)||hasTechlab(o);}
+function incMul(o){const n=captCount(o,'kraff');return 1+NEUTRAL.eff.kraff.inc*n;}
+function canCapture(u,b){return !!u&&!u.dead&&NEUTRAL.capBy.includes(u.type)&&isCapturable(b)&&b.owner!==u.owner&&!allied(b.owner,u.owner);}
+function captureBld(u,b){const o=u.owner,prev=b.owner,C=NEUTRAL.capture;u.dead=true;u.o={t:'idle'};G.sel=G.sel.filter(i=>i!==u.id);
  b.owner=o;b.capT=G.t;b.maxhp=C.hp;b.hp=C.hp;b.cd=0;G.cred[o]+=C.loot;G.stats.earned[o]+=C.loot;G.stats.capt=G.stats.capt||[];G.stats.capt[o]=(G.stats.capt[o]||0)+1;
  for(let i=0;i<16;i++)G.parts.push({k:'spark',x:b.x+(rnd()-.5)*2,y:b.y+(rnd()-.5)*2,z:8,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:28,t:0,life:.6});
  const nm=rname(b);if(o===ME){msg(TX('v14.eingenommen',[nm,C.loot]));sfx('ready');}else if(prev===ME||allied(prev,ME)&&isP(prev)){msg(TX('v14.verloren',[nm]));sfx('alarm');}else if(hostile(o,ME))msg(TX('v14.feind_nimmt',[nm]));
  if(typeof alertEv==='function')alertEv('capt',b.x,b.y,o);}
 // Zerstört → fällt neutral zurück (statt zu verschwinden)
-function specFall(b,by){b.owner=2;b.hp=b.maxhp*.5;b.capT=0;b.lastHit=G.t;const nm=rname(b);if(isP(by)&&by===ME)msg(TX('v14.befreit',[nm]));boom(b.x,b.y,1);}
+function captFall(b,by){b.owner=2;b.hp=b.maxhp*.5;b.capT=0;b.lastHit=G.t;const nm=rname(b);if(isP(by)&&by===ME)msg(TX('v14.befreit',[nm]));boom(b.x,b.y,1);}
 // Abwehrwaffe + Werkstatt-Aura (aus tickRuin aufgerufen)
-function tickSpec(b,dt){if(!isP(b.owner))return;const C=NEUTRAL.capture,w=C.wpn;b.cd-=dt;
+function tickCapt(b,dt){if(!isP(b.owner))return;const C=NEUTRAL.capture,w=C.wpn;b.cd-=dt;
  if(b.cd<=0){const t=findTarget(b,w,w.rng,b.owner);if(t){b.cd=w.rof;fire(b,w,t,b.owner,{x:b.x,y:b.y-.2});}else b.cd=.3;}
- if(specOf(b)==='werkstatt'){b.wt=(b.wt||0)-dt;if(b.wt>0)return;b.wt=.5;const S=NEUTRAL.spec.werkstatt;
+ if(captOf(b)==='werkstatt'){b.wt=(b.wt||0)-dt;if(b.wt>0)return;b.wt=.5;const S=NEUTRAL.eff.werkstatt;
   for(const u of G.units){if(u.dead||u.inside||u.hp>=u.maxhp)continue;if(u.owner!==b.owner&&!allied(u.owner,b.owner))continue;const D=UT[u.type];if(D.cat!=='veh'&&!D.robo)continue;
    if(Math.hypot(u.x-b.x,u.y-b.y)>S.r)continue;u.hp=Math.min(u.maxhp,u.hp+S.hps*.5);u.frep=G.t;}}}
 // Kartengenerierung: Lagen aus NEUTRAL_MAPS / NEUTRAL.mapDef; 'mitte' = ein Gebäude exakt auf dem Symmetriezentrum (2×2), sonst gespiegeltes Paar
@@ -6472,21 +6497,25 @@ mvGoal=function(u,x,y,rect){if(!u.goal||u.goal.o!==u.o){u.mfail=0;u.mbest=1e9;}u
 // Einnehmen (Spezial/Normal), eingenommene Produktionsgebäude, Wirtschaftsgebäude, Forschung, Granatwerfer, Tarn-Erkennung,
 // KI-Sammler meiden Verbündetenfelder, Übergabe an Verbündete, Startplätze und Kristall-Layout.
 const HB15={u:-1};
-// ---- Neutrale Gebäude: alle Ruinen-Größen, Einnahme nach Art ----
-isSpec=function(b){return !!(b&&b.kind==='b'&&BT[b.type]&&BT[b.type].ruin&&b.rt&&RUINS[b.rt]&&RUINS[b.rt].spec);};
-function specKind(b){const k=specOf(b);return k?(NEUTRAL.kind[k]||'norm'):null;}
-canCapture=function(u,b){if(!u||u.dead||!isSpec(b)||b.owner===u.owner||allied(b.owner,u.owner))return false;const L=NEUTRAL.by[specKind(b)]||[];return L.includes(u.type);};
-{const _cs=captureSpec;captureSpec=function(u,b){const t=u.type,f=UT[t].fac;_cs(u,b);b.fuse={t,f};};}
-{const _sf=specFall;specFall=function(b,by){b.fuse=null;_sf(b,by);};}
-function capProd(o,k){for(const b of G.blds)if(!b.dead&&b.owner===o&&b.built>=1&&!(b.emp>0)&&isSpec(b)){const S=NEUTRAL.spec[specOf(b)];if(S&&S.prod===k)return true;}return false;}
+// ---- Neutrale Gebäude: alle Ruinen-Größen, Einnahme nach Art (special: Chamäleon/Hacker, neutral: Bau-Titan/Assimilator) ----
+isCapturable=function(b){return !!(b&&b.kind==='b'&&BT[b.type]&&BT[b.type].ruin&&b.rt&&RUINS[b.rt]&&RUINS[b.rt].capt);};
+// 0.16.0-dev19: isCapturable = jedes einnehmbare Kartengebäude (7 Sorten); isSpecial = NUR Technologielabor + Kristallit-Raffinerie (Chamäleon/Hacker);
+// captClass: 'special' | 'neutral' (Bau-Titan/Assimilator) | null. Wohnblock, Fabrikhalle, Depot, Funkturm, Werkstatt sind NEUTRALE Gebäude, keine Spezialgebäude.
+function captClass(b){const k=captOf(b);return k?(NEUTRAL.kind[k]||'neutral'):null;}
+function isSpecial(b){return captClass(b)==='special';}
+function isNeutralCapt(b){return captClass(b)==='neutral';}
+canCapture=function(u,b){if(!u||u.dead||!isCapturable(b)||b.owner===u.owner||allied(b.owner,u.owner))return false;const L=NEUTRAL.by[captClass(b)]||[];return L.includes(u.type);};
+{const _cs=captureBld;captureBld=function(u,b){const t=u.type,f=UT[t].fac;_cs(u,b);b.fuse={t,f};};}
+{const _sf=captFall;captFall=function(b,by){b.fuse=null;_sf(b,by);};}
+function capProd(o,k){for(const b of G.blds)if(!b.dead&&b.owner===o&&b.built>=1&&!(b.emp>0)&&isCapturable(b)){const S=NEUTRAL.eff[captOf(b)];if(S&&S.prod===k)return true;}return false;}
 {const _hb=hasBuilt;hasBuilt=function(o,t){if(_hb(o,t))return true;if(t==='kaserne')return capProd(o,'inf');if(t==='fabrik'&&HB15.u===o)return capProd(o,'veh');return false;};}
 {const _cp=canProduce;canProduce=function(o,type,inQ){if(type==='eco'&&G.blds.filter(b=>b.owner===o&&b.type==='eco'&&!b.dead).length>=ECO15.max)return false;
  if(!UT[type])return _cp(o,type,inQ);const p=HB15.u;HB15.u=o;try{return _cp(o,type,inQ);}finally{HB15.u=p;}};}
-{const _csa=canSpawnAt;canSpawnAt=function(b,type){if(isSpec(b)&&isP(b.owner)&&b.built>=1){const S=NEUTRAL.spec[specOf(b)]||{};const p=UT[type]?prodOf(type):null;
+{const _csa=canSpawnAt;canSpawnAt=function(b,type){if(isCapturable(b)&&isP(b.owner)&&b.built>=1){const S=NEUTRAL.eff[captOf(b)]||{};const p=UT[type]?prodOf(type):null;
   if(S.prod==='inf')return type==='inf'||type==='kaserne'||p==='kaserne'||p==='kern';if(S.prod==='veh')return type==='veh'||type==='fabrik'||p==='fabrik';return false;}return _csa(b,type);};}
-{const _ts=tickSpec;tickSpec=function(b,dt){_ts(b,dt);if(!isP(b.owner))return;const S=NEUTRAL.spec[specOf(b)];if(S&&S.inc){const v=S.inc*dt;G.cred[b.owner]+=v;G.stats.earned[b.owner]+=v;}};}
+{const _ts=tickCapt;tickCapt=function(b,dt){_ts(b,dt);if(!isP(b.owner))return;const S=NEUTRAL.eff[captOf(b)];if(S&&S.inc){const v=S.inc*dt;G.cred[b.owner]+=v;G.stats.earned[b.owner]+=v;}};}
 // ---- Tarn-Erkennung: Wachtürme (BT.wacht.det) und eingenommener Funkturm ----
-function detAt(t,pred){for(const b of G.blds){if(b.dead||b.built<1||b.emp>0||!isP(b.owner)||!pred(b.owner))continue;let r=0;if(b.type==='wacht')r=BT.wacht.det;else if(specOf(b)==='funkturm')r=NEUTRAL.spec.funkturm.det;if(!r)continue;const dx=b.x-t.x,dy=b.y-t.y;if(dx*dx+dy*dy<=r*r)return true;}return false;}
+function detAt(t,pred){for(const b of G.blds){if(b.dead||b.built<1||b.emp>0||!isP(b.owner)||!pred(b.owner))continue;let r=0;if(b.type==='wacht')r=BT.wacht.det;else if(captOf(b)==='funkturm')r=NEUTRAL.eff.funkturm.det;if(!r)continue;const dx=b.x-t.x,dy=b.y-t.y;if(dx*dx+dy*dy<=r*r)return true;}return false;}
 {const _rv=revealedT;revealedT=function(t,tm){return _rv(t,tm)||detAt(t,o=>TEAM(o)===tm);};}
 {const _sd=spyDet;spyDet=function(u){return _sd(u)||detAt(u,o=>hostile(u.owner,o));};}
 // ---- Forschung: Tempo, Bohrer, Lieferung ----
@@ -6517,11 +6546,11 @@ function pName15(o){return (G.pname&&G.pname[o])||(typeof slotName==='function'?
 function cmdx15(){CMDX.give=(o,a)=>giveCred(o,a.to|0,a.amt);CMDX.giveu=(o,a)=>giveUnits(o,a.to|0,a.ids);}
 // ---- Einnahme durch Chamäleon/Hacker per Rechtsklick; Sammelpunkt für eingenommene Produktionsgebäude ----
 {const _ei=execIssue;execIssue=function(o,a){const tgt=a.t?ent(a.t):null;let ids=a.ids||[];
- if(tgt&&!tgt.dead&&isSpec(tgt)){const rest=[];for(const u of ownU(o,ids)){if(!u.inside&&(UT[u.type].spy||UT[u.type].hackr)&&canCapture(u,tgt)){u.o={t:'merge',tid:tgt.id};u.path=[];u.wq=null;}else rest.push(u.id);}
+ if(tgt&&!tgt.dead&&isCapturable(tgt)){const rest=[];for(const u of ownU(o,ids)){if(!u.inside&&(UT[u.type].spy||UT[u.type].hackr)&&canCapture(u,tgt)){u.o={t:'merge',tid:tgt.id};u.path=[];u.wq=null;}else rest.push(u.id);}
   if(rest.length!==ids.length){ids=rest;if(!ids.length)return;a=Object.assign({},a,{ids});}}
- const us=ownU(o,ids);if(!us.length){for(const b of ids.map(ent))if(b&&!b.dead&&b.kind==='b'&&b.owner===o&&isSpec(b)&&(NEUTRAL.spec[specOf(b)]||{}).prod){b.rally={x:+a.x,y:+a.y};if(o===ME)msg(TX('ui.sammelpunkt_gesetzt'));}}
+ const us=ownU(o,ids);if(!us.length){for(const b of ids.map(ent))if(b&&!b.dead&&b.kind==='b'&&b.owner===o&&isCapturable(b)&&(NEUTRAL.eff[captOf(b)]||{}).prod){b.rally={x:+a.x,y:+a.y};if(o===ME)msg(TX('ui.sammelpunkt_gesetzt'));}}
  return _ei(o,a);};}
-{const _dm=doMerge;doMerge=function(u,t){if(isSpec(t)&&!canCapture(u,t)&&u.owner===ME&&!allied(t.owner,u.owner)){const L=NEUTRAL.by[specKind(t)]||[];msg(TX('v15.cap_need',[rname(t),L.map(k=>UT[k].name).join(' / ')]));sfx('err');}return _dm(u,t);};}
+{const _dm=doMerge;doMerge=function(u,t){if(isCapturable(t)&&!canCapture(u,t)&&u.owner===ME&&!allied(t.owner,u.owner)){const L=NEUTRAL.by[captClass(t)]||[];msg(TX('v15.cap_need',[rname(t),L.map(k=>UT[k].name).join(' / ')]));sfx('err');}return _dm(u,t);};}
 // ---- Kartengröße nach Spielerzahl (gesetzt aus start(); alle Mitspieler haben dieselben opts) ----
 SIZE15.cur=1;
 {const _sm=setMapSize;setMapSize=function(n){let m=Math.round((n|0)*SIZE15.cur);if(m>SIZE15.cap)m=SIZE15.cap;m+=m&1;return _sm(m);};}
@@ -6576,7 +6605,7 @@ function layout15(){const R=rnd15(G.opts.seed|0);const T=G.ter,clr=new Uint8Arra
  sweep15(clr);}
 // Spezial-/Normalgebäude (verschiedene Größen) neu setzen – Abstand zu Startplätzen und Feldern
 function neutral15(){const L=NEUTRAL.mapDef15,T=G.ter,S=MW/64,st=G.pl.map(o=>G.startPos[o]).filter(Boolean);
- for(const b of G.blds.slice())if(isSpec(b)){removeBuilding(b);G.byId.delete(b.id);}G.blds=G.blds.filter(b=>!b.dead);
+ for(const b of G.blds.slice())if(isCapturable(b)){removeBuilding(b);G.byId.delete(b.id);}G.blds=G.blds.filter(b=>!b.dead);
  const okAt=(x,y,s)=>{if(x<3||y<3||x+s>MW-3||y+s>MH-3)return false;for(let yy=y-1;yy<y+s+1;yy++)for(let xx=x-1;xx<x+s+1;xx++){if(!inb(xx,yy))return false;const i=idx(xx,yy);if(T[i]||G.ore[i]||G.occ[i])return false;}
   const mx=x+s/2,my=y+s/2;for(const w of G.wells){const dx=w.x+.5-mx,dy=w.y+.5-my,g=NEUTRAL.wellGap+s/2-1;if(dx*dx+dy*dy<g*g)return false;}for(const p of st){const dx=p.x-mx,dy=p.y-my;if(dx*dx+dy*dy<121)return false;}return true;};
  const put=(rt,x,y,s)=>{const b=addBuilding(s===4?'ruine4':s===3?'ruine3':'ruine',x,y,2,true);b.gar=[];b.seed=(x*7+y)%9+1;b.rt=rt;b.maxhp=NEUTRAL.capture.hp;b.hp=b.maxhp;return b;};
@@ -6591,10 +6620,10 @@ function neutral15(){const L=NEUTRAL.mapDef15,T=G.ter,S=MW/64,st=G.pl.map(o=>G.s
  layout15();neutral15();};}
 // ---- KI 0.15: Spezialgebäude (Techniklabor/Kraftwerk) mit Chamäleon bzw. Hacker einnehmen ----
 {const _ta=tickAI;tickAI=function(A,dt){const pre=A.tk;_ta(A,dt);if(pre-dt>0||G.over)return;const o=A.o,f=fOf(o),cu=f==='mas'?'chamaeleon':'hacker';
- const spec=G.blds.filter(b=>!b.dead&&isSpec(b)&&specKind(b)==='spec'&&b.owner!==o&&!allied(o,b.owner));if(!spec.length)return;
+ const spec=G.blds.filter(b=>!b.dead&&isCapturable(b)&&isSpecial(b)&&b.owner!==o&&!allied(o,b.owner));if(!spec.length)return;
  const mine=G.units.filter(u=>u.owner===o&&!u.dead&&u.type===cu);
- for(const u of mine){if(u.o.t==='merge')continue;let best=null,bd=1e9;for(const b of spec){if(!canCapture(u,b))continue;const d=Math.hypot(b.x-u.x,b.y-u.y)-(specOf(b)==='techlab'?20:0);if(d<bd){bd=d;best=b;}}if(best){u.o={t:'merge',tid:best.id};u.path=[];}}
- const haveLab=G.blds.some(b=>b.owner===o&&!b.dead&&isSpec(b)&&specOf(b)==='techlab');
+ for(const u of mine){if(u.o.t==='merge')continue;let best=null,bd=1e9;for(const b of spec){if(!canCapture(u,b))continue;const d=Math.hypot(b.x-u.x,b.y-u.y)-(captOf(b)==='techlab'?20:0);if(d<bd){bd=d;best=b;}}if(best){u.o={t:'merge',tid:best.id};u.path=[];}}
+ const haveLab=G.blds.some(b=>b.owner===o&&!b.dead&&isCapturable(b)&&captOf(b)==='techlab');
  if(!haveLab&&mine.length<1&&G.t>240&&G.t>=(A.capT15||0)&&G.cred[o]>=costOf(cu,o)+300&&canProduce(o,cu)){const pb=prodOf(cu);if(!queueOf(o,pb).q.includes(cu)&&startProd(o,cu))A.capT15=G.t+180;}};}
 
 // 0.15.1: Rückfall für neutrale Gebäude ohne Platz in der Nähe des Wunschpunkts – (1) ganze Karte nach Abstand zum Wunschpunkt,
@@ -6644,7 +6673,7 @@ function refundQueues15(prev){if(!isP(prev)||!G.prod[prev])return;
   if(prev===ME)msg(TX('v155.queue_refund',[Math.round(sum)]));}}
 function specOwner15(b,o,prev){b.owner=o;b.rally=null;b.exitT=0;b.lastSp=0;if(prev===ME)G.sel=G.sel.filter(i=>i!==b.id);if(prev!==o)refundQueues15(prev);}
 // Einnahme-Abschluss: Besitzerwechsel mit unverändertem Leben/Zustand; Einheit geht im Gebäude auf
-captureSpec=function(u,b){const o=u.owner,prev=b.owner,C=NEUTRAL.capture,t=u.type,f=UT[t].fac;
+captureBld=function(u,b){const o=u.owner,prev=b.owner,C=NEUTRAL.capture,t=u.type,f=UT[t].fac;
  u.dead=true;u.o={t:'idle'};u.path=[];G.sel=G.sel.filter(i=>i!==u.id);capClear15(b);
  specOwner15(b,o,prev);b.capT=G.t;b.cd=0;b.fuse={t,f,t0:G.t};
  G.cred[o]+=C.loot;G.stats.earned[o]+=C.loot;G.stats.capt=G.stats.capt||[];G.stats.capt[o]=(G.stats.capt[o]||0)+1;
@@ -6652,17 +6681,17 @@ captureSpec=function(u,b){const o=u.owner,prev=b.owner,C=NEUTRAL.capture,t=u.typ
  const nm=rname(b);if(o===ME){msg(TX('v14.eingenommen',[nm,C.loot]));sfx('ready');}else if(prev===ME||allied(prev,ME)&&isP(prev)){msg(TX('v14.verloren',[nm]));sfx('alarm');}else if(hostile(o,ME))msg(TX('v14.feind_nimmt',[nm]));
  if(typeof alertEv==='function')alertEv('capt',b.x,b.y,o);};
 // Zerstört → fällt neutral zurück: Kanal/Strahlen weg, Warteschlange des Verlierers erstattet
-{const _sf=specFall;specFall=function(b,by){const prev=b.owner;capClear15(b);b.fuse=null;_sf(b,by);b.rally=null;if(isP(prev)&&prev!==2)refundQueues15(prev);};}
+{const _sf=captFall;captFall=function(b,by){const prev=b.owner;capClear15(b);b.fuse=null;_sf(b,by);b.rally=null;if(isP(prev)&&prev!==2)refundQueues15(prev);};}
 // Kanal: erst nach capTime15 Sekunden ununterbrochener Fusion wird eingenommen
 {const _dm=doMerge;doMerge=function(u,t){
- if(!isSpec(t)||!canCapture(u,t))return _dm(u,t);
+ if(!isCapturable(t)||!canCapture(u,t))return _dm(u,t);
  if(t.capBy&&t.capBy!==u.id&&capValid15(t))return;                       // ein anderer Einnehmer ist schon dran → warten
  if(t.capBy!==u.id){t.capBy=u.id;t.capO=u.owner;t.capT0=G.t;t.capP=0;if(u.owner===ME)msg(TX('v155.capturing',[rname(t)]));}
  t.capSeen=G.t;u.path=[];u.face=Math.atan2(t.y-u.y,t.x-u.x);u.working=G.t;
  t.capP=Math.min(1,(G.t-t.capT0)/capTime15(t));
- if(t.capP>=1)captureSpec(u,t);};}
+ if(t.capP>=1)captureBld(u,t);};}
 // Aufräumen: Kanal abgebrochen (Einnehmer tot / anderer Befehl / weggeschoben / Ziel verbündet), Blitz abgelaufen
-{const _ts=tickSpec;tickSpec=function(b,dt){
+{const _ts=tickCapt;tickCapt=function(b,dt){
  if(b.capBy&&(G.t-b.capSeen>NEUTRAL.capT.seen||!capValid15(b)))capClear15(b);
  if(b.fuse&&G.t-b.fuse.t0>NEUTRAL.fuseFlash)b.fuse=null;
  _ts(b,dt);};}
@@ -6697,7 +6726,7 @@ tickProd=function(dt){
    i++;}
   for(let j=Math.min(slots,Q.q.length);j<Q.ps.length;j++)Q.ps[j]=0;
   Q.prog=Q.ps[0]||0;Q.prog2=Q.ps[1]||0;}
-  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(specCount(o,'techlab')?NEUTRAL.spec.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
+  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
 };
 // --- Item 1: harvesters (values in HARV16, data-0.16.js)
 function droneOf16(b,skip){for(const u of G.units)if(u!==skip&&!u.dead&&u.type==='drohne'&&u.home===b.id&&u.owner===b.owner)return u;return null;}
@@ -6738,7 +6767,7 @@ function convFit16(type,t,u){const B=BT[type];for(const [ox,oy] of [[0,0],[-1,0]
   if(ok)for(const v of G.units){if(v===u||v.dead||v.inside||UT[v.type].hover)continue;if(v.x>tx-.2&&v.x<tx+B.w+.2&&v.y>ty-.2&&v.y<ty+B.h+.2){ok=false;break;}}
   if(ok)return [tx,ty];}return null;}
 {const _dm=doMerge;doMerge=function(u,t){
- if(!t||t.kind!=='b'||!BT[t.type].ruin||isSpec(t)||(t.owner!==2&&t.owner!==u.owner))return _dm(u,t);
+ if(!t||t.kind!=='b'||!BT[t.type].ruin||isCapturable(t)||(t.owner!==2&&t.owner!==u.owner))return _dm(u,t);
  const f=fOf(u.owner),to=convTarget(t,f);
  if(!to){if(u.owner===ME){msg(TX('v016.conv_small',[rname(t)]));sfx('err');}u.o={t:'idle'};return;}
  if(to===UT[u.type].merge)return _dm(u,t);                     // MEDIUM: the existing barracks merge
@@ -6751,7 +6780,7 @@ function convFit16(type,t,u){const B=BT[type];for(const [ox,oy] of [[0,0],[-1,0]
  for(let i=0;i<20;i++)G.parts.push({k:'spark',x:b.x+(rnd()-.5)*3,y:b.y+(rnd()-.5)*3,z:6,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:30,t:0,life:.6});};}
 // --- Item 5: garrison leaves a destroyed neutral building wounded (GAR16.woundK, data-0.16.js)
 {const _k=kill;kill=function(t,by){
- if(t&&t.kind==='b'&&!t.dead&&BT[t.type]&&BT[t.type].ruin&&!isSpec(t)&&t.gar&&t.gar.length){
+ if(t&&t.kind==='b'&&!t.dead&&BT[t.type]&&BT[t.type].ruin&&!isCapturable(t)&&t.gar&&t.gar.length){
   for(const id of t.gar){const u=ent(id);if(!u||u.dead)continue;u.hp=Math.max(1,Math.round(u.hp-u.maxhp*GAR16.woundK));u.wounded=G.t;}
   if(t.owner===ME)msg(TX('v016.gar_wounded',[rname(t)]));}
  return _k(t,by);};}
@@ -6842,11 +6871,45 @@ function hand18Build(M){const H=M.hand,S=MW/64,T=G.ter,g=hand18Group(H.sym),R=mu
  if(!hand18On()){// unsupported player count: standard ring spots + procedural fields/neutral buildings on the city terrain
   if(!G.startPos[3]&&M.start2){const S=MW/64,A={x:Math.round(M.start2[0]*S),y:Math.round(M.start2[1]*S)};G.startPos[3]=A;G.startPos[4]={x:MW-1-A.x,y:MH-1-A.y};}
   if(!G.opts.lobby13&&G.pl.length>2){const clr=new Uint8Array(NT);for(const o of G.pl){const s=G.startPos[o];if(!s)continue;clearArea15(s.x,s.y,6.5,clr);carve15(s.x,s.y,MW>>1,MH>>1,clr);}sweep15(clr);layout15();neutral15();return;}
-  for(const b of G.blds.slice())if(isSpec(b)){removeBuilding(b);G.byId.delete(b.id);}G.blds=G.blds.filter(b=>!b.dead);return _as();}
+  for(const b of G.blds.slice())if(isCapturable(b)){removeBuilding(b);G.byId.delete(b.id);}G.blds=G.blds.filter(b=>!b.dead);return _as();}
  if(!G.opts.lobby13)return;const n=G.pl.length,ids=[0,1,3,4].filter(i=>G.startPos[i]);
  const cx=(MW-1)/2,cy=(MH-1)/2,pa=p=>{const dx=p.x-cx,dy=p.y-cy,s=Math.abs(dx)+Math.abs(dy)||1;return dy>=0?(dx>=0?dy/s:1-dx/s):(dx<0?2-dy/s:3+dx/s);};
  const pool=n<=2?[G.startPos[0],G.startPos[1]]:ids.map(i=>G.startPos[i]);const ring=pool.map(p=>({p,a:pa(p)})).dsort((a,b)=>a.a-b.a).map(r=>r.p);
  const Rn=ring.length,order=G.pl.slice().dsort((a,b)=>TEAM(a)-TEAM(b)||a-b),SP=[];order.forEach((o,k)=>{SP[o]=ring[Math.floor(k*Rn/n)];});G.startPos=SP;};}
+
+// ===== Simulation 0.16.0-dev19: scaled special / neutral building plan for procedural maps =====
+// neutral15() (sim-0.15.js) places NEUTRAL.mapDef15 as point-symmetric pairs; here the list is built from NEUTRAL.plan16 for the player count,
+// then the civil ruins are topped up (own seeded generator, point symmetric, never touches the global rnd stream -> deterministic everywhere).
+// Hand-built maps (city) keep their own layout and only use this for the unsupported-player-count fallback.
+function plan16(n){const P=NEUTRAL.plan16,L=[];for(const g of [P.special,P.neutral])for(const [a,b,rt,x,y] of g)if(n>=a&&n<=b)L.push(x==='mitte'?[rt,'mitte']:[rt,x,y]);return L;}
+function civilTarget16(n){const C=NEUTRAL.plan16.civil;return (C.min[G.opts.size]||C.min.mittel)+C.perPlayer*Math.max(0,n-2);}
+// shared helpers: free footprint (ring of 1 tile free of terrain/crystallite/buildings), distance to wells and starts, walking reachability from the first start
+function free16(x,y,s,gap,ring){const T=G.ter;if(x<4||y<4||x+s>MW-4||y+s>MH-4)return false;
+ for(let yy=y-ring;yy<y+s+ring;yy++)for(let xx=x-ring;xx<x+s+ring;xx++){if(!inb(xx,yy))return false;const i=idx(xx,yy);if(G.occ[i])return false;if(xx>=x-1&&xx<x+s+1&&yy>=y-1&&yy<y+s+1&&(T[i]||G.ore[i]))return false;}
+ const cx=x+s/2,cy=y+s/2;for(const w of G.wells){const dx=w.x+.5-cx,dy=w.y+.5-cy,g=NEUTRAL.wellGap+s/2-1;if(dx*dx+dy*dy<g*g)return false;}
+ for(const o of G.pl){const p=G.startPos[o];if(!p)continue;const dx=p.x-cx,dy=p.y-cy;if(dx*dx+dy*dy<gap*gap)return false;}return true;}
+function reach16(){const seen=new Uint8Array(NT),p=G.startPos[G.pl[0]];if(!p)return null;const w=nearestWalk(p.x+2,p.y+2,10),q=[idx(w[0],w[1])];seen[q[0]]=1;
+ for(let h=0;h<q.length;h++){const c=q[h],cx=c%MW,cy=(c/MW)|0;for(let d=0;d<8;d++){const nx=cx+DX[d],ny=cy+DY[d];if(!walkT(nx,ny))continue;if(d>=4&&(!walkT(cx+DX[d],cy)||!walkT(cx,cy+DY[d])))continue;const ni=idx(nx,ny);if(!seen[ni]){seen[ni]=1;q.push(ni);}}}
+ return seen;}
+function reachAt16(seen,x,y,s){if(!seen)return true;for(let yy=y-1;yy<y+s+1;yy++)for(let xx=x-1;xx<x+s+1;xx++)if(inb(xx,yy)&&seen[idx(xx,yy)])return true;return false;}
+// capturable buildings that ended up in a closed-off pocket are moved (as a pair) to the nearest free, reachable spot
+function relocate16(){const seen=reach16();if(!seen)return;const done=new Set();
+ for(const b of G.blds.slice()){if(b.dead||b.owner!==2||!b.rt||!RUINS[b.rt]||!RUINS[b.rt].capt||done.has(b.id)||reachAt16(seen,b.tx,b.ty,b.w))continue;
+  const mx0=MW-b.w-b.tx,my0=MH-b.h-b.ty,pt=G.blds.find(o=>o!==b&&!o.dead&&o.owner===2&&o.rt===b.rt&&o.tx===mx0&&o.ty===my0);done.add(b.id);if(!pt)continue;done.add(pt.id);
+  const s=b.w,rt=b.rt,type=b.type,ox=b.tx,oy=b.ty;for(const o of [b,pt]){removeBuilding(o);G.byId.delete(o.id);}G.blds=G.blds.filter(o=>!o.dead);
+  const C=[];for(let y=4;y<MH-4-s;y++)for(let x=4;x<MW-4-s;x++){const dx=x-ox,dy=y-oy;C.push([dx*dx+dy*dy,x,y]);}C.sort((a,b2)=>a[0]-b2[0]||a[2]-b2[2]||a[1]-b2[1]);
+  let put=null;for(const [gap,ring] of [[11,1],[9,1]]){if(put)break;// strict first, then closer to the starts (the free ring around the building stays, so no passage is sealed)
+   for(const [,x,y] of C){const mx=MW-s-x,my=MH-s-y;if(Math.abs(mx-x)<s+2&&Math.abs(my-y)<s+2)continue;
+    if(free16(x,y,s,gap,ring)&&free16(mx,my,s,gap,ring)&&reachAt16(seen,x,y,s)&&reachAt16(seen,mx,my,s)){put=[x,y,mx,my];break;}}}
+  if(!put)put=[ox,oy,mx0,my0];
+  for(const [bx,by] of [[put[0],put[1]],[put[2],put[3]]]){const nb=addBuilding(type,bx,by,2,true);nb.gar=[];nb.seed=(bx*7+by)%9+1;nb.rt=rt;nb.maxhp=NEUTRAL.capture.hp;nb.hp=nb.maxhp;done.add(nb.id);}}}
+function civil16(){const C=NEUTRAL.plan16.civil,n=G.pl.length,want=civilTarget16(n),M=MAPS[G.mapId]||{};
+ const pal=(M.ruinTypes||RUIN_KEYS).filter(k=>RUINS[k]&&!RUINS[k].capt),R=mulberry(((G.opts.seed|0)^0x19c1f1)>>>0),seen=reach16();
+ let have=G.blds.filter(b=>!b.dead&&b.owner===2&&b.rt&&RUINS[b.rt]&&!RUINS[b.rt].capt&&BT[b.type].ruin).length;if(!pal.length)return;
+ for(let t=0;t<6000&&have<want;t++){const x=4+((R()*(MW-8))|0),y=4+((R()*(MH-8))|0),mx=MW-2-x,my=MH-2-y;
+  if(Math.abs(mx-x)<5&&Math.abs(my-y)<5)continue;if(!free16(x,y,2,C.gap,2)||!free16(mx,my,2,C.gap,2)||!reachAt16(seen,x,y,2)||!reachAt16(seen,mx,my,2))continue;const rt=pal[(R()*pal.length)|0];
+  for(const [bx,by] of [[x,y],[mx,my]]){const b=addBuilding('ruine',bx,by,2,true);b.gar=[];b.seed=(bx*7+by)%9+1;b.rt=rt;}have+=2;}}
+{const _n=neutral15;neutral15=function(){NEUTRAL.mapDef15=plan16(G.pl.length);_n();relocate16();civil16();};}
 
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
@@ -7137,7 +7200,7 @@ function aiWants(A,cnt,done,f,armyN){const o=A.o,P=A.P,D=A.D,W=[];const pw=G.pw[
   else{const nm=G.units.filter(u=>u.owner===o&&u.type==='mobknoten'&&!u.dead).length+queueOf(o,'fabrik').q.filter(t=>t==='mobknoten').length;const nE=Math.min(D.expMax,1+Math.floor((G.t-expT)/P.expGap));
    if(nm<nE&&canProduce(o,'mobknoten'))W.push({t:'mobknoten',unit:1,pri:3});}}
  // Kartengebäude einnehmen (Labor zuerst): Assimilator bzw. Bau-Titan
- {const cu=f==='mas'?'assim':'bautitan';const free=G.blds.some(b=>isSpec(b)&&b.owner!==o&&!allied(b.owner,o));
+ {const cu=f==='mas'?'assim':'bautitan';const free=G.blds.some(b=>isCapturable(b)&&b.owner!==o&&!allied(b.owner,o));
   const have=G.units.filter(u=>u.owner===o&&!u.dead&&u.type===cu).length+queueOf(o,prodOf(cu)).q.filter(t=>t===cu).length;
   if(free&&have<(G.t>900?2:1)&&canProduce(o,cu))W.push({t:cu,unit:1,pri:hasTechlab(o)?4:2});}
  // 5) Technik + Superwaffe
@@ -7258,7 +7321,7 @@ function aiArmy(A,my){const o=A.o,P=A.P,D=A.D,AR=AI_ARMY;const army=my.filter(ai
  if(G.sw[o].ready&&D.swUse){const t=aiSWTarget(A);if(t)fireSW(o,t.x,t.y);}
  for(const u of my)if(u.next&&u.o.t==='idle'&&!u.inside){orderAMove(u,u.next.x,u.next.y);u.next=null;}}
 // Ziel: nächstes feindliches Gebäude zum Ausgangspunkt (Expansionen zuerst, dann Hauptbasis); Mauern nur, wenn sonst nichts
-function aiTarget14(A,from){const o=A.o;let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!hostile(o,b.owner)||(BT[b.type].ruin&&!isSpec(b))||!targetable(b,o))continue;const d=Math.hypot(b.x-from.x,b.y-from.y)+(BT[b.type].wall?25:0)-(isSpec(b)?(specOf(b)==='techlab'?18:8):0);if(d<bd){bd=d;best=b;}}
+function aiTarget14(A,from){const o=A.o;let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!hostile(o,b.owner)||(BT[b.type].ruin&&!isCapturable(b))||!targetable(b,o))continue;const d=Math.hypot(b.x-from.x,b.y-from.y)+(BT[b.type].wall?25:0)-(isCapturable(b)?(captOf(b)==='techlab'?18:8):0);if(d<bd){bd=d;best=b;}}
  if(!best)for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e;}}return best;}
 function aiSWTarget(A){const o=A.o;const b=aiTarget(o,true);if(A.D.micro<2)return b;
  let best=null,bv=0;for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner)||!wpnOf(e))continue;let v=0;for(const q of G.units)if(!q.dead&&!q.inside&&hostile(o,q.owner)&&Math.abs(q.x-e.x)<3&&Math.abs(q.y-e.y)<3)v+=UT[q.type].cost;if(v>bv){bv=v;best=e;}}
@@ -7274,8 +7337,8 @@ function aiMicro(A,army){const o=A.o,R=A.rally;let n=0;
     const k=VS[w.wh][armorOf(e)];if(k<.45)continue;const sc=e.hp/k;if(sc<bs){bs=sc;best=e;}}
    if(best&&best!==cur&&best.hp<cur.hp*.7)u.o={t:'attack',tid:best.id,resume:u.o.resume};}}}
 // Einnahme-Ziel für Assimilator/Bau-Titan: Labor > Raffinerie > Werkstatt, gewichtet mit Entfernung; meidet Ziele mit Feindtruppen daneben
-function aiSpecTarget(o,u){if(!NEUTRAL.capBy.includes(u.type))return null;let best=null,bs=1e9;
- for(const b of G.blds){if(!canCapture(u,b))continue;const k=specOf(b);let sc=Math.hypot(b.x-u.x,b.y-u.y)+(k==='techlab'?0:k==='kraff'?10:18);
+function aiCaptTarget(o,u){if(!NEUTRAL.capBy.includes(u.type))return null;let best=null,bs=1e9;
+ for(const b of G.blds){if(!canCapture(u,b))continue;const k=captOf(b);let sc=Math.hypot(b.x-u.x,b.y-u.y)+(k==='techlab'?0:k==='kraff'?10:18);
   let foes=0;for(const e of G.units)if(!e.dead&&hostile(o,e.owner)&&wpnOf(e)&&Math.abs(e.x-b.x)<7&&Math.abs(e.y-b.y)<7)foes++;sc+=foes*6;if(sc<bs){bs=sc;best=b;}}
  return best;}
 // ---------- Denk-Schritt ----------
@@ -7303,7 +7366,7 @@ function tickAI(A,dt){A.tk-=dt;if(A.tk>0)return;A.tk=A.D.react;const o=A.o,f=fOf
  if(f==='men')aiTankUpg(o);
  if(!A.reserve&&!A.behind)aiTryTech(o,f);
  // Umbauer und Garnison wie bisher
- for(const u of my)if(UT[u.type].merge&&u.o.t==='idle'){const sp=aiSpecTarget(o,u);if(sp){u.o={t:'merge',tid:sp.id};u.path=[];continue;}const base=aiBase(o)||u;const r=G.blds.filter(b=>BT[b.type].ruin&&b.owner===2&&aiConvOk16(b,o)).dsort((a,b)=>Math.hypot(a.x-base.x,a.y-base.y)-Math.hypot(b.x-base.x,b.y-base.y))[0];if(r)u.o={t:'merge',tid:r.id};}
+ for(const u of my)if(UT[u.type].merge&&u.o.t==='idle'){const sp=aiCaptTarget(o,u);if(sp){u.o={t:'merge',tid:sp.id};u.path=[];continue;}const base=aiBase(o)||u;const r=G.blds.filter(b=>BT[b.type].ruin&&b.owner===2&&aiConvOk16(b,o)).dsort((a,b)=>Math.hypot(a.x-base.x,a.y-base.y)-Math.hypot(b.x-base.x,b.y-base.y))[0];if(r)u.o={t:'merge',tid:r.id};}
  if(f==='men'&&G.t>120&&(!A.garT||G.t-A.garT>90)){const base=aiBase(o);if(base){const r=G.blds.filter(b=>b.type==='ruine'&&!hostile(o,b.owner)&&b.gar&&(!b.rt||RUINS[b.rt].gar)&&b.gar.length<capOf(b)&&Math.hypot(b.x-base.x,b.y-base.y)<18).dsort((a,b)=>Math.hypot(a.x-base.x,a.y-base.y)-Math.hypot(b.x-base.x,b.y-base.y))[0];
   const bud=Math.round((armyN)*AI_ARMY.garK)-(A.garN||0);if(r&&bud>0){A.garT=G.t;let n=0;for(const u of my)if(u.type==='kaempfer'&&u.o.t==='idle'&&u.aiR!=='s'&&n<Math.min(3,bud)){u.o={t:'garrison',tid:r.id};n++;}}}}
  aiGarrison14(A,my);aiUpkeep14(A);
@@ -7359,7 +7422,7 @@ function aiWantTS153(o){return fOf(o)==='men'&&!G.res[o].wahrsicht&&aiEnemySteal
 {const _an=aiNodes;aiNodes=function(A,o,my,counts){_an(A,o,my,counts);const Q=G.prod[o]&&G.prod[o].bohrer;
  if((!Q||!Q.q.length)&&canProduce(o,'drohne')&&G.cred[o]>=costOf('drohne',o)+300)startProd(o,'drohne');};}
 // --- Item 4: AI converters only walk to ruins they can actually convert (size M/L, no recent "no room" failure)
-function aiConvOk16(b,o){return !isSpec(b)&&!!convTarget(b,fOf(o))&&!(b.convFail&&G.t-b.convFail<SIZE16.failMemo);}
+function aiConvOk16(b,o){return !isCapturable(b)&&!!convTarget(b,fOf(o))&&!(b.convFail&&G.t-b.convFail<SIZE16.failMemo);}
 
 // ===== Kunst: hochauflösende Voxel-Modelle für Einheiten, Gebäude, Neutrales =====
 const RS=2; // Back-Auflösung (für scharfen Zoom bis 2×)
@@ -10015,7 +10078,7 @@ function tipItem(t){const f=fOf(ME);let h='';
 function spyView(e){return e&&e.kind==='u'&&UT[e.type].spy&&e.disg&&G.pl.includes(ME)&&hostile(ME,e.owner)?spyProxy(e,ME):e;}
 function tipEnt(e){e=spyView(e);if(e.kind==='u'){const D=UT[e.type],f=D.fac;let h=TX('ui.leben',[D.name,e.owner===ME?TX('ui.eigene_einheit'):hostile(ME,e.owner)?TX('ui.feind'):allied(ME,e.owner)?TX('ui.verbuendete_einheit'):TX('ui.neutral'),e.hacked?TX('ui.gehackt'):'',e.vet?' · '+VET[f][e.vet]:'',D.role,Math.ceil(e.hp),e.maxhp,ARMOR_DE[D.arm],D.wpn?TX('ui.schaden')+D.wpn.dmg+' / '+D.wpn.rng:'']);
   if(D.deploy&&e.owner===ME)h+=TX('ui.verwandeln_rechtsklick_auf_die',[e.dep===1?'abbauen':D.deploy.name]);if(D.hackr&&e.owner===ME)h+=TX('ui.verbindungen',[hackLoad(e),hackCap(e)]);return h;}
- if(e.kind==='b'){if(isSpec(e))return specTip(e);if(BT[e.type].ruin){const R=e.rt&&RUINS[e.rt];return TX('ui.neutral_2',[rname(e),R?(R.gar?TX('ui.besetzbar')+R.cap+TX('ui.plaetze'):'')+(R.conv?TX('ui.umbaubar_bau_titan_befestigte'):TX('ui.nicht_umbaubar')):infoB('ruine','neu')]);}
+ if(e.kind==='b'){if(isCapturable(e))return captTip(e);if(BT[e.type].ruin){const R=e.rt&&RUINS[e.rt];return TX('ui.neutral_2',[rname(e),R?(R.gar?TX('ui.besetzbar')+R.cap+TX('ui.plaetze'):'')+(R.conv?TX('ui.umbaubar_bau_titan_befestigte'):TX('ui.nicht_umbaubar')):infoB('ruine','neu')]);}
   const f=e.style;return TX('ui.leben_2',[bname(e.type,f),e.owner===ME?TX('ui.eigenes_gebaeude'):allied(ME,e.owner)?TX('ui.verbuendetes_gebaeude'):TX('ui.feindliches_gebaeude'),ROLE_B[e.type]||'',infoB(e.type,f),Math.ceil(e.hp),e.maxhp,e.built<1?TX('ui.im_bau')+Math.round(e.built*100)+' %'+(e.owner===ME?TX('ui.noch')+fmtS(remainBld(e)):''):'']);}
  return '';}
 function remainBld(b){const f=b.style;const t=f==='mas'?bldTime(b.type,'mas',b.owner):bldTime(b.type,'men',b.owner,b.crew||1);return (1-b.built)*t;}
@@ -10134,7 +10197,7 @@ function updateSel(){const sel=G.sel.map(ent).filter(Boolean);const box=$('#seli
    b.onmouseleave=()=>{if(TIP.src==='abil')hideTip();};});}
  portrait($('#portrait'),e);
  let d='';if(e.kind==='u'){const D=UT[e.type];d=TX('ui.leben_3',[Math.ceil(e.hp),e.maxhp]);if(e.vet)d+=` · ${VET[D.fac][e.vet]}`;if(e.cargo>0||D.harv||D.haul){d+=TX('ui.ladung',[Math.round(e.cargo)]);if(e.cargoRich>0)d+=TX('ui.davon_reich',[Math.round(e.cargoRich),ECO.richMul||2]);}if(e.buff)d+=TX('ui.netz_tempo_25');if(e.aura)d+=TX('ui.kollektivwille');if(e.dep===1)d+=' · '+D.deploy.name;if(e.wakeT)d+=TX('ui.erwacht')+Math.ceil(e.wakeT-G.t)+' s';if(e.hacked)d+=TX('ui.gehackt_2');if(D.hackr)d+=TX('ui.kanaele')+hackLoad(e)+'/'+hackCap(e);}
- else{d=TX('ui.leben_3',[Math.ceil(e.hp),e.maxhp]);if(e.gar)d+=TX('ui.garnison',[e.gar.length,capOf(e)]);if(isSpec(e))d+=' · '+specOwnerTxt(e);else if(e.type==='ruine'&&e.rt){const R=RUINS[e.rt];d+=(R.gar?TX('ui.besetzbar_2'):'')+(R.conv?TX('ui.umbaubar'):'');}if(e.type==='bohrer'){d+=TX('ui.lager',[Math.round(e.stock||0)]);if(e.stockRich>0)d+=TX('ui.davon_reich',[Math.round(e.stockRich),ECO.richMul||2]);}if(e.built<1)d+=TX('ui.im_bau_noch',[Math.round(e.built*100),fmtS(remainBld(e))]);}
+ else{d=TX('ui.leben_3',[Math.ceil(e.hp),e.maxhp]);if(e.gar)d+=TX('ui.garnison',[e.gar.length,capOf(e)]);if(isCapturable(e))d+=' · '+TX(isSpecial(e)?'v15.kind_spec':'v15.kind_norm')+' · '+captOwnerTxt(e);else if(e.type==='ruine'&&e.rt){const R=RUINS[e.rt];d+=(R.gar?TX('ui.besetzbar_2'):'')+(R.conv?TX('ui.umbaubar'):'');}if(e.type==='bohrer'){d+=TX('ui.lager',[Math.round(e.stock||0)]);if(e.stockRich>0)d+=TX('ui.davon_reich',[Math.round(e.stockRich),ECO.richMul||2]);}if(e.built<1)d+=TX('ui.im_bau_noch',[Math.round(e.built*100),fmtS(remainBld(e))]);}
  box.querySelector('.sd').textContent=d;
  box.querySelectorAll('#abil button').forEach((b,i)=>{const a=A[i];if(a&&a.cd)b.querySelector('i').style.width=(Math.max(0,Math.min(1,a.cd))*100)+'%';});}
 // ---- Eingabe ----
@@ -10186,7 +10249,7 @@ function execIssue(o,a){const wx=+a.x,wy=+a.y,ids=a.ids||[],qd=!!a.q;const us=ow
   if(tgt&&tgt.kind==='b'&&D.spy&&hostile(o,tgt.owner)&&!BT[tgt.type].ruin){u.o={t:'infil',tid:tgt.id};u.path=[];continue;}
   if(tgt&&tgt.kind==='b'&&hostile(o,tgt.owner)&&wpnOf(u)&&!BT[tgt.type].ruin){orderAttack(u,tgt);continue;}
   if(tgt&&tgt.bridge&&a.f&&tgt.alive&&wpnOf(u)&&canHit(wpnOf(u),tgt)){orderAttack(u,tgt);u.o.forced=1;continue;}// 0.14: Brücke per Strg+Rechtsklick angreifen
-  if(tgt&&tgt.kind==='b'&&isSpec(tgt)&&D.merge&&canCapture(u,tgt)){u.o={t:'merge',tid:tgt.id};u.path=[];continue;}// 0.14
+  if(tgt&&tgt.kind==='b'&&isCapturable(tgt)&&D.merge&&canCapture(u,tgt)){u.o={t:'merge',tid:tgt.id};u.path=[];continue;}// 0.14
   if(tgt&&tgt.kind==='b'&&BT[tgt.type].ruin&&(tgt.owner===2||tgt.owner===o)){if(D.merge){u.o={t:'merge',tid:tgt.id};u.path=[];continue;}if(D.cat==='inf'&&!D.hero&&(!tgt.rt||RUINS[tgt.rt].gar)){u.o={t:'garrison',tid:tgt.id};u.path=[];continue;}}
   if(tgt&&tgt.kind==='b'&&BT[tgt.type].garr&&garrOk(u,tgt)){u.o={t:'garrison',tid:tgt.id};u.path=[];continue;}// 0.14: Bunker/Wachturm besetzen
   if(tgt&&tgt.kind==='w'&&D.builder&&D.fac==='men'){u.o={t:'salvage',wid:tgt.id};u.path=[];continue;}
@@ -10393,10 +10456,10 @@ function updateUnitWin(us){const W=$('#unitwin');if(!W)return;if(!us.length||!G)
  W.querySelectorAll('.uw-ab button').forEach((b,i)=>{const a=A[i];if(!a)return;const c=a.cd>0?Math.min(1,a.cd):0;b.querySelector('.cd').style.height=(c*100)+'%';b.querySelector('.cs').textContent=c>0&&a.left>0?Math.ceil(a.left):'';});}
 
 // ===== Oberfläche 0.14: Tooltips der einnehmbaren Kartengebäude (nur Anzeige) =====
-function specOwnerTxt(b){return b.owner===2?TX('v14.neutral'):b.owner===ME?TX('v14.dein'):allied(b.owner,ME)?TX('v14.verbuendet'):TX('v14.feindlich');}
-function specTip(b){const k=specOf(b),C=NEUTRAL.capture,S=NEUTRAL.spec[k];
- const eff=k==='techlab'?TX('v14.eff_techlab',[Math.round((S.resK-1)*100),S.hiRes.filter(id=>RESEARCH[id]).map(id=>RESEARCH[id].name).join(', ')]):k==='kraff'?TX('v14.eff_kraff',[Math.round(S.inc*100),specCount(ME,'kraff')]):TX('v14.eff_werkstatt',[S.hps,S.r]);
- return TX('v14.tip',[rname(b),specOwnerTxt(b),eff,C.loot,C.wpn.dmg,C.wpn.rng,Math.round((C.prodInf-1)*100),UT.assim.name,UT.bautitan.name,Math.ceil(b.hp),b.maxhp]);}
+function captOwnerTxt(b){return b.owner===2?TX('v14.neutral'):b.owner===ME?TX('v14.dein'):allied(b.owner,ME)?TX('v14.verbuendet'):TX('v14.feindlich');}
+function captTip(b){const k=captOf(b),C=NEUTRAL.capture,S=NEUTRAL.eff[k];
+ const eff=k==='techlab'?TX('v14.eff_techlab',[Math.round((S.resK-1)*100),S.hiRes.filter(id=>RESEARCH[id]).map(id=>RESEARCH[id].name).join(', ')]):k==='kraff'?TX('v14.eff_kraff',[Math.round(S.inc*100),captCount(ME,'kraff')]):TX('v14.eff_werkstatt',[S.hps,S.r]);
+ return TX('v14.tip',[rname(b),captOwnerTxt(b),eff,C.loot,C.wpn.dmg,C.wpn.rng,Math.round((C.prodInf-1)*100),UT.assim.name,UT.bautitan.name,Math.ceil(b.hp),b.maxhp]);}
 function specReqLine(){const ok=G&&hasTechlab(ME);return `<div class="req">${TX('v14.sw_req')}<span class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${RUINS.techlab.n}</span></div>`;}
 
 // ===== 0.14: Zeiger-Logik für Bergen und Betreten (Grafik in art-cursor-0.14.js) =====
@@ -10707,11 +10770,11 @@ function hslRgb15(h){const f=n=>{const k=(n+h/30)%12;return Math.round(255*(.5-.
 // ---- Kämpfer mit Granatwerfer sichtbar ----
 {const _um=unitModel;unitModel=function(u){const r=_um(u);if(u.type==='kaempfer'&&u.tu&&u.tu.granatw&&r[0]===UT.kaempfer.model)return['kaempferG',r[1]];return r;};}
 {const _uw=uwUpgs;uwUpgs=function(u){const L=_uw(u);return u&&u.type==='kaempfer'?L.filter(x=>x.k==='granatw'):L.filter(x=>x.k!=='granatw');};}
-// ---- Tooltips neutraler Gebäude je Art (Spezial: Chamäleon/Hacker, Normal: Assimilator/Bautitan) ----
-{const _sp=specTip;specTip=function(b){const k=specOf(b),S=NEUTRAL.spec[k]||{},C=NEUTRAL.capture,by=(NEUTRAL.by[specKind(b)]||[]).map(t=>UT[t].name);
- if(['techlab','kraff','werkstatt'].includes(k)){const h=_sp(b);return h.replace(UT.assim.name+'',by[0]||'').replace(UT.bautitan.name+'',by[1]||'');}
+// ---- Tooltips einnehmbarer Gebäude je Art (Spezialgebäude: Chamäleon/Hacker, neutrale Gebäude: Assimilator/Bautitan); jede Karte nennt ihre Art ----
+{const _sp=captTip;captTip=function(b){const k=captOf(b),S=NEUTRAL.eff[k]||{},C=NEUTRAL.capture,by=(NEUTRAL.by[captClass(b)]||[]).map(t=>UT[t].name);
+ if(['techlab','kraff','werkstatt'].includes(k)){const h=_sp(b),lab=TX(isSpecial(b)?'v15.kind_spec':'v15.kind_norm');return h.replace(UT.assim.name+'',by[0]||'').replace(UT.bautitan.name+'',by[1]||'').replace('</b> · ','</b> · '+lab+' · ');}
  const eff=k==='wohnblock'?TX('v15.eff_wohnblock'):k==='fabrikhalle'?TX('v15.eff_fabrikhalle'):k==='depot'?TX('v15.eff_depot',[S.inc]):TX('v15.eff_funkturm',[S.sight,S.det]);
- return TX('v15.tip',[rname(b),specOwnerTxt(b),eff,by[0]||'',by[1]||'',Math.ceil(b.hp),b.maxhp,TX(specKind(b)==='spec'?'v15.kind_spec':'v15.kind_norm')]);};}
+ return TX('v15.tip',[rname(b),captOwnerTxt(b),eff,by[0]||'',by[1]||'',Math.ceil(b.hp),b.maxhp,TX(isSpecial(b)?'v15.kind_spec':'v15.kind_norm')]);};}
 cmdx15();
 
 // ===== Oberfläche 0.15.1 =====
@@ -10757,7 +10820,7 @@ function veins15(c,b,col,n,alpha,seed){const Z=G.zoom,B=BT[b.type];c.lineWidth=1
  for(let v=0;v<n;v++){let px=b.x,py=b.y,pz=4+R()*8;const[sx0,sy0]=w2s(px,py,pz);c.beginPath();c.moveTo(sx0,sy0);
   for(let s=0;s<5;s++){px=Math.max(x0+.2,Math.min(x0+B.w-.2,px+(R()-.5)*B.w*.55));py=Math.max(y0+.2,Math.min(y0+B.h-.2,py+(R()-.5)*B.h*.55));pz=Math.max(1,pz+(R()-.5)*14);const[a,bb]=w2s(px,py,pz);c.lineTo(a,bb);}
   c.strokeStyle='rgba('+col+','+alpha*(.6+.4*Math.sin(G.t*6+v))+')';c.stroke();}}
-{const _db=drawBld;drawBld=function(c,b,sx,sy){_db(c,b,sx,sy);if(b.dead||!isSpec(b))return;const Z=G.zoom,t=G.t||0,B=BT[b.type];
+{const _db=drawBld;drawBld=function(c,b,sx,sy){_db(c,b,sx,sy);if(b.dead||!isCapturable(b))return;const Z=G.zoom,t=G.t||0,B=BT[b.type];
  // 1) dauerhafte Besitzer-Markierung: Fußabdruck-Rahmen in Spielerfarbe
  if(b.owner!==2&&isP(b.owner)){const P=[w2s(b.tx,b.ty,0),w2s(b.tx+b.w,b.ty,0),w2s(b.tx+b.w,b.ty+b.h,0),w2s(b.tx,b.ty+b.h,0)];
   c.save();c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<4;i++)c.lineTo(P[i][0],P[i][1]);c.closePath();c.fillStyle=pc15(b.owner);c.globalAlpha=.1;c.fill();c.globalAlpha=.75;c.lineWidth=2.2*Z;c.strokeStyle=pc15(b.owner);c.stroke();
@@ -10788,7 +10851,7 @@ function veins15(c,b,col,n,alpha,seed){const Z=G.zoom,B=BT[b.type];c.lineWidth=1
 // --- Item 1: Hauler Drones appear in the Machines vehicle list (trained at an extractor without a drone)
 {const _it=itemsFor;itemsFor=function(cat){const L=_it(cat);if(cat==='veh'&&fOf(ME)==='mas'&&!L.includes('drohne'))L.push('drohne');return L;};}
 // --- Item 4: neutral building tooltip shows size class, garrison slots and what it converts into
-{const _te=tipEnt;tipEnt=function(e){if(e&&e.kind==='b'&&BT[e.type]&&BT[e.type].ruin&&!isSpec(e)&&e.rt&&RUINS[e.rt]){const R=RUINS[e.rt],sz=ruinSize(e);
+{const _te=tipEnt;tipEnt=function(e){if(e&&e.kind==='b'&&BT[e.type]&&BT[e.type].ruin&&!isCapturable(e)&&e.rt&&RUINS[e.rt]){const R=RUINS[e.rt],sz=ruinSize(e);
   let d=TX('v016.size_'+sz)+' ';if(R.gar)d+=TX('ui.besetzbar')+capOf(e)+TX('ui.plaetze');
   const C=SIZE16.conv[sz];d+=C?TX('v016.conv_to',[bname(C.men,'men'),bname(C.mas,'mas'),UT.bautitan.name,UT.assim.name]):TX('v016.conv_none');
   return TX('ui.neutral_2',[rname(e),d]);}return _te(e);};}
@@ -10987,7 +11050,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev18',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev19',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -12143,7 +12206,7 @@ const A3D_RUINS={"sheets":{"q_bahnhof":"assets/3d/q_bahnhof.webp","q_buero":"ass
 
 // ===== 0.16.0-dev14 – Phase 3 batch 2: true-3D neutral buildings / ruins, converted variants, map wreck, wreck embers =====
 // Purely visual (nothing here is simulated, saved or synced). In the 3D art mode:
-//  • every neutral building type (RUIN_KEYS + the 7 capturable specials) uses a pre-rendered Blender sheet q_<rt>
+//  • every neutral building type (RUIN_KEYS + the 7 capturable buildings: 2 special + 5 neutral) uses a pre-rendered Blender sheet q_<rt>
 //    with 'i' (intact, hp > 50 %) and 'd' (damaged, hp <= 50 %); specials carry team-colour parts (grey while neutral);
 //  • a destroyed normal ruin leaves its 'x' rubble model on its tiles (render-side list, only while the tiles keep the
 //    rubble decal G.deco==2 set by kill());
