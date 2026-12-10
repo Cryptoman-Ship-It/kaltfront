@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev23
+- Fixes batch; no stats, costs, build times or footprints changed.
+- Resistance Construction Titan now has a walk cycle (Base and Dark style).
+- Build-bar icons regenerated for Machines buildings and the Hideout (Base style showed old models); Resistance Dark icons restored.
+- 8-player lobbies: start ring exactly point symmetric, crystallite layout verified for 5-8 players on all maps; River Cross 3-player reachability verified.
+
 ## New in 0.16.0-dev22
 - Visual only (3D art mode, Base and Dark style); no stats, costs, build times or footprints changed.
 - Machines: Geo Siphon is a slowly pulsing heart on a taproot; Drill Extractor has root claws gripping the crystallite; Spider Tank has 8 legs and a walk cycle; Long-Range Platform has a walk cycle.
