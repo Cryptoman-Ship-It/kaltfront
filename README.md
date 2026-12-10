@@ -17,6 +17,11 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev21
+- Machines design pass: no base plates any more; large buildings stand on root feet, small towers and walls in a flush ground collar (thin team-colour seams). Machine Works and Colossus Forge rebuilt, most Machines buildings reworked, three units touched up.
+- Conversion Hall and Hideout are 3x3 now (models +50 %, stats unchanged).
+- Crystallite grows out of the ground as 3D crystal clusters (no flat patch); rich crystallite is amber with glowing tips and occasional spires; crystals shrink as a field is mined. Field layout and economy unchanged.
+
 ## New in 0.16.0-dev20
 - Neutral buildings (Housing Block, Abandoned Factory, Supply Depot, Repair Workshop, Comms Tower, plus Factory Hall and Water Tower) can be garrisoned. A garrison only holds a building and blocks its capture; the Construction Titan / Assimilator converts it by type (Housing Block to barracks, Abandoned Factory to vehicle factory, Supply Depot, Comms Tower and Repair Workshop keep their roles) and the converted building keeps a garrison with half of the slots (units that do not fit step out).
 - Crystallite is spread over the maps: per start one main field and one natural expansion, everything else is contested (procedural maps and City Quarters). Same field count. River Cross bridges fixed.
