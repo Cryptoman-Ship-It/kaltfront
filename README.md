@@ -17,6 +17,10 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev20
+- Neutral buildings (Housing Block, Abandoned Factory, Supply Depot, Repair Workshop, Comms Tower, plus Factory Hall and Water Tower) can be garrisoned. A garrison only holds a building and blocks its capture; the Construction Titan / Assimilator converts it by type (Housing Block to barracks, Abandoned Factory to vehicle factory, Supply Depot, Comms Tower and Repair Workshop keep their roles) and the converted building keeps a garrison with half of the slots (units that do not fit step out).
+- Crystallite is spread over the maps: per start one main field and one natural expansion, everything else is contested (procedural maps and City Quarters). Same field count. River Cross bridges fixed.
+
 ## New in 0.16.0-dev19
 - Clear building classes: special buildings are only the Secret Technology Lab and the Crystallite Refinery (Chameleon / Hacker); neutral buildings (Repair Workshop, Housing Block, Abandoned Factory, Supply Depot, Comms Tower) go to the Assimilator / Construction Titan. All tooltips name the class.
 - Procedural maps: special buildings scale with the player count (2 players 1 lab + 2 refineries, 4 players 2 labs + 4 refineries) and there are more neutral buildings. Crystallite layout unchanged.
