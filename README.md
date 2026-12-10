@@ -17,6 +17,11 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev14
+- True-3D neutral buildings of the ruined city (15 types + 7 capturable special buildings) with standing, damaged and rubble states; destroyed ruins leave their rubble.
+- Captured special buildings show the owner colour; Fortified Barracks and Assimilation Nodes have 3D variants for every convertible building; garrisoned ruins light their windows.
+- Generic map wreck in 3D, burn glow and smoke on fresh wrecks. Depot and Factory Hall now have their own model.
+
 ## New in 0.16.0-dev13
 - Phase 3 batch 1: true-3D map props (street lamps, car/bus wrecks, rail wagons, fire barrels, rubble, trees, rocks), also at the map edge.
 - Cross-play fix: itch.io players can join Pages/Discord lobbies again.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev13</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev14</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -192,10 +192,10 @@ body.fac-men #selinfo{color:#e8dcc0}
 #end-gsel{display:flex;gap:6px;justify-content:center;margin:6px 0}#end-gsel button{padding:3px 9px;font-size:12px;opacity:.7}#end-gsel button.on{opacity:1;outline:1px solid #ffd040}#end-graph{display:block;margin:0 auto;border:1px solid #2a2e34;max-width:100%}
 #lb-list{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}#lb-list th{color:#ffd040;text-align:left;font-size:12px;padding:3px 6px}#lb-list td{padding:4px 6px;border-top:1px solid #34485c}#lb-list td.lb-j{text-align:right}#lb-list button{margin:0;padding:4px 16px;font-size:13px}#lb-list .lb-na{color:#9ab;font-size:11px}.lb-choice{display:flex;gap:16px;justify-content:center;margin-top:14px}.lb-choice button{min-width:250px;font-size:19px;padding:16px 26px}.lb-vis{margin:6px 0}
 #escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
-</style><script src="config.js"></script>
+</style></head><body><script src="config.js"></script>
 <script src="discord-sdk.js"></script>
 <script src="discord-init.js"></script>
-</head><body>
+
 <canvas id="view"></canvas>
 <div id="side">
  <div id="fname">–</div>
@@ -1640,7 +1640,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev13 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev14 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -1692,7 +1692,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev13",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev14",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -1700,7 +1700,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev13",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev14",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2079,7 +2079,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev13",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev14",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2148,7 +2148,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev13",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev14",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -2540,7 +2540,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev13 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev14 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -2592,7 +2592,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev13",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev14",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -2600,7 +2600,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev13",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev14",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -2979,7 +2979,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev13",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev14",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3048,7 +3048,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev13",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev14",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3440,7 +3440,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev13 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev14 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -3492,7 +3492,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev13",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev14",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -3500,7 +3500,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev13",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev14",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -3879,7 +3879,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev13",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev14",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -3948,7 +3948,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev13",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev14",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4340,7 +4340,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev13 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev14 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4392,7 +4392,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev13",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev14",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4400,7 +4400,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev13",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev14",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -4779,7 +4779,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev13",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev14",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -4848,7 +4848,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev13",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev14",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -10850,7 +10850,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev13',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev14',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -11981,6 +11981,66 @@ if(typeof A3D_PROPS!=='undefined'&&typeof A3D_DATA!=='undefined'){Object.assign(
 function a3dProp(model,seed){if(typeof A3D_PROPS==='undefined'||!a3dOn()||!a3dThemeOk())return null;const n=A3D_PROPS.n[model];if(!n)return null;
  const v=(((seed|0)%n)+n)%n;return a3dFrame('p_'+model,'v'+v);}
 {const _b=bldSpr;bldSpr=function(model,fac,seed,tier){if(fac==='neu'&&typeof model==='string'){const s=a3dProp(model,seed);if(s)return s;}return _b(model,fac,seed,tier);};}
+
+// GENERATED by art/models/scripts/pack_ruins.py – do not edit. Phase 3 batch 2: pre-rendered 3D neutral buildings/ruins
+// (intact/damaged/rubble), converted Fortified Barracks / Assimilation Node variants and the generic map wreck;
+// used by assets-3d-ruins-0.16.js in the 3D art mode only.
+const A3D_RUINS={"sheets":{"q_bahnhof":"assets/3d/q_bahnhof.webp","q_buero":"assets/3d/q_buero.webp","q_depot":"assets/3d/q_depot.webp","q_depot#m":"assets/3d/q_depot_m.webp","q_fabrikhalle":"assets/3d/q_fabrikhalle.webp","q_fabrikhalle#m":"assets/3d/q_fabrikhalle_m.webp","q_funkturm":"assets/3d/q_funkturm.webp","q_funkturm#m":"assets/3d/q_funkturm_m.webp","q_halle":"assets/3d/q_halle.webp","q_hof":"assets/3d/q_hof.webp","q_holzhaus":"assets/3d/q_holzhaus.webp","q_huette":"assets/3d/q_huette.webp","q_huette2":"assets/3d/q_huette2.webp","q_kirche":"assets/3d/q_kirche.webp","q_klinik":"assets/3d/q_klinik.webp","q_kraff":"assets/3d/q_kraff.webp","q_kraff#m":"assets/3d/q_kraff_m.webp","q_markt":"assets/3d/q_markt.webp","q_parkhaus":"assets/3d/q_parkhaus.webp","q_platte":"assets/3d/q_platte.webp","q_schule":"assets/3d/q_schule.webp","q_tanke":"assets/3d/q_tanke.webp","q_techlab":"assets/3d/q_techlab.webp","q_techlab#m":"assets/3d/q_techlab_m.webp","q_wasser":"assets/3d/q_wasser.webp","q_werkstatt":"assets/3d/q_werkstatt.webp","q_werkstatt#m":"assets/3d/q_werkstatt_m.webp","q_wohnblock":"assets/3d/q_wohnblock.webp","q_wohnblock#m":"assets/3d/q_wohnblock_m.webp","q_wrack":"assets/3d/q_wrack.webp","qa_bahnhof":"assets/3d/qa_bahnhof.webp","qa_bahnhof#m":"assets/3d/qa_bahnhof_m.webp","qa_buero":"assets/3d/qa_buero.webp","qa_buero#m":"assets/3d/qa_buero_m.webp","qa_halle":"assets/3d/qa_halle.webp","qa_halle#m":"assets/3d/qa_halle_m.webp","qa_hof":"assets/3d/qa_hof.webp","qa_holzhaus":"assets/3d/qa_holzhaus.webp","qa_holzhaus#m":"assets/3d/qa_holzhaus_m.webp","qa_kirche":"assets/3d/qa_kirche.webp","qa_kirche#m":"assets/3d/qa_kirche_m.webp","qa_klinik":"assets/3d/qa_klinik.webp","qa_klinik#m":"assets/3d/qa_klinik_m.webp","qa_parkhaus":"assets/3d/qa_parkhaus.webp","qa_parkhaus#m":"assets/3d/qa_parkhaus_m.webp","qa_platte":"assets/3d/qa_platte.webp","qa_platte#m":"assets/3d/qa_platte_m.webp","qa_schule":"assets/3d/qa_schule.webp","qa_schule#m":"assets/3d/qa_schule_m.webp","qa_tanke":"assets/3d/qa_tanke.webp","qa_tanke#m":"assets/3d/qa_tanke_m.webp","qa_wasser":"assets/3d/qa_wasser.webp","qa_wasser#m":"assets/3d/qa_wasser_m.webp","qf_bahnhof":"assets/3d/qf_bahnhof.webp","qf_bahnhof#m":"assets/3d/qf_bahnhof_m.webp","qf_buero":"assets/3d/qf_buero.webp","qf_buero#m":"assets/3d/qf_buero_m.webp","qf_halle":"assets/3d/qf_halle.webp","qf_halle#m":"assets/3d/qf_halle_m.webp","qf_hof":"assets/3d/qf_hof.webp","qf_hof#m":"assets/3d/qf_hof_m.webp","qf_holzhaus":"assets/3d/qf_holzhaus.webp","qf_holzhaus#m":"assets/3d/qf_holzhaus_m.webp","qf_kirche":"assets/3d/qf_kirche.webp","qf_kirche#m":"assets/3d/qf_kirche_m.webp","qf_klinik":"assets/3d/qf_klinik.webp","qf_klinik#m":"assets/3d/qf_klinik_m.webp","qf_parkhaus":"assets/3d/qf_parkhaus.webp","qf_parkhaus#m":"assets/3d/qf_parkhaus_m.webp","qf_platte":"assets/3d/qf_platte.webp","qf_platte#m":"assets/3d/qf_platte_m.webp","qf_schule":"assets/3d/qf_schule.webp","qf_schule#m":"assets/3d/qf_schule_m.webp","qf_tanke":"assets/3d/qf_tanke.webp","qf_tanke#m":"assets/3d/qf_tanke_m.webp","qf_wasser":"assets/3d/qf_wasser.webp","qf_wasser#m":"assets/3d/qf_wasser_m.webp"},"meta":{"q_bahnhof":{"frames":{"i":[0,0,516,349,-258.0,-91.2],"d":[517,0,516,281,-258.0,-23.2],"x":[1034,0,516,273,-258.0,-15.2]},"res":4.0,"em":{},"win":{"i":[[-24.0,13.8],[-4.8,23.4],[14.4,33.0]],"d":[[-24.0,13.8],[-4.8,23.4],[14.4,33.0]],"x":[[-24.0,13.8],[-4.8,23.4],[14.4,33.0]]}},"q_buero":{"frames":{"i":[0,0,516,571,-258.0,-312.59],"d":[517,0,516,521,-258.0,-262.59],"x":[1034,0,516,267,-258.0,-8.59]},"res":4.0,"em":{},"win":{"i":[[31.2,26.0],[15.2,17.0],[-27.2,19.5],[-11.2,2.0],[23.2,-12.5]],"d":[[31.2,26.0],[15.2,17.0],[-27.2,19.5],[-11.2,2.0],[23.2,-12.5]],"x":[[31.2,26.0],[15.2,17.0],[-27.2,19.5],[-11.2,2.0],[23.2,-12.5]]}},"q_depot":{"frames":{"i":[0,0,772,471,-386.0,-85.2],"d":[773,0,772,471,-386.0,-85.2]},"res":4.0,"em":{},"win":{"i":[[42.8,20.7],[18.8,32.7]],"d":[[42.8,20.7],[18.8,32.7]]},"mask":1},"q_fabrikhalle":{"frames":{"i":[0,0,1029,631,-515.0,-116.79],"d":[0,632,1029,631,-515.0,-116.79]},"res":4.0,"em":{},"win":{"i":[[94.1,56.7],[67.5,70.1],[40.8,83.4],[-85.4,45.1],[-55.6,60.0],[-25.9,74.8],[3.8,89.7]],"d":[[94.1,56.7],[67.5,70.1],[40.8,83.4],[-85.4,45.1],[-55.6,60.0],[-25.9,74.8],[3.8,89.7]]},"mask":1},"q_funkturm":{"frames":{"i":[0,0,516,527,-258.0,-268.59],"d":[517,0,516,527,-258.0,-268.59]},"res":4.0,"em":{"i":[[16.0,-64.5,"E"]],"d":[[16.0,-64.5,"E"]]},"win":{"i":[[-45.8,28.2],[-16.2,31.2]],"d":[[-45.8,28.2],[-16.2,31.2]]},"mask":1},"q_halle":{"frames":{"i":[0,0,516,442,-258.0,-181.19],"d":[517,0,516,308,-258.0,-47.19],"x":[1034,0,516,277,-258.0,-19.19]},"res":4.0,"em":{},"win":{}},"q_hof":{"frames":{"i":[0,0,516,366,-258.0,-107.83],"d":[517,0,516,335,-258.0,-76.83],"x":[1034,0,516,273,-258.0,-14.83]},"res":4.0,"em":{},"win":{"i":[[21.8,14.6],[21.8,6.0],[-18.8,12.1],[-2.8,20.1]],"d":[[21.8,14.6],[21.8,6.0],[-18.8,12.1],[-2.8,20.1]],"x":[[21.8,14.6],[21.8,6.0],[-18.8,12.1],[-2.8,20.1]]}},"q_holzhaus":{"frames":{"i":[0,0,516,345,-258.0,-87.2],"d":[517,0,516,273,-258.0,-15.2],"x":[1034,0,516,267,-258.0,-9.2]},"res":4.0,"em":{},"win":{"i":[[34.8,29.2],[-32.1,24.5],[-5.5,37.9]],"d":[[34.8,29.2],[-32.1,24.5],[-5.5,37.9]],"x":[[34.8,29.2],[-32.1,24.5],[-5.5,37.9]]}},"q_huette":{"frames":{"i":[0,0,516,276,-258.0,-18.01],"d":[517,0,516,267,-258.0,-9.01],"x":[1034,0,516,267,-258.0,-9.01]},"res":4.0,"em":{},"win":{"i":[[18.8,29.8],[-12.8,28.8]],"d":[[18.8,29.8],[-12.8,28.8]],"x":[[18.8,29.8],[-12.8,28.8]]}},"q_huette2":{"frames":{"i":[0,0,516,267,-258.0,-8.71],"d":[517,0,516,267,-258.0,-8.71],"x":[1034,0,516,267,-258.0,-8.71]},"res":4.0,"em":{},"win":{"i":[[15.8,30.5],[-9.8,29.5]],"d":[[15.8,30.5],[-9.8,29.5]],"x":[[15.8,30.5],[-9.8,29.5]]}},"q_kirche":{"frames":{"i":[0,0,516,542,-258.0,-283.39],"d":[517,0,516,542,-258.0,-283.39],"x":[1034,0,516,267,-258.0,-8.39]},"res":4.0,"em":{},"win":{"i":[[-15.5,20.1],[5.9,30.7],[-1.2,-27.9]],"d":[[-15.5,20.1],[5.9,30.7],[-1.2,-27.9]],"x":[[-15.5,20.1],[5.9,30.7],[-1.2,-27.9]]}},"q_klinik":{"frames":{"i":[0,0,516,426,-258.0,-167.39],"d":[517,0,516,355,-258.0,-96.39],"x":[1034,0,516,273,-258.0,-14.39]},"res":4.0,"em":{},"win":{"i":[[46.8,27.9],[30.8,35.9],[14.8,43.9],[-42.5,22.1],[-25.1,30.7],[-7.8,39.4],[46.8,14.3],[30.8,22.3]],"d":[[46.8,27.9],[30.8,35.9],[14.8,43.9],[-42.5,22.1],[-25.1,30.7],[-7.8,39.4],[46.8,14.3],[30.8,22.3]],"x":[[46.8,27.9],[30.8,35.9],[14.8,43.9],[-42.5,22.1],[-25.1,30.7],[-7.8,39.4],[46.8,14.3],[30.8,22.3]]}},"q_kraff":{"frames":{"i":[0,0,516,363,-258.0,-104.99],"d":[517,0,516,363,-258.0,-104.99]},"res":4.0,"em":{"i":[[0.0,-7.1,"Y"]],"d":[[0.0,-7.1,"Y"]]},"win":{},"mask":1},"q_markt":{"frames":{"i":[0,0,516,324,-258.0,-66.2],"d":[517,0,516,277,-258.0,-19.2],"x":[1034,0,516,273,-258.0,-15.2]},"res":4.0,"em":{},"win":{"i":[[-34.8,22.1],[-10.8,34.0],[40.8,30.2],[24.8,38.2]],"d":[[-34.8,22.1],[-10.8,34.0],[40.8,30.2],[24.8,38.2]],"x":[[-34.8,22.1],[-10.8,34.0],[40.8,30.2],[24.8,38.2]]}},"q_parkhaus":{"frames":{"i":[0,0,516,477,-258.0,-219.19],"d":[517,0,516,416,-258.0,-158.19],"x":[1034,0,516,280,-258.0,-22.19]},"res":4.0,"em":{},"win":{"i":[[38.0,28.8],[-38.0,15.2],[14.0,13.6],[-18.0,-2.0]],"d":[[38.0,28.8],[-38.0,15.2],[14.0,13.6],[-18.0,-2.0]],"x":[[38.0,28.8],[-38.0,15.2],[14.0,13.6],[-18.0,-2.0]]}},"q_platte":{"frames":{"i":[0,0,516,538,-258.0,-279.59],"d":[517,0,516,474,-258.0,-215.59],"x":[1034,0,516,269,-258.0,-10.59]},"res":4.0,"em":{},"win":{"i":[[44.6,28.9],[27.8,37.3],[11.0,45.7],[-42.8,25.8],[-26.8,33.8],[-10.8,41.8],[44.6,8.5],[27.8,16.9]],"d":[[44.6,28.9],[27.8,37.3],[11.0,45.7],[-42.8,25.8],[-26.8,33.8],[-10.8,41.8],[44.6,8.5],[27.8,16.9]],"x":[[44.6,28.9],[27.8,37.3],[11.0,45.7],[-42.8,25.8],[-26.8,33.8],[-10.8,41.8],[44.6,8.5],[27.8,16.9]]}},"q_schule":{"frames":{"i":[0,0,516,380,-258.0,-121.56],"d":[517,0,516,316,-258.0,-57.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{},"win":{"i":[[47.5,24.9],[34.1,31.5],[47.5,13.0],[34.1,19.6],[22.8,37.2],[6.8,45.2],[-19.5,27.0],[-6.1,33.6]],"d":[[47.5,24.9],[34.1,31.5],[47.5,13.0],[34.1,19.6],[22.8,37.2],[6.8,45.2],[-19.5,27.0],[-6.1,33.6]],"x":[[47.5,24.9],[34.1,31.5],[47.5,13.0],[34.1,19.6],[22.8,37.2],[6.8,45.2],[-19.5,27.0],[-6.1,33.6]]}},"q_tanke":{"frames":{"i":[0,0,516,317,-258.0,-58.7],"d":[517,0,516,270,-258.0,-11.7],"x":[1034,0,516,267,-258.0,-8.7]},"res":4.0,"em":{},"win":{"i":[[44.8,30.8],[16.2,37.2]],"d":[[44.8,30.8],[16.2,37.2]],"x":[[44.8,30.8],[16.2,37.2]]}},"q_techlab":{"frames":{"i":[0,0,516,417,-258.0,-159.19],"d":[517,0,516,417,-258.0,-159.19]},"res":4.0,"em":{"i":[[-26.2,33.2,"B"],[26.2,33.2,"B"]],"d":[[-26.2,33.2,"B"],[26.2,33.2,"B"]]},"win":{},"mask":1},"q_wasser":{"frames":{"i":[0,0,516,440,-258.0,-181.99],"d":[517,0,516,424,-258.0,-165.99],"x":[1034,0,516,267,-258.0,-8.99]},"res":4.0,"em":{},"win":{}},"q_werkstatt":{"frames":{"i":[0,0,516,369,-258.0,-110.91],"d":[517,0,516,369,-258.0,-110.91]},"res":4.0,"em":{},"win":{"i":[[46.8,18.7],[22.8,30.7]],"d":[[46.8,18.7],[22.8,30.7]]},"mask":1},"q_wohnblock":{"frames":{"i":[0,0,516,498,-258.0,-239.93],"d":[517,0,516,498,-258.0,-239.93]},"res":4.0,"em":{},"win":{"i":[[43.5,29.9],[22.6,40.5],[-42.0,26.7],[-22.8,36.3],[-3.6,45.9],[43.5,11.2],[22.6,21.8],[-42.0,8.0]],"d":[[43.5,29.9],[22.6,40.5],[-42.0,26.7],[-22.8,36.3],[-3.6,45.9],[43.5,11.2],[22.6,21.8],[-42.0,8.0]]},"mask":1},"q_wrack":{"frames":{"w_d00":[0,0,178,117,-89.0,-73.6],"w_d04":[179,0,179,117,32.0,-133.6],"w_d08":[539,0,178,98,-89.0,-175.6],"w_d12":[359,0,179,117,-211.0,-133.6]},"res":4.0,"em":{},"win":{}},"qa_bahnhof":{"frames":{"body":[0,0,516,349,-258.0,-90.51]},"res":4.0,"em":{"body":[[56.9,26.4,"E"],[-56.9,27.4,"E"],[45.7,31.1,"E"],[-45.7,32.2,"E"],[34.5,33.7,"E"]]},"win":{"body":[[-24.0,13.8],[-4.8,23.4],[14.4,33.0]]},"mask":1},"qa_buero":{"frames":{"body":[0,0,516,571,-258.0,-312.55]},"res":4.0,"em":{"body":[[56.9,12.3,"E"],[-56.9,14.8,"E"],[45.7,15.8,"E"],[-45.7,18.4,"E"],[34.5,14.3,"E"]]},"win":{"body":[[31.2,26.0],[15.2,17.0],[-27.2,19.5],[-11.2,2.0],[23.2,-12.5]]},"mask":1},"qa_halle":{"frames":{"body":[0,0,516,442,-258.0,-181.19]},"res":4.0,"em":{"body":[[56.9,26.2,"E"],[-56.9,27.2,"E"],[45.7,30.9,"E"],[-45.7,32.0,"E"],[34.5,33.5,"E"]]},"win":{},"mask":1},"qa_hof":{"frames":{"body":[0,0,516,366,-258.0,-107.83]},"res":4.0,"em":{"body":[[56.9,29.8,"E"],[-56.9,30.5,"E"],[45.7,34.9,"E"],[-45.7,35.6,"E"],[34.5,38.5,"E"]]},"win":{"body":[[21.8,14.6],[21.8,6.0],[-18.8,12.1],[-2.8,20.1]]}},"qa_holzhaus":{"frames":{"body":[0,0,516,346,-258.0,-88.11]},"res":4.0,"em":{"body":[[56.9,27.7,"E"],[-56.9,28.6,"E"],[45.7,32.6,"E"],[-45.7,33.5,"E"],[34.5,35.6,"E"]]},"win":{"body":[[34.8,29.2],[-32.1,24.5],[-5.5,37.9]]},"mask":1},"qa_kirche":{"frames":{"body":[0,0,516,542,-258.0,-283.39]},"res":4.0,"em":{"body":[[56.9,24.4,"E"],[-56.9,25.6,"E"],[45.7,28.9,"E"],[-45.7,30.2,"E"],[34.5,30.9,"E"]]},"win":{"body":[[-15.5,20.1],[5.9,30.7],[-1.2,-27.9]]},"mask":1},"qa_klinik":{"frames":{"body":[0,0,516,426,-258.0,-167.75]},"res":4.0,"em":{"body":[[56.9,23.4,"E"],[-56.9,24.7,"E"],[45.7,27.9,"E"],[-45.7,29.3,"E"],[34.5,29.6,"E"]]},"win":{"body":[[46.8,27.9],[30.8,35.9],[14.8,43.9],[-42.5,22.1],[-25.1,30.7],[-7.8,39.4],[46.8,14.3],[30.8,22.3]]},"mask":1},"qa_parkhaus":{"frames":{"body":[0,0,516,477,-258.0,-219.27]},"res":4.0,"em":{"body":[[56.9,20.4,"E"],[-56.9,22.0,"E"],[45.7,24.6,"E"],[-45.7,26.3,"E"],[34.5,25.4,"E"]]},"win":{"body":[[38.0,28.8],[-38.0,15.2],[14.0,13.6],[-18.0,-2.0]]},"mask":1},"qa_platte":{"frames":{"body":[0,0,516,538,-258.0,-279.35]},"res":4.0,"em":{"body":[[56.9,15.4,"E"],[-56.9,17.5,"E"],[45.7,19.1,"E"],[-45.7,21.4,"E"],[34.5,18.5,"E"]]},"win":{"body":[[44.6,28.9],[27.8,37.3],[11.0,45.7],[-42.8,25.8],[-26.8,33.8],[-10.8,41.8],[44.6,8.5],[27.8,16.9]]},"mask":1},"qa_schule":{"frames":{"body":[0,0,516,380,-258.0,-122.42]},"res":4.0,"em":{"body":[[56.9,26.7,"E"],[-56.9,27.6,"E"],[45.7,31.4,"E"],[-45.7,32.5,"E"],[34.5,34.1,"E"]]},"win":{"body":[[47.5,24.9],[34.1,31.5],[47.5,13.0],[34.1,19.6],[22.8,37.2],[6.8,45.2],[-19.5,27.0],[-6.1,33.6]]},"mask":1},"qa_tanke":{"frames":{"body":[0,0,516,317,-258.0,-59.12]},"res":4.0,"em":{"body":[[56.9,30.3,"E"],[-56.9,30.9,"E"],[45.7,35.4,"E"],[-45.7,36.0,"E"],[34.5,39.1,"E"]]},"win":{"body":[[44.8,30.8],[16.2,37.2]]},"mask":1},"qa_wasser":{"frames":{"body":[0,0,516,471,-258.0,-212.75]},"res":4.0,"em":{"body":[[56.9,16.3,"E"],[-56.9,18.4,"E"],[45.7,20.2,"E"],[-45.7,22.4,"E"],[34.5,19.8,"E"]]},"win":{},"mask":1},"qf_bahnhof":{"frames":{"body":[0,0,516,421,-258.0,-162.84]},"res":4.0,"em":{},"win":{"body":[[-24.0,13.8],[-4.8,23.4],[14.4,33.0]]},"mask":1},"qf_buero":{"frames":{"body":[0,0,516,624,-258.0,-365.88]},"res":4.0,"em":{},"win":{"body":[[31.2,26.0],[15.2,17.0],[-27.2,19.5],[-11.2,2.0],[23.2,-12.5]]},"mask":1},"qf_halle":{"frames":{"body":[0,0,516,442,-258.0,-181.19]},"res":4.0,"em":{},"win":{},"mask":1},"qf_hof":{"frames":{"body":[0,0,516,366,-258.0,-107.83]},"res":4.0,"em":{},"win":{"body":[[21.8,14.6],[21.8,6.0],[-18.8,12.1],[-2.8,20.1]]},"mask":1},"qf_holzhaus":{"frames":{"body":[0,0,516,401,-258.0,-143.44]},"res":4.0,"em":{},"win":{"body":[[34.8,29.2],[-32.1,24.5],[-5.5,37.9]]},"mask":1},"qf_kirche":{"frames":{"body":[0,0,516,542,-258.0,-283.39]},"res":4.0,"em":{},"win":{"body":[[-15.5,20.1],[5.9,30.7],[-1.2,-27.9]]},"mask":1},"qf_klinik":{"frames":{"body":[0,0,516,464,-258.0,-206.08]},"res":4.0,"em":{},"win":{"body":[[46.8,27.9],[30.8,35.9],[14.8,43.9],[-42.5,22.1],[-25.1,30.7],[-7.8,39.4],[46.8,14.3],[30.8,22.3]]},"mask":1},"qf_parkhaus":{"frames":{"body":[0,0,516,508,-258.0,-249.6]},"res":4.0,"em":{},"win":{"body":[[38.0,28.8],[-38.0,15.2],[14.0,13.6],[-18.0,-2.0]]},"mask":1},"qf_platte":{"frames":{"body":[0,0,516,581,-258.0,-321.68]},"res":4.0,"em":{},"win":{"body":[[44.6,28.9],[27.8,37.3],[11.0,45.7],[-42.8,25.8],[-26.8,33.8],[-10.8,41.8],[44.6,8.5],[27.8,16.9]]},"mask":1},"qf_schule":{"frames":{"body":[0,0,516,417,-258.0,-158.75]},"res":4.0,"em":{},"win":{"body":[[47.5,24.9],[34.1,31.5],[47.5,13.0],[34.1,19.6],[22.8,37.2],[6.8,45.2],[-19.5,27.0],[-6.1,33.6]]},"mask":1},"qf_tanke":{"frames":{"body":[0,0,516,363,-258.0,-105.45]},"res":4.0,"em":{},"win":{"body":[[44.8,30.8],[16.2,37.2]]},"mask":1},"qf_wasser":{"frames":{"body":[0,0,516,566,-258.0,-308.08]},"res":4.0,"em":{},"win":{},"mask":1}}};
+
+// ===== 0.16.0-dev14 – Phase 3 batch 2: true-3D neutral buildings / ruins, converted variants, map wreck, wreck embers =====
+// Purely visual (nothing here is simulated, saved or synced). In the 3D art mode:
+//  • every neutral building type (RUIN_KEYS + the 7 capturable specials) uses a pre-rendered Blender sheet q_<rt>
+//    with 'i' (intact, hp > 50 %) and 'd' (damaged, hp <= 50 %); specials carry team-colour parts (grey while neutral);
+//  • a destroyed normal ruin leaves its 'x' rubble model on its tiles (render-side list, only while the tiles keep the
+//    rubble decal G.deco==2 set by kill());
+//  • converted ruins (Fortified Barracks 'fk_<rt>', Assimilation Node 'ak_<rt>') use qf_/qa_ bodies with owner colour and
+//    open dark door bays; the engine door geometry is kept, the animated door leaf is not drawn;
+//  • garrisoned ruins light warm window glows at the model's window points (meta.win);
+//  • the generic map wreck 'wrack' uses q_wrack (4 headings); fresh vehicle wrecks glow and smoke for a short while.
+// ruine3/ruine4 (Depot, Factory Hall) now resolve to their own r_<rt> model in every art mode (was the generic ruin).
+// Other art modes, colour themes or a missing sheet fall back to the procedural voxel art.
+if(typeof A3D_RUINS!=='undefined'&&typeof A3D_DATA!=='undefined'){Object.assign(A3D_DATA.sheets,A3D_RUINS.sheets);Object.assign(A3D_DATA.meta,A3D_RUINS.meta);}
+const A3R={rem:[],g:null,ember:22,cache:new Map()};
+function a3rOn(sheet){return typeof A3D_RUINS!=='undefined'&&a3dOn()&&a3dThemeOk()&&!!A3D_DATA.meta[sheet];}
+function a3rIsRuin(b){return !!(b&&BT[b.type]&&BT[b.type].ruin);}
+function a3rKey(b){return b&&b.maxhp&&b.hp/b.maxhp<=.5?'d':'i';}
+// Depot / Factory Hall (ruine3 / ruine4) were drawn as the generic 2x2 ruin; give them their own model + neutral palette.
+{const _bm=bldModel;bldModel=function(b){if(b&&b.type!=='ruine'&&a3rIsRuin(b)&&b.rt&&BM['r_'+b.rt])return 'r_'+b.rt;return _bm(b);};
+ const _bp=bldPal;bldPal=function(b){return a3rIsRuin(b)?'neu':_bp(b);};}
+{const _b=bldSpr;bldSpr=function(model,fac,seed,tier){
+  if(typeof model==='string'){
+   if(model.slice(0,2)==='r_'){const sh='q_'+model.slice(2);if(a3rOn(sh)){const b=A3D.curB||null;
+     const s=a3dFrame(sh,b?a3rKey(b):'i',null,A3D_DATA.meta[sh].mask?a3dCol(b?b.owner:2,'neu'):null);if(s)return s;}}
+   else{let base=model,mode='c';if(model.slice(0,5)==='dr14~'){const p=model.split('~');base=p[2];mode=p[4]||'c';}
+    const pre=base.slice(0,3);if(pre==='fk_'||pre==='ak_'){const sh=(pre==='fk_'?'qf_':'qa_')+base.slice(3);
+     if(a3rOn(sh)){if(mode[0]==='l')return bldSpr.none||(bldSpr.none={cv:mkCan(1,1),hi:mkCan(1,1),lo:mkCan(1,1),ox:0,oy:0,em:[],a3d:1});
+      const b=A3D.curB,col=a3dCol(b?b.owner:null,fac),ck=model+'|'+col;let s=A3R.cache.get(ck);
+      if(!s){const f=a3dFrame(sh,'body',null,col);if(f){const o=_b(model,fac,seed,tier);s=Object.assign({},f,{door:o&&o.door});A3R.cache.set(ck,s);}}
+      if(s)return s;}}}}
+  return _b(model,fac,seed,tier);};}
+// garrison window glows (only while somebody is inside)
+{const _d=drawBld;drawBld=function(c,b,sx,sy){const r=_d(c,b,sx,sy);
+  if(a3rIsRuin(b)&&b.gar&&b.gar.length&&b.rt&&a3rOn('q_'+b.rt)){const M=A3D_DATA.meta['q_'+b.rt],W=M.win&&M.win[a3rKey(b)];
+   if(W){const Z=G.zoom,fl=bldFlip(b),t=G.t;c.save();c.globalCompositeOperation='lighter';
+    W.forEach((p,i)=>{const x=sx+(fl?-p[0]:p[0])*Z,y=sy+p[1]*Z,f=.75+.25*Math.sin(t*3.1+i*1.7+b.id);glow(c,x,y,5*Z,'255,186,92',.55*f);glow(c,x,y,1.8*Z,'255,226,160',.8*f);});c.restore();}}
+  return r;};}
+// rubble remains of destroyed normal ruins (render-side only)
+{const _k=kill;kill=function(t,by){const was=t&&t.kind==='b'&&a3rIsRuin(t)&&!t.dead?{rt:t.rt,tx:t.tx,ty:t.ty,w:t.w,h:t.h}:null;_k(t,by);
+  if(was&&t.dead&&was.rt){if(A3R.g!==G){A3R.g=G;A3R.rem=[];}A3R.rem.push(was);}};}
+function a3rDrawRemains(c){if(A3R.g!==G){A3R.g=G;A3R.rem=[];return;}if(!A3R.rem.length)return;const Z=G.zoom;
+ A3R.rem=A3R.rem.filter(r=>G.deco[idx(r.tx,r.ty)]===2);
+ for(const r of A3R.rem){const sh='q_'+r.rt;if(!a3rOn(sh)||!A3D_DATA.meta[sh].frames.x||!G.exp[idx(r.tx,r.ty)])continue;const[sx,sy]=w2s(r.tx,r.ty);if(!onScr(sx,sy,200))continue;
+  const s=a3dFrame(sh,'x');if(s)drawSpr(c,s,sx,sy,Z);}}
+// generic map wreck + embers on fresh wrecks
+{const _u=unitSpr;unitSpr=function(model,fac,face,frame){if(model==='wrack'&&a3rOn('q_wrack')){const k='w_d'+['00','04','08','12'][((Math.round((face||0)/(Math.PI/2))%4)+4)%4];
+   const s=a3dFrame('q_wrack',k,{wreckSheet:'q_wrack',wreckKey:k});if(s)return s;}return _u(model,fac,face,frame);};}
+{const _e=drawEnts;drawEnts=function(c){if(a3dOn())a3rDrawRemains(c);const r=_e(c);
+  if(a3dOn()&&G.wrecks.length){const Z=G.zoom,t=G.t;c.save();c.globalCompositeOperation='lighter';
+   for(const w of G.wrecks){const age=t-(w.t||0);if(!(w.t>0.5)||age>A3R.ember||w.dead||!G.exp[idx(w.x|0,w.y|0)])continue;const[sx,sy]=w2s(w.x,w.y,4);if(!onScr(sx,sy))continue;
+    const k=1-age/A3R.ember,f=.7+.3*Math.sin(t*9+w.id*2.3);glow(c,sx,sy,10*Z*(.6+.4*k),'255,110,40',.5*k*f);glow(c,sx+3*Z,sy-2*Z,4*Z,'255,190,90',.6*k*f);
+    if(Math.random()<.06*k)G.parts.push({k:'smoke',x:w.x+(Math.random()-.5)*.3,y:w.y+(Math.random()-.5)*.3,z:6,vz:10,t:0,life:1.8,s:.35});}
+   c.restore();}
+  return r;};}
 
 // ---------- Phase-2 STYLE TEST: "dark cartoonish realism" look (branch style-test-dark) ----------
 // Purely visual. Off by default; on with ?style=dark, localStorage 'kf.style'='dark', or a build with
