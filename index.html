@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev26</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev27</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -752,6 +752,41 @@ const VET26={
 };
 // Main-menu "Load Game" entry (opens the existing save-slot list of the ESC menu; single-player saves only)
 const MMLOAD={btnId:'mm-load',before:'mm-online'};
+
+// ===== 0.16.0-dev27: data for the gore effects (blood, gibs, oil, scrap). Values only, no logic. =====
+// Owner decision 2026-12-11: "very hard" gore, humans bleed, robots / Machines do not (sparks, oil, scrap), option "Gore" default ON.
+// Everything is render-only: nothing here is read by the simulation, nothing is sent over the net, nothing is in the state hash.
+const GORE27={
+ key:'kf.gore',def:true,        // localStorage key ('1' / '0'); default ON
+ seed:0x6a09e667,                // own PRNG for all particles / decals (never rnd() of the simulation, never in saves)
+ // ---- hard caps (ring buffers, oldest first) ----
+ corpseCap:150,                  // lying corpses / wrecks (infantry)
+ corpseLife:[90,120],            // seconds of game time a corpse stays (random per corpse)
+ corpseFade:4,                   // s of fade-out at the end of the life
+ decalCap:400,                   // blood / oil pools + splatters + landed gibs and scrap parts
+ decalLife:[110,150],            // s
+ decalFade:8,                    // s fade at the end of the life
+ fadeOldest:1.2,                 // s: a ring slot that is overwritten while still alive first fades out as a copy
+ fadeList:16,                    // max copies fading at the same time (hard cap = cap + fadeList)
+ partCap:600,                    // live airborne particles (drops, mist, sparks, gibs, scrap); ring, oldest overwritten
+ // ---- hits ----
+ hitGap:.12,                     // s of game time between two hit sprays on the same unit
+ hitMinDmg:1,                    // damage actually taken before a hit spray is spawned
+ // ---- kill counts [min, max] ----
+ humanKill:{drops:[16,24],mist:2,splats:[2,3],gibs:[4,7],heavyGibs:[5,9],pool:[.4,.54]},
+ robotKill:{sparks:[10,16],oil:[10,16],splats:[1,2],scrap:[4,7],heavyScrap:[6,10],pool:[.28,.38]},
+ vehKill:{scrap:[3,6],sparks:8,oilMas:[6,9]},
+ bldKill:{scrapPerTile:.6,scrapMax:10},
+ heavyOverkill:.4,               // hp below -40 % of max hp when it dies = heavy kill (more gibs, no intact corpse)
+ // ---- physics (tiles/s, px/s, px/s^2) ----
+ grav:230,landChance:.14,gibBounce:.3,
+ // ---- colours ----
+ blood:['#8e0c14','#b3121b','#6a070d'],bloodDark:'#4a050a',
+ oil:'#0a0a0e',
+ pal:{men:{cloth:'#58633f',pants:'#3d4332',skin:'#d3a587',hair:'#2a1d18'},sklave:{cloth:'#6a6b72',pants:'#4a4b52',skin:'#cdb6a4',hair:'#35302c'},
+  rmas:{shell:'#e4dfd1',dark:'#3b3e48',neon:'#ff2a46'},rmen:{shell:'#7b8466',dark:'#34382c',neon:'#35d8ff'}},
+ ink:'#190a14'
+};
 
 // ===== Daten 0.14: Einnehmbare neutrale Kartengebäude (reine Daten). Logik: sim-neutral-0.14.js, Grafik: art-neutral-0.14.js =====
 // Sie sind Ruinen-Sorten (BT.ruine, Besitzer 2) mit capt (= Schlüssel in NEUTRAL.eff; 'einnehmbar'). Einnehmen: Assimilator (Maschinen) bzw. Bau-Titan (Widerstand, aus der Roboterhalle);
@@ -2241,7 +2276,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2293,7 +2328,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev26",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev27",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2301,7 +2336,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev26",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev27",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2680,7 +2715,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev26",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev27",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2749,7 +2784,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev26",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev27",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3141,7 +3176,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3193,7 +3228,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev26",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev27",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3201,7 +3236,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev26",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev27",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3580,7 +3615,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev26",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev27",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3649,7 +3684,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev26",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev27",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4041,7 +4076,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4093,7 +4128,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev26",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev27",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4101,7 +4136,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev26",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev27",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4480,7 +4515,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev26",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev27",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4549,7 +4584,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev26",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev27",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4941,7 +4976,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4993,7 +5028,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev26",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev27",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5001,7 +5036,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev26",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev27",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5380,7 +5415,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev26",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev27",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5449,7 +5484,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev26",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev27",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6105,6 +6140,12 @@ Object.assign(I18N.fr,{"v020.held":"{0}, tenu par une garnison","v020.tip_gar":"
 // Keys unchanged (esc.*, i18n/v0162.js); en/de stay as they are. Used by the ESC menu and the new main-menu "Load Game" entry.
 Object.assign(I18N.it,{"esc.restart_q":"Ricominciare la partita? I progressi non salvati andranno persi.","esc.options":"Opzioni","esc.controls":"Comandi","esc.lang":"Lingua","esc.title":"Menu di gioco","esc.paused":"Gioco in pausa","esc.mp_note":"In multigiocatore la partita continua","esc.resume":"Riprendi","esc.save":"Salva partita","esc.load":"Carica partita","esc.restart":"Ricomincia","esc.surrender":"Arrenditi","esc.help":"Aiuto","esc.quit":"Torna al menu principale","esc.na_mp":"Non disponibile in multigiocatore","esc.na_sp":"Disponibile solo in multigiocatore","esc.already":"Sei già stato sconfitto","esc.cancel":"Annulla","esc.surr_q":"Abbandonare questa partita? Conta come sconfitta.","esc.quit_q_sp":"Tornare al menu principale? I progressi non salvati andranno persi.","esc.quit_q_mp":"Lasciare la partita e tornare al menu principale?","esc.surr_other":"{0} si è arreso.","esc.opt_saved":"Le impostazioni vengono salvate in questo browser.","esc.vol_master":"Volume generale","esc.vol_music":"Volume musica","esc.no_music":"Ancora nessuna musica in questa versione","esc.vol_sfx":"Volume effetti","esc.scroll":"Velocità di scorrimento","esc.style":"Stile interfaccia","esc.style_base":"Base","esc.style_dark":"Scuro","esc.fullscreen":"Schermo intero","esc.fs_on":"Attiva","esc.fs_off":"Esci","esc.fs_na":"Lo schermo intero non è disponibile qui.","esc.slot":"Slot {0}","esc.slot_empty":"vuoto","esc.save_here":"Salva","esc.load_here":"Carica","esc.saved":"Salvato nello slot {0}.","esc.loaded":"Partita caricata dallo slot {0}.","esc.save_fail":"Salvataggio non riuscito.","esc.save_full":"Salvataggio non riuscito: la memoria del browser è piena.","esc.save_bad":"Questo salvataggio è danneggiato e non può essere caricato.","esc.save_incompat":"Questo salvataggio proviene dalla versione {0} e non può essere caricato nella versione {1}."});
 Object.assign(I18N.fr,{"esc.restart_q":"Recommencer cette partie ? La progression non sauvegardée sera perdue.","esc.options":"Options","esc.controls":"Commandes","esc.lang":"Langue","esc.title":"Menu du jeu","esc.paused":"Jeu en pause","esc.mp_note":"En multijoueur, la partie continue","esc.resume":"Reprendre","esc.save":"Sauvegarder la partie","esc.load":"Charger une partie","esc.restart":"Recommencer","esc.surrender":"Abandonner","esc.help":"Aide","esc.quit":"Retour au menu principal","esc.na_mp":"Indisponible en multijoueur","esc.na_sp":"Disponible uniquement en multijoueur","esc.already":"Tu as déjà été vaincu","esc.cancel":"Annuler","esc.surr_q":"Abandonner cette partie ? Cela compte comme une défaite.","esc.quit_q_sp":"Retourner au menu principal ? La progression non sauvegardée sera perdue.","esc.quit_q_mp":"Quitter la partie et retourner au menu principal ?","esc.surr_other":"{0} a abandonné.","esc.opt_saved":"Les réglages sont enregistrés dans ce navigateur.","esc.vol_master":"Volume général","esc.vol_music":"Volume de la musique","esc.no_music":"Pas encore de musique dans cette version","esc.vol_sfx":"Volume des effets","esc.scroll":"Vitesse de défilement","esc.style":"Style d'interface","esc.style_base":"Base","esc.style_dark":"Sombre","esc.fullscreen":"Plein écran","esc.fs_on":"Activer","esc.fs_off":"Quitter","esc.fs_na":"Le plein écran n'est pas disponible ici.","esc.slot":"Emplacement {0}","esc.slot_empty":"vide","esc.save_here":"Sauvegarder","esc.load_here":"Charger","esc.saved":"Sauvegardé dans l'emplacement {0}.","esc.loaded":"Partie chargée depuis l'emplacement {0}.","esc.save_fail":"Échec de la sauvegarde.","esc.save_full":"Échec de la sauvegarde : la mémoire du navigateur est pleine.","esc.save_bad":"Cette sauvegarde est endommagée et ne peut pas être chargée.","esc.save_incompat":"Cette sauvegarde provient de la version {0} et ne peut pas être chargée dans la version {1}."});
+
+// ===== 0.16.0-dev27: option label for the gore effects (blood and dismemberment), all four languages =====
+Object.assign(I18N.en,{"gore27.opt":"Gore (blood & dismemberment)"});
+Object.assign(I18N.de,{"gore27.opt":"Gore (Blut & Verstümmelung)"});
+Object.assign(I18N.it,{"gore27.opt":"Gore (sangue e smembramenti)"});
+Object.assign(I18N.fr,{"gore27.opt":"Gore (sang et démembrements)"});
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -11937,7 +11978,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev26',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev27',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -13467,7 +13508,7 @@ function a3eSmoke(x,y,z,n,s){for(let i=0;i<n;i++)a3ePush({k:'smoke',x:x+(a3eR()-
   if(D.cat==='veh'){a3eSparks(t.x,t.y,10,14,4);a3eDecal('scorch',t.x,t.y,.55*(D.sz||1),A3E.scorchLife);return;}
   const robo=D.robo||D.model==='sklave'||D.fac==='mas';
   if(robo){a3eSparks(t.x,t.y,8,12,3);a3eSmoke(t.x,t.y,6,3,.45);a3ePush({k:'boom',x:t.x,y:t.y,z:6,t:0,life:.35,s:.45});}
-  else{for(let i=0;i<9;i++)A3E.drops.push({x:t.x,y:t.y,z:6+a3eR()*4,vx:(a3eR()-.5)*1.2,vy:(a3eR()-.5)*1.2,vz:18+a3eR()*22,t:0,life:.55});
+  else if(!(typeof goreHandles==='function'&&goreHandles(t))){/* dev27: with gore on, fx-gore-dev27-0.16.js draws the blood instead of this mild splash */for(let i=0;i<9;i++)A3E.drops.push({x:t.x,y:t.y,z:6+a3eR()*4,vx:(a3eR()-.5)*1.2,vy:(a3eR()-.5)*1.2,vz:18+a3eR()*22,t:0,life:.55});
    a3eDecal('pool',t.x+(a3eR()-.5)*.15,t.y+(a3eR()-.5)*.15,.16+a3eR()*.06,A3E.poolLife);}}catch(_){}};}
 // ---------- ground layer: scorch craters, blood pools, track marks (before the entities) ----------
 // scorch sprite: dev15 crater texture blackened and pre-projected to the iso ground (2:1), so drawing is a plain drawImage
@@ -13508,6 +13549,207 @@ function a3eDmgPts(b){const o=A3E.dp.get(b);if(o&&o.m===b.type)return o.p;let h=
  A3E.drops=A3E.drops.filter(d=>{d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=110*dt;if(d.z<0)d.z=0;if(d.t>=d.life)return false;const[x,y]=w2s(d.x,d.y,d.z);
   c.globalAlpha=1-d.t/d.life;c.fillRect(x-.9*Z,y-.9*Z,1.8*Z,1.8*Z);return true;});c.restore();};}
 if(typeof window!=='undefined')window.__A3E={on:()=>A3E.on(),state:()=>({dec:A3E.dec.length,tracks:A3E.tracks.length,drops:A3E.drops.length,parts:G.parts.length})};
+
+// ===== 0.16.0-dev27: gore – blood, gibs, oil, scrap (render-only, both renderers) =====
+// Owner decision 2026-12-11 (bible/08 section 7): "very hard" gore. Humans (Resistance infantry, Enslaved Human, human half of the Chameleon) bleed;
+// robots / Machines do not: they get sparks, dark oil and flying metal. Vehicles / buildings keep their destruction effects + some scrap.
+// HARD RULES: this file never writes to sim state, never calls rnd() (own PRNG, GORE27.seed), never sends anything over the net, keeps all its
+// data OUTSIDE of G (so saves, FULLHASH and simHash cannot see it) and draws nothing under fog (G.vis, like the old corpse code).
+// Hooks (all wrap, none replace): damage -> hit spray / sparks, kill -> corpse + pool + gibs, a3eGround -> ground layer (decals, gibs, corpses),
+// drawEnts -> hides the old 6 s corpses while gore is on, drawFx -> airborne particles. Gore OFF = none of these do anything (old effects as before).
+// Data / caps: data-gore-dev27-0.16.js. Ring buffers: corpses, decals (oldest fades out first), particles (oldest overwritten).
+const GS27={g:null,r:null,pa:[],ph:0,de:[],dh:0,co:[],ch:0,fad:[],cfad:[],spr:new Map(),hit:new WeakMap(),lt:0,gt:-1,ta:0,drawn:{dec:0,cor:0,part:0,fad:0},n:{kills:0,hits:0,err:0}};
+GORE27.on=GORE27.def;
+try{const v=localStorage.getItem(GORE27.key);if(v!==null)GORE27.on=v==='1';}catch(_){}
+function goreOn(){return !!GORE27.on;}
+// true when the gore code handles this death (own units with a fresh hit); the old mild 3D human blood stays for deaths that gore does not handle
+function goreHandles(t){return GORE27.on&&!!t&&t.kind==='u'&&!t.inside&&t.lastHit!==undefined&&G.t-t.lastHit<=.5;}
+function goreSetOn(v){GORE27.on=!!v;try{localStorage.setItem(GORE27.key,v?'1':'0');}catch(_){}}
+function gr27Rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+GS27.r=gr27Rng(GORE27.seed);
+const gr27Rg=(a,b)=>a+(b-a)*GS27.r(),gr27I=(a,b)=>Math.floor(a+(b-a+1)*GS27.r()),gr27In=a=>gr27I(a[0],a[1]),gr27Rn=a=>gr27Rg(a[0],a[1]);
+function gr27Err(e){if(!GS27.n.err++)console.error('gore27',e&&e.stack||e);}
+function gr27Reset(){if(GS27.g===G)return;GS27.g=G;GS27.r=gr27Rng(GORE27.seed);GS27.ph=GS27.dh=GS27.ch=0;GS27.fad=[];GS27.cfad=[];GS27.hit=new WeakMap();GS27.gt=-1;
+ const mk=(n,f)=>{const a=new Array(n);for(let i=0;i<n;i++)a[i]=f();return a;};
+ GS27.pa=mk(GORE27.partCap,()=>({on:0,k:'',x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:0,rot:0,vr:0,s:1,v:0,c:0,b:0,f:''}));
+ GS27.de=mk(GORE27.decalCap,()=>({on:0,k:'',x:0,y:0,r:0,t:0,life:0,grow:0,rot:0,v:0,f:'',fx:1}));
+ GS27.co=mk(GORE27.corpseCap,()=>({on:0,x:0,y:0,face:0,model:'',fac:'',owner:0,t:0,life:0,cls:'',rem:0,v:0,pal:''}));}
+function gr27Vis(x,y){if(!G.opts.fog)return true;return !!G.vis[idx(Math.max(0,Math.min(MW-1,x|0)),Math.max(0,Math.min(MH-1,y|0)))];}
+// ---------- ring buffers ----------
+function gr27Dec(k,x,y,r,v,grow,f,rot){const d=GS27.de[GS27.dh];GS27.dh=(GS27.dh+1)%GS27.de.length;
+ if(d.on&&G.t>=d.t&&G.t-d.t<d.life){const F=GS27.fad;if(F.length>=GORE27.fadeList)F.shift();F.push({k:d.k,x:d.x,y:d.y,r:d.r,t:d.t,life:d.life,grow:d.grow,rot:d.rot,v:d.v,f:d.f,fx:d.fx,ft:G.t});}
+ d.on=1;d.k=k;d.x=x;d.y=y;d.r=r;d.v=v;d.t=G.t;d.life=gr27Rn(GORE27.decalLife);d.grow=grow;d.f=f||'';d.rot=rot==null?GS27.r()*6.283:rot;d.fx=GS27.r()<.5?-1:1;}
+function gr27Cor(t,cls,rem,pal){const k=GS27.co[GS27.ch];GS27.ch=(GS27.ch+1)%GS27.co.length;
+ if(k.on&&G.t>=k.t&&G.t-k.t<k.life){const F=GS27.cfad;if(F.length>=GORE27.fadeList)F.shift();F.push({x:k.x,y:k.y,face:k.face,model:k.model,fac:k.fac,owner:k.owner,t:k.t,life:k.life,cls:k.cls,rem:k.rem,v:k.v,pal:k.pal,ft:G.t});}
+ const D=UT[t.type];k.on=1;k.x=t.x;k.y=t.y;k.face=t.face||0;k.model=D.model||t.type;k.fac=D.fac;k.owner=t.owner;k.t=G.t;k.life=gr27Rn(GORE27.corpseLife);k.cls=cls;k.rem=rem;k.v=gr27I(0,5);k.pal=pal;}
+function gr27P(k,x,y,z,vx,vy,vz,life,s,v,c,f){const p=GS27.pa[GS27.ph];GS27.ph=(GS27.ph+1)%GS27.pa.length;p.on=1;p.k=k;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.t=0;p.life=life;p.s=s;p.v=v;p.c=c||0;p.f=f||'';p.rot=GS27.r()*6.283;p.vr=(GS27.r()-.5)*16;p.b=0;return p;}
+// ---------- procedural sprites (cached, own fixed seeds) ----------
+const G27K=GORE27.ink;
+function gr27Cap(c,x1,y1,x2,y2,w,fill){c.lineCap='round';c.strokeStyle=G27K;c.lineWidth=w+3;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle=fill;c.lineWidth=w;c.stroke();}
+function gr27Circ(c,x,y,r,fill){c.fillStyle=fill;c.strokeStyle=G27K;c.lineWidth=1.6;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke();}
+function gr27Poly(c,p,fill,lw){c.fillStyle=fill;c.strokeStyle=G27K;c.lineWidth=lw||1.6;c.lineJoin='round';c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill();c.stroke();}
+function gr27Wound(c,x,y,rx,ry,rot){c.fillStyle='#a3111b';c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill();c.fillStyle='#e0565c';c.beginPath();c.ellipse(x-rx*.15,y-ry*.2,rx*.5,ry*.45,rot||0,0,7);c.fill();c.fillStyle='#f1e8d2';c.beginPath();c.arc(x+rx*.1,y,Math.max(1,rx*.28),0,7);c.fill();}
+function gr27Splat(kind,v){const key='sp'+kind+v;let s=GS27.spr.get(key);if(s)return s;
+ const R=gr27Rng(1000+v*77+(kind==='oil'||kind==='opool'?500:0)+(kind==='pool'||kind==='opool'?900:0)),oil=kind==='oil'||kind==='opool',pool=kind==='pool'||kind==='opool';
+ const cv=mkCan(96,96),c=cv.getContext('2d');c.translate(48,48);
+ const cM=oil?'#0b0b0f':'#7e0a12',cI=oil?'#17191f':'#a3111b',cE=oil?'#040406':'#46040a';
+ c.lineCap='round';const nt=oil?(pool?2:2+(R()*2|0)):pool?3+(R()*2|0):4+(R()*3|0);
+ for(let i=0;i<nt;i++){const a=R()*6.283,l=oil?(pool?10+R()*6:9+R()*9):pool?15+R()*9:15+R()*15,w=pool?4+R()*3:3.5+R()*3.5;c.strokeStyle=i%2?cM:cE;c.lineWidth=w;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(Math.cos(a+.35)*l*.5,Math.sin(a+.35)*l*.5,Math.cos(a)*l,Math.sin(a)*l);c.stroke();
+  c.fillStyle=cM;c.beginPath();c.arc(Math.cos(a)*(l+2),Math.sin(a)*(l+2),w*.55+R()*1.6,0,7);c.fill();}
+ const nd=oil?3+(R()*3|0):pool?5+(R()*4|0):7+(R()*6|0);for(let i=0;i<nd;i++){const a=R()*6.283,d=(pool?20:19)+R()*(pool?12:16),r=1.4+R()*(pool?2.4:3.4);c.fillStyle=R()<.5?cM:cE;c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,r,0,7);c.fill();}
+ const nb=pool?10:7,rb=pool?16:13;const bl=[];for(let i=0;i<nb;i++)bl.push([(R()-.5)*(pool?20:12),(R()-.5)*(pool?20:12),rb*(.65+R()*.5)]);
+ c.fillStyle=cE;for(const b of bl){c.beginPath();c.arc(b[0],b[1],b[2]+2.2,0,7);c.fill();}
+ c.fillStyle=cM;for(const b of bl){c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fill();}
+ c.fillStyle=cI;for(const b of bl){c.beginPath();c.arc(b[0]-1,b[1]-1,b[2]*.55,0,7);c.fill();}
+ if(oil){c.lineWidth=2.4;for(const [col,off] of [['rgba(80,150,230,.62)',0],['rgba(170,90,220,.5)',5],['rgba(80,220,150,.42)',10]]){c.strokeStyle=col;c.beginPath();c.ellipse(-3,-3,rb*.9+off*.35,rb*.55+off*.25,-.5,.3,2.7);c.stroke();}}
+ c.fillStyle=oil?'rgba(120,160,220,.30)':'rgba(255,205,205,.34)';c.beginPath();c.ellipse(-6,-6,pool?8:5,pool?3.6:2.6,-.55,0,7);c.fill();
+ GS27.spr.set(key,cv);return cv;}
+function gr27Mist(oil){const key='mist'+(oil?1:0);let s=GS27.spr.get(key);if(s)return s;const cv=mkCan(64,64),c=cv.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);
+ const rgb=oil?'12,12,18':'150,10,16';g.addColorStop(0,'rgba('+rgb+',.7)');g.addColorStop(.5,'rgba('+rgb+',.32)');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.fillRect(0,0,64,64);GS27.spr.set(key,cv);return cv;}
+// gib sprite: f = palette key 'hmen' | 'hsklave' | 'rmas' | 'rmen' | 's' (neutral scrap); v = part index
+function gr27Gib(f,v){const key='g'+f+v;let s=GS27.spr.get(key);if(s)return s;const cv=mkCan(32,32),c=cv.getContext('2d');c.translate(16,16);const P=GORE27.pal;
+ if(f[0]==='h'){const p=P[f.slice(1)]||P.men;
+  if(v===0){gr27Poly(c,[-9,-7,9,-8,11,5,5,10,-8,8],p.cloth);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.2;c.beginPath();c.moveTo(-3,-6);c.lineTo(-2,5);c.stroke();gr27Wound(c,3,8,7,3.2,.1);gr27Wound(c,-9,0,2.5,4,0);}
+  else if(v===1){gr27Cap(c,-10,2,7,-2,6,p.cloth);gr27Circ(c,10,-3,3.4,p.skin);gr27Wound(c,-11,2.5,3,3.6,0);}
+  else if(v===2){gr27Cap(c,-11,-2,7,3,7,p.pants);gr27Poly(c,[7,-1,13,0,13,7,7,7],'#2b2622');gr27Wound(c,-12,-2,3.2,4,0);}
+  else if(v===3){gr27Circ(c,0,0,8,p.skin);c.fillStyle=p.hair;c.beginPath();c.arc(0,0,8.2,3.4,6.0);c.lineTo(0,0);c.fill();c.fillStyle=G27K;c.fillRect(-4,1,2,2);c.fillRect(2,1,2,2);gr27Wound(c,0,8,5,2.8,0);}
+  else if(v===4){gr27Poly(c,[-8,-3,-2,-8,6,-6,10,1,4,8,-5,7],'#a8222a');c.fillStyle='#e0565c';c.beginPath();c.ellipse(-1,-2,4.5,2.6,.4,0,7);c.fill();c.fillStyle='#f1e8d2';c.fillRect(3,1,4,2);}
+  else{c.lineCap='round';c.strokeStyle=G27K;c.lineWidth=5.5;c.beginPath();c.moveTo(-8,3);c.lineTo(8,-3);c.stroke();c.strokeStyle='#f1e8d2';c.lineWidth=3;c.stroke();gr27Circ(c,-9,4,3,'#f1e8d2');gr27Circ(c,9,-4,3,'#f1e8d2');gr27Wound(c,-9,4,3.4,3,0);}}
+ else if(f[0]==='r'){const p=P[f]||P.rmas;
+  if(v===0){gr27Poly(c,[-10,-6,10,-9,11,6,-7,9],p.shell);c.strokeStyle=p.neon;c.lineWidth=2;c.beginPath();c.moveTo(-8,5);c.lineTo(9,3);c.stroke();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;c.beginPath();c.moveTo(-6,-4);c.lineTo(3,-1);c.moveTo(-4,-1);c.lineTo(5,1);c.stroke();c.fillStyle=p.dark;for(const [x,y] of [[-7,-4],[8,-6],[8,4]]){c.beginPath();c.arc(x,y,1.1,0,7);c.fill();}}
+  else if(v===1){c.fillStyle=G27K;for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4);c.fillRect(-2.6,-11.5,5.2,5);c.restore();}gr27Circ(c,0,0,8,'#5a606c');c.fillStyle='#8c93a1';c.beginPath();c.arc(-2,-2,3,0,7);c.fill();gr27Circ(c,0,0,2.8,'#1a1c22');}
+  else if(v===2){gr27Cap(c,-11,2,6,-2,7,'#6c7280');gr27Poly(c,[5,-6,12,-5,12,3,5,4],p.shell);c.strokeStyle='#d58a2a';c.lineWidth=1.6;c.beginPath();c.moveTo(-10,6);c.quadraticCurveTo(-13,12,-6,12);c.stroke();c.strokeStyle=p.dark;c.lineWidth=1;c.beginPath();c.moveTo(-3,-4);c.lineTo(-3,4);c.stroke();}
+  else if(v===3){gr27Circ(c,0,0,8,p.shell);c.fillStyle=p.dark;c.fillRect(-7,-2.4,14,4.2);c.fillStyle=p.neon;c.fillRect(-5,-1.4,10,2.2);c.strokeStyle=G27K;c.lineWidth=1.2;c.beginPath();c.moveTo(2,-8);c.lineTo(-1,-3);c.lineTo(3,2);c.stroke();}
+  else if(v===4){c.lineCap='round';c.strokeStyle=G27K;c.lineWidth=5;c.beginPath();c.moveTo(-10,6);c.bezierCurveTo(-6,-10,4,10,10,-5);c.stroke();c.strokeStyle='#2c2e36';c.lineWidth=2.8;c.stroke();c.strokeStyle='#d58a2a';c.lineWidth=1.4;c.beginPath();c.moveTo(8,-3);c.lineTo(11,-6);c.stroke();gr27Circ(c,-10,6,2.2,p.neon);}
+  else{gr27Poly(c,[-7,-5,3,-9,10,-1,6,8,-4,7],p.dark);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.beginPath();c.moveTo(-5,-4);c.lineTo(3,-7);c.stroke();}}
+ else{ // neutral scrap (vehicles, buildings)
+  if(v===0){gr27Poly(c,[-10,-5,3,-9,11,-2,8,7,-6,8],'#7b7f86');c.fillStyle='#b9bcc2';c.beginPath();c.moveTo(-8,-4);c.lineTo(2,-7);c.lineTo(3,-4);c.lineTo(-7,-1);c.fill();c.fillStyle='#8a5a2b';c.beginPath();c.ellipse(4,3,3.5,2.2,.3,0,7);c.fill();c.fillStyle=G27K;c.beginPath();c.arc(-5,4,1.1,0,7);c.fill();}
+  else if(v===1){gr27Poly(c,[-11,-3,11,-6,11,-1,-4,0,-4,8,-9,8],'#6b6f77');c.fillStyle='#a5a9b0';c.fillRect(-9,-2,18,1.2);}
+  else{gr27Poly(c,[-8,6,0,-10,9,4],'#8a8e95');c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.beginPath();c.moveTo(-5,4);c.lineTo(0,-6);c.stroke();}}
+ GS27.spr.set(key,cv);return cv;}
+// ---------- classification ----------
+// 'hum' bleeds | 'hyb' Chameleon (blood + oil) | 'rob' robot infantry | 'vm' Machines vehicle | 'vh' other vehicle
+function gr27Cls(t){const D=UT[t.type];if(!D)return null;if(D.cat!=='inf')return D.fac==='mas'?'vm':'vh';if(t.type==='chamaeleon')return 'hyb';if(D.model==='sklave')return 'hum';return (D.robo||D.fac==='mas')?'rob':'hum';}
+const gr27HumPal=t=>t.type==='sklave'||(UT[t.type]&&UT[t.type].model==='sklave')?'hsklave':'hmen';
+const gr27RobPal=t=>UT[t.type].fac==='mas'?'rmas':'rmen';
+// ---------- events ----------
+function gr27Hit(t,dm){if(dm<GORE27.hitMinDmg||t.inside)return;const L=GS27.hit.get(t);if(L!==undefined&&G.t>=L&&G.t-L<GORE27.hitGap)return;GS27.hit.set(t,G.t);
+ if(!gr27Vis(t.x,t.y))return;const cl=gr27Cls(t);if(!cl)return;GS27.n.hits++;
+ const src=G.curSrc&&ent(G.curSrc),a0=src&&src.x!==undefined?Math.atan2(t.y-src.y,t.x-src.x):GS27.r()*6.283,fr=Math.min(1,dm/Math.max(20,(t.maxhp||100)*.25)),g=GS27.r;
+ if(cl==='hum'||cl==='hyb'){const n=2+Math.round(fr*5);for(let i=0;i<n;i++){const a=a0+(g()-.5)*1.0,sp=gr27Rg(1.3,3.2+fr*2.2);gr27P('d',t.x,t.y,gr27Rg(8,14),Math.cos(a)*sp,Math.sin(a)*sp,gr27Rg(22,60+fr*45),gr27Rg(.6,1),gr27Rg(.9,1.5),i%3,0);}
+  if(fr>.18||g()<.3)gr27P('m',t.x+Math.cos(a0)*.15,t.y+Math.sin(a0)*.15,12,Math.cos(a0)*.6,Math.sin(a0)*.6,6,.32,.6+fr*.7,0,0);
+  if(g()<.12+fr*.35)gr27Dec('bl',t.x+(g()-.5)*.5,t.y+(g()-.5)*.5,.07+.1*fr,gr27I(0,5),.15,'');}
+ if(cl!=='hum'){const n=cl==='hyb'?1:2+Math.round(fr*3);for(let i=0;i<n;i++){const a=a0+(g()-.5)*1.6,sp=gr27Rg(1,3.2);gr27P('s',t.x,t.y,gr27Rg(8,16),Math.cos(a)*sp,Math.sin(a)*sp,gr27Rg(25,65),gr27Rg(.25,.5),1,0,0);}
+  if(t.hp<(t.maxhp||1)*.5&&g()<.45){const a=a0+(g()-.5)*1.4;gr27P('o',t.x,t.y,gr27Rg(8,14),Math.cos(a)*1.3,Math.sin(a)*1.3,gr27Rg(15,40),.7,gr27Rg(.9,1.5),0,0);}}}
+function gr27Fly(k,x,y,z,a0,spR,vzR,f,v,c,life){const sp=gr27Rg(spR[0],spR[1]),a=a0==null?GS27.r()*6.283:a0+(GS27.r()-.5)*2.2;
+ return gr27P(k,x,y,z,Math.cos(a)*sp,Math.sin(a)*sp,gr27Rg(vzR[0],vzR[1]),life||1.4,1,v,c,f);}
+function gr27Kill(t){gr27Reset();GS27.n.kills++;
+ if(t.kind==='b'){if(BT[t.type].ruin||!gr27Vis(t.tx+t.w/2,t.ty+t.h/2))return;const B=GORE27.bldKill,n=Math.min(B.scrapMax,Math.ceil(t.w*t.h*B.scrapPerTile));
+  for(let i=0;i<n;i++)gr27Fly('sc',t.tx+GS27.r()*t.w,t.ty+GS27.r()*t.h,gr27Rg(6,14),null,[1.2,3.2],[40,95],'s',gr27I(0,2),0);return;}
+ if(!goreHandles(t))return;const cl=gr27Cls(t);if(!cl)return;
+ const vis=gr27Vis(t.x,t.y),g=GS27.r,heavy=t.hp<-GORE27.heavyOverkill*(t.maxhp||100),src=t.lastSrc&&ent(t.lastSrc),a0=src&&src.x!==undefined?Math.atan2(t.y-src.y,t.x-src.x):null;
+ const hp=gr27HumPal(t),rp=UT[t.type].fac?gr27RobPal(t):'rmas',off=(m)=>(g()-.5)*m;
+ if(cl==='vm'||cl==='vh'){if(!vis)return;const K=GORE27.vehKill;for(let i=0,n=gr27In(K.scrap);i<n;i++)gr27Fly('sc',t.x,t.y,gr27Rg(6,14),a0,[1.2,3.4],[40,95],'s',gr27I(0,2),0);
+  for(let i=0;i<K.sparks;i++)gr27Fly('s',t.x,t.y,gr27Rg(6,14),null,[.8,3],[25,70],'',0,0,gr27Rg(.3,.7));
+  if(cl==='vm'){gr27Dec('oi',t.x+off(.5),t.y+off(.5),gr27Rg(.22,.34),gr27I(0,5),.4,'');for(let i=0,n=gr27In(K.oilMas);i<n;i++)gr27Fly('o',t.x,t.y,gr27Rg(6,12),null,[.8,2.6],[25,60],'',0,0,.8);}return;}
+ const human=cl==='hum'||cl==='hyb',robot=cl==='rob'||cl==='hyb';
+ if(human){const K=GORE27.humanKill;gr27Dec('pl',t.x,t.y,gr27Rn(K.pool)*(heavy?1.3:1),gr27I(0,2),2.5,'');
+  for(let i=0,n=gr27In(K.splats)+(heavy?2:0);i<n;i++)gr27Dec('bl',t.x+off(1.4),t.y+off(1.4),gr27Rg(.09,.22),gr27I(0,5),.25,'');
+  if(vis){for(let i=0,n=gr27In(K.drops)+(heavy?8:0);i<n;i++)gr27Fly('d',t.x,t.y,gr27Rg(8,14),a0,[1.2,4.2],[25,95],'',i%3,0,gr27Rg(.6,1.1)).s=gr27Rg(.9,1.6);
+   for(let i=0;i<K.mist+(heavy?2:0);i++)gr27P('m',t.x+off(.3),t.y+off(.3),gr27Rg(8,14),off(.6),off(.6),8,.45,gr27Rg(1,1.8),0,0);}
+  const ng=(heavy?gr27In(K.heavyGibs):gr27In(K.gibs))*(cl==='hyb'?.6:1)|0;
+  for(let i=0;i<ng;i++){const v=[0,1,1,2,2,3,4,4,4,5][gr27I(0,9)];
+   if(vis){const p=gr27Fly('g',t.x,t.y,gr27Rg(8,14),a0,heavy?[1.8,5]:[1.2,3.6],heavy?[55,120]:[45,100],hp,v,1,1.6);p.s=1;}
+   else gr27Dec('gb',t.x+off(2.2),t.y+off(2.2),0,v,0,hp);}
+  if(!heavy)gr27Cor(t,cl,0,hp);else{for(let i=0;i<3;i++)gr27Dec('gb',t.x+off(.6),t.y+off(.6),0,4,0,hp);gr27Dec('pl',t.x+off(.3),t.y+off(.3),.3,gr27I(0,2),2,'');}}
+ if(robot){const K=GORE27.robotKill,mul=cl==='hyb'?.5:1;gr27Dec('op',t.x+off(.3),t.y+off(.3),gr27Rn(K.pool)*(cl==='hyb'?.7:1),gr27I(0,2),2,'');
+  for(let i=0,n=gr27In(K.splats);i<n;i++)gr27Dec('oi',t.x+off(1.4),t.y+off(1.4),gr27Rg(.08,.2),gr27I(0,5),.25,'');
+  if(vis){for(let i=0,n=gr27In(K.sparks)*mul|0;i<n;i++)gr27Fly('s',t.x,t.y,gr27Rg(6,14),null,[.8,3.4],[25,75],'',0,0,gr27Rg(.3,.8));
+   for(let i=0,n=gr27In(K.oil)*mul|0;i<n;i++)gr27Fly('o',t.x,t.y,gr27Rg(8,14),a0,[1,3.6],[25,85],'',0,0,gr27Rg(.6,1));
+   gr27P('m',t.x,t.y,10,0,0,6,.4,1.2,0,1);}
+  const ns=(heavy?gr27In(K.heavyScrap):gr27In(K.scrap))*mul|0;
+  for(let i=0;i<ns;i++){const v=gr27I(0,5);if(vis){const p=gr27Fly('sc',t.x,t.y,gr27Rg(8,14),a0,heavy?[1.8,4.6]:[1.2,3.4],heavy?[55,115]:[40,95],rp,v,2,1.6);}else gr27Dec('sc',t.x+off(2.2),t.y+off(2.2),0,v,0,rp);}
+  if(cl==='rob'){if(!heavy)gr27Cor(t,cl,0,rp);else for(let i=0;i<3;i++)gr27Dec('sc',t.x+off(.6),t.y+off(.6),0,gr27I(0,5),0,rp);}
+  else if(!human){}}}
+// ---------- particles: update ----------
+function gr27Land(p){const g=GS27.r;switch(p.k){
+ case 'd':if(g()<GORE27.landChance)gr27Dec('bl',p.x,p.y,.045+.035*p.s,gr27I(0,5),.1,'');return true;
+ case 'o':if(g()<GORE27.landChance)gr27Dec('oi',p.x,p.y,.045+.035*p.s,gr27I(0,5),.1,'');return true;
+ case 'g':case 'sc':if(!p.b){p.b=1;p.z=.5;p.vz=-p.vz*GORE27.gibBounce;p.vx*=.5;p.vy*=.5;p.vr*=.4;return false;}
+  gr27Dec(p.k==='g'?'gb':'sc',p.x,p.y,0,p.v,0,p.f,p.rot);
+  if(p.c===1)gr27Dec('bl',p.x,p.y,.11+g()*.06,gr27I(0,5),.15,'');else if(p.c===2&&g()<.6)gr27Dec('oi',p.x,p.y,.09+g()*.05,gr27I(0,5),.15,'');return true;
+ default:return true;}}
+function gr27Tick(dt){if(dt<=0)return;const A=GS27.pa,gv=GORE27.grav,g=GS27.r;
+ for(let i=0;i<A.length;i++){const p=A[i];if(!p.on)continue;p.t+=dt;if(p.t>=p.life){p.on=0;continue;}
+  if(p.k==='m'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;continue;}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=gv*dt;p.rot+=p.vr*dt;
+  if((p.k==='g'||p.k==='sc')&&p.c&&p.b===0&&g()<dt*16)gr27P(p.c===1?'d':'o',p.x,p.y,p.z,p.vx*.25,p.vy*.25,p.vz*.1,.5,1,0,0);
+  if(p.z<=0&&p.vz<0){if(p.k==='s'){p.on=0;continue;}if(gr27Land(p))p.on=0;}}}
+// ---------- drawing ----------
+function gr27Alpha(t0,life,fade,t,ft,fd){let a=1;const rem=life-(t-t0);if(rem<fade)a=Math.max(0,rem/fade);if(ft!==undefined)a=Math.min(a,Math.max(0,1-(t-ft)/fd));return a;}
+function gr27DrawDec(c,d,Z,t,ft){const a=gr27Alpha(d.t,d.life,GORE27.decalFade,t,ft,GORE27.fadeOldest);if(a<=.01)return 0;if(!gr27Vis(d.x,d.y))return 0;const[sx,sy]=w2s(d.x,d.y);if(!onScr(sx,sy,60))return 0;
+ const k=d.k;
+ if(k==='gb'||k==='sc'){const sp=gr27Gib(d.f||'s',d.v),w=15*Z,co=Math.cos(d.rot),si=Math.sin(d.rot);c.globalAlpha=a*.28;c.fillStyle='#000';c.beginPath();c.ellipse(sx,sy+.5*Z,w*.5,w*.2,0,0,7);c.fill();
+  c.globalAlpha=a;c.setTransform(co,si*.62,-si,co*.62,sx,sy-1.5*Z);c.drawImage(sp,-w/2,-w/2,w,w);c.setTransform(1,0,0,1,0,0);return 1;}
+ const grown=Math.min(1,(t-d.t)/Math.max(.01,d.grow)),e=1-(1-grown)*(1-grown),big=k==='pl'||k==='op',sc=big?.3+.7*e:.55+.45*e,w=d.r*2*96*sc*Z;
+ const sp=k==='bl'?gr27Splat('splat',d.v%6):k==='oi'?gr27Splat('oil',d.v%6):k==='pl'?gr27Splat('pool',d.v%3):gr27Splat('opool',d.v%3),co=Math.cos(d.rot),si=Math.sin(d.rot);
+ c.globalAlpha=a*(big?.95:.9);c.setTransform(d.fx*co,d.fx*si*.5,-si,co*.5,sx,sy);c.drawImage(sp,-w/2,-w/2,w,w);c.setTransform(1,0,0,1,0,0);return 1;}
+function gr27DrawCor(c,k,Z,t,ft){const a=gr27Alpha(k.t,k.life,GORE27.corpseFade,t,ft,GORE27.fadeOldest);if(a<=.01)return 0;if(!gr27Vis(k.x,k.y))return 0;const[sx,sy]=w2s(k.x,k.y);if(!onScr(sx,sy,80))return 0;
+ const age=t-k.t,rob=k.cls==='rob',hyb=k.cls==='hyb',P=typeof a3dOn==='function'&&a3dOn()?A3D_MAP.units[k.model]:null;
+ c.globalAlpha=a*.5;c.fillStyle='rgba(18,8,10,.7)';c.beginPath();c.ellipse(sx,sy,9*Z,4*Z,0,0,7);c.fill();
+ if(P&&P.kind==='inf'&&k.fac===P.fac){const fr=Math.min(3,Math.max(0,age/A3D_MAP.deathStep|0)),s=a3dFrame(P.sheet,'die'+fr+a3dD(a3dDir(k.face)),null,a3dCol(k.owner,k.fac));if(s){c.globalAlpha=a;drawSpr(c,s,sx,sy,Z);}}
+ else{const col=GORE27.pal,pp=rob?col[k.pal]||col.rmas:col[k.pal.slice(1)]||col.men,co=Math.cos(k.face),si=Math.sin(k.face);c.globalAlpha=a;
+  c.setTransform(co,si*.5,-si,co*.5,sx,sy-1.5*Z);c.scale(Z,Z);
+  if(rob||hyb){c.fillStyle=G27K;c.fillRect(-9,-4.2,17,8.4);c.fillStyle=rob?pp.dark:'#3b3e48';c.fillRect(-8,-3.2,15,6.4);c.fillStyle=rob?pp.shell:'#e4dfd1';c.fillRect(-6,-2.6,6,5.2);c.fillStyle=rob?pp.neon:'#ff2a46';c.fillRect(1,-1,5,1.6);c.fillStyle=G27K;c.fillRect(7,-2,5,1.6);}
+  else{c.fillStyle=G27K;c.fillRect(-9,-4,16,8);c.fillStyle=pp.cloth;c.fillRect(-8,-3,11,6);c.fillStyle=pp.pants;c.fillRect(3,-2.6,6,5.2);c.fillStyle=G27K;c.beginPath();c.arc(-9.5,0,4.2,0,7);c.fill();c.fillStyle=pp.skin;c.beginPath();c.arc(-9.5,0,3,0,7);c.fill();}
+  c.setTransform(1,0,0,1,0,0);}
+ if(!rob){c.globalAlpha=a*.85;const sp=gr27Splat('splat',k.v%6),w=17*Z;c.setTransform(1,0,0,.5,sx,sy-2*Z);c.drawImage(sp,-w/2,-w/2,w,w);c.setTransform(1,0,0,1,0,0);}
+ if((rob||hyb)&&age<1.6){const on=Math.sin(age*40)>(age-1)*1.2;if(on){c.save();c.globalCompositeOperation='lighter';glow(c,sx+3*Z,sy-2*Z,6*Z*(1.6-age),'255,40,20',.9*a);c.restore();}}
+ c.globalAlpha=1;return 1;}
+function goreGround(c){if(!GORE27.on||!G)return;gr27Reset();const Z=G.zoom,t=G.t,D=GS27.drawn;D.dec=D.cor=D.fad=0;c.save();
+ for(const d of GS27.de){if(!d.on)continue;if(t<d.t||t-d.t>d.life){d.on=0;continue;}D.dec+=gr27DrawDec(c,d,Z,t);}
+ const F=GS27.fad;for(let i=F.length-1;i>=0;i--){const d=F[i];if(t<d.ft||t-d.ft>GORE27.fadeOldest){F.splice(i,1);continue;}D.fad+=gr27DrawDec(c,d,Z,t,d.ft);}
+ for(const k of GS27.co){if(!k.on)continue;if(t<k.t||t-k.t>k.life){k.on=0;continue;}D.cor+=gr27DrawCor(c,k,Z,t);}
+ const C=GS27.cfad;for(let i=C.length-1;i>=0;i--){const k=C[i];if(t<k.ft||t-k.ft>GORE27.fadeOldest){C.splice(i,1);continue;}D.cor+=gr27DrawCor(c,k,Z,t,k.ft);}
+ c.restore();c.globalAlpha=1;}
+function goreAir(c){if(!GORE27.on||!G)return;gr27Reset();const now=performance.now();if(G.t!==GS27.gt){GS27.gt=G.t;GS27.ta=now;}
+ let dt=Math.min(.05,Math.max(0,(now-GS27.lt)/1000));GS27.lt=now;if(now-GS27.ta>250)dt=0;gr27Tick(dt);
+ const Z=G.zoom,D=GS27.drawn;D.part=0;const A=GS27.pa;c.save();c.globalCompositeOperation='source-over';
+ for(let i=0;i<A.length;i++){const p=A[i];if(!p.on||p.k==='s'||!gr27Vis(p.x,p.y))continue;const[sx,sy]=w2s(p.x,p.y,p.z);if(!onScr(sx,sy,60))continue;const u=p.t/p.life;D.part++;
+  if(p.k==='d'||p.k==='o'){const[px,py]=w2s(p.x-p.vx*.035,p.y-p.vy*.035,p.z-p.vz*.035);c.globalAlpha=Math.min(1,(1-u)*1.6);c.lineCap='round';c.strokeStyle=p.k==='d'?GORE27.blood[p.v%3]:'#0c0c12';c.lineWidth=Math.max(1.4,p.s*1.5*Z);c.beginPath();c.moveTo(px,py);c.lineTo(sx,sy);c.stroke();
+   if(p.k==='o'){c.fillStyle='#46506a';c.fillRect(sx-.5*Z,sy-.8*Z,1.2*Z,1.2*Z);}}
+  else if(p.k==='m'){const w=(14+u*34)*p.s*Z;c.globalAlpha=(1-u)*.8;c.drawImage(gr27Mist(p.c===1),sx-w/2,sy-w/2,w,w);}
+  else{const sp=gr27Gib(p.f||'s',p.v),w=(p.k==='g'?16:15)*Z,co=Math.cos(p.rot),si=Math.sin(p.rot);const[gx,gy]=w2s(p.x,p.y,0);c.globalAlpha=.25;c.fillStyle='#000';c.beginPath();c.ellipse(gx,gy,w*.3,w*.12,0,0,7);c.fill();
+   c.globalAlpha=Math.min(1,(1-u)*4);c.setTransform(co,si,-si,co,sx,sy);c.drawImage(sp,-w/2,-w/2,w,w);c.setTransform(1,0,0,1,0,0);}}
+ c.globalCompositeOperation='lighter';c.lineCap='round';
+ for(let i=0;i<A.length;i++){const p=A[i];if(!p.on||p.k!=='s'||!gr27Vis(p.x,p.y))continue;const[sx,sy]=w2s(p.x,p.y,p.z);if(!onScr(sx,sy,60))continue;const u=p.t/p.life,[px,py]=w2s(p.x-p.vx*.04,p.y-p.vy*.04,p.z-p.vz*.04);D.part++;
+  c.globalAlpha=1-u;c.strokeStyle=u<.35?'rgb(255,236,170)':'rgb(255,150,50)';c.lineWidth=Math.max(1.3,1.6*Z);c.beginPath();c.moveTo(px,py);c.lineTo(sx,sy);c.stroke();}
+ c.restore();c.globalAlpha=1;}
+// ---------- hooks ----------
+{const _d=damage;damage=function(t,amt,wh,owner){const pre=t&&!t.dead?t.hp:0;_d(t,amt,wh,owner);
+ if(!GORE27.on||!t||t.kind!=='u'||t.dead||!G||!pre)return;try{gr27Reset();gr27Hit(t,pre-t.hp);}catch(e){gr27Err(e);}};}
+{const _k=kill;kill=function(t,by){const was=t&&t.dead;_k(t,by);if(!GORE27.on||!t||was||!t.dead||!G)return;try{gr27Kill(t);}catch(e){gr27Err(e);}};}
+{const _g=a3eGround;a3eGround=function(c){_g(c);try{goreGround(c);}catch(e){gr27Err(e);}};}
+{const _de=drawEnts;drawEnts=function(c){if(!GORE27.on||!G||!G.corpses.length)return _de(c);const sv=G.corpses;G.corpses=[];try{return _de(c);}finally{G.corpses=sv;}};}
+{const _f=drawFx;drawFx=function(c){_f(c);try{goreAir(c);}catch(e){gr27Err(e);}};}
+// test / debug window (read-only counters; advance() moves the particles by game-independent seconds)
+if(typeof window!=='undefined')window.__GORE27={on:()=>GORE27.on,set:v=>goreSetOn(v),advance:s=>{gr27Reset();for(let i=0;i<Math.ceil(s/.02);i++)gr27Tick(.02);},
+ stats:()=>{gr27Reset();const cnt=(a,fl,k)=>{const o={};for(const x of a)if(fl(x))o[x[k]]=(o[x[k]]||0)+1;return o;},live=(a,t)=>a.filter(x=>x.on&&G.t>=x.t&&G.t-x.t<=x.life).length;return{parts:GS27.pa.filter(p=>p.on).length,dk:cnt(GS27.de,x=>x.on&&G.t>=x.t&&G.t-x.t<=x.life,'k'),pk:cnt(GS27.pa,x=>x.on,'k'),dec:live(GS27.de),cor:live(GS27.co),fad:GS27.fad.length,cfad:GS27.cfad.length,
+  caps:{parts:GORE27.partCap,dec:GORE27.decalCap,cor:GORE27.corpseCap,fad:GORE27.fadeList},slots:{parts:GS27.pa.length,dec:GS27.de.length,cor:GS27.co.length},drawn:Object.assign({},GS27.drawn),n:Object.assign({},GS27.n),
+  life:{cor:GS27.co.filter(x=>x.on).map(x=>x.life).reduce((m,v)=>[Math.min(m[0],v),Math.max(m[1],v)],[1e9,0])}};}};
+
+// ===== 0.16.0-dev27: "Gore" option (blood & dismemberment) in the main-menu options and in the in-game ESC options =====
+// Setting is local only (localStorage 'kf.gore', default ON), never part of the game state, the net messages or the hash.
+function goreSync(){const on=goreOn();for(const id of ['o-gore','esc-gore']){const e=document.getElementById(id);if(e)e.checked=on;}}
+(function(){const o=document.getElementById('options');if(!o||document.getElementById('o-gore'))return;const snd=document.getElementById('o-sound'),row=snd&&snd.closest('p');
+ const p=document.createElement('p');p.id='o-gore-row';p.innerHTML='<label><input type="checkbox" id="o-gore"> <span id="o-gore-l"></span></label>';
+ if(row)row.after(p);else o.querySelector('.card').appendChild(p);
+ const lab=()=>{const l=document.getElementById('o-gore-l');if(l)l.textContent=TX('gore27.opt');};lab();if(typeof onLang==='function')onLang(lab);
+ const cb=document.getElementById('o-gore');cb.checked=goreOn();cb.onchange=e=>{goreSetOn(e.target.checked);goreSync();};})();
+{const _er=escRender;escRender=function(){_er.apply(this,arguments);try{if(!ESC.open||ESC.view!=='opt')return;const B=document.getElementById('esc-body');if(!B||document.getElementById('esc-gore'))return;
+  const row=document.createElement('div');row.className='esc-row';row.innerHTML='<span>'+lbEsc(TX('gore27.opt'))+'</span><input type="checkbox" id="esc-gore">';
+  const fs=document.getElementById('esc-fs'),at=fs&&fs.closest('.esc-row');if(at)at.after(row);else{const l=B.querySelector('.esc-l');if(l)l.before(row);else B.appendChild(row);}
+  const cb=document.getElementById('esc-gore');cb.checked=goreOn();cb.onchange=e=>{goreSetOn(e.target.checked);goreSync();};}catch(e){console.error('gore27 ui',e);}};}
 
 // ---------- Phase-2 STYLE TEST: "dark cartoonish realism" look (branch style-test-dark) ----------
 // Purely visual. Off by default; on with ?style=dark, localStorage 'kf.style'='dark', or a build with

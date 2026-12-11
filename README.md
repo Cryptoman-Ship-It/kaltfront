@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev27
+- Gore (owner decision: "very hard"): humans bleed. Hits spray blood, kills leave blood pools, splatters and flying body parts that land and stay on the ground. Corpses stay about 90-120 seconds, blood about 110-150 seconds.
+- Robots and Machines do not bleed: hits throw sparks, kills leave sparks, dark oil with a rainbow sheen, oil pools and metal parts. The Chameleon leaves both blood and oil. Vehicles and buildings throw some scrap.
+- New option "Gore (blood & dismemberment)" in the main-menu options and the in-game Esc menu, on by default. Off shows only the old mild effects.
+- Drawing only: the game state, saves and network play are unchanged. No unit stats, costs or balance values changed.
+
 ## New in 0.16.0-dev26
 - Phase 4, systems part 2 (no stats, costs, build times or balance values changed): veteran rank badges now also show in the multi-selection panel, with the rank name in your language.
 - Fog of war is a skirmish / lobby option and is on by default. Hidden enemies are not drawn, and the game state stays the same for every player.
