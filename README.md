@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev25
+- New selection portraits for the Fighter (Resistance) and the Hunter (Machines), rendered from the current 3D models.
+- Phase 4, AI part 1: the skirmish AI scouts early, sends small raid squads against harvesters and expansions, garrisons neutral buildings, and every play style builds walls and defences. Only behaviour changed; no stats, costs, build times or balance changed.
+- New "Extreme" checkbox next to the AI play style in the lobby: it exaggerates the chosen play style (Balanced stays Balanced, no bonus).
+- Fix: three HUD messages (finished building, installed tank upgrade, finished deploy) had a hard-coded German ending and now follow the game language.
+
 ## New in 0.16.0-dev24
 - Hand-built maps: Ash Field, River, Ruins, Crater, Passes, Forest and River Cross each have their own hand-made layout for 2, 4, 6 and 8 players (3, 5 and 7 use the next larger layout). Only map layouts changed; no stats, costs, build times, footprints or rules changed.
 - City maps: City Crossing gains 4/6/8-player layouts, City Districts and City Quarters gain 6/8.
