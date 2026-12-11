@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev26
+- Phase 4, systems part 2 (no stats, costs, build times or balance values changed): veteran rank badges now also show in the multi-selection panel, with the rank name in your language.
+- Fog of war is a skirmish / lobby option and is on by default. Hidden enemies are not drawn, and the game state stays the same for every player.
+- New "Load Game" entry in the main menu for skirmish saves. The game menu is now also translated into Italian and French.
+- Performance checked with about 200 units fighting.
+
 ## New in 0.16.0-dev25
 - New selection portraits for the Fighter (Resistance) and the Hunter (Machines), rendered from the current 3D models.
 - Phase 4, AI part 1: the skirmish AI scouts early, sends small raid squads against harvesters and expansions, garrisons neutral buildings, and every play style builds walls and defences. Only behaviour changed; no stats, costs, build times or balance changed.

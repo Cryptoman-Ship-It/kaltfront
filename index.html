@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev25</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev26</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -742,6 +742,16 @@ const AI25={
   expander:{scout:1.5,raid:1,gar:1,wall:1}},
  ext:{k:1.7,minE:.25,extKeys:['firstAtk','atk0','atkGrow','home','expT','expGap','defN','defT','prodPerInc','retreatAt','techBias','swT'],
   clamp:{firstAtk:[120,900],atk0:[1500,14000],atkGrow:[600,4000],home:[.06,.55],expT:[120,900],expGap:[120,600],defN:[1,14],defT:[60,720],prodPerInc:[.3,1],retreatAt:[.35,.8],techBias:[.5,1.6],swT:[300,900]}}};
+
+// ===== 0.16.0-dev26: data for Phase 4 part 2 (no logic here) =====
+// Veteran ranks themselves (XP thresholds, damage / damage-taken multipliers, rank-3 self-heal, rank names) are the EXISTING
+// VET table in data.js – unchanged in dev26. This file only holds presentation values for the new badge places.
+const VET26={
+ grpBadge:15,        // px: rank badge drawn next to a unit-type icon in the multi-selection panel (highest rank of that type)
+ grpBadgeRes:32,     // px: canvas size the badge is rendered at (then scaled down, crisp on HiDPI)
+};
+// Main-menu "Load Game" entry (opens the existing save-slot list of the ESC menu; single-player saves only)
+const MMLOAD={btnId:'mm-load',before:'mm-online'};
 
 // ===== Daten 0.14: Einnehmbare neutrale Kartengebäude (reine Daten). Logik: sim-neutral-0.14.js, Grafik: art-neutral-0.14.js =====
 // Sie sind Ruinen-Sorten (BT.ruine, Besitzer 2) mit capt (= Schlüssel in NEUTRAL.eff; 'einnehmbar'). Einnehmen: Assimilator (Maschinen) bzw. Bau-Titan (Widerstand, aus der Roboterhalle);
@@ -2231,7 +2241,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev25 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2283,7 +2293,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev25",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev26",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2291,7 +2301,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev25",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev26",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2670,7 +2680,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev25",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev26",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2739,7 +2749,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev25",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev26",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3131,7 +3141,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev25 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3183,7 +3193,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev25",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev26",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3191,7 +3201,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev25",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev26",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3570,7 +3580,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev25",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev26",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3639,7 +3649,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev25",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev26",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4031,7 +4041,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev25 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4083,7 +4093,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev25",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev26",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4091,7 +4101,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev25",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev26",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4470,7 +4480,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev25",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev26",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4539,7 +4549,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev25",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev26",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4931,7 +4941,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev25 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev26 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -4983,7 +4993,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev25",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev26",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -4991,7 +5001,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev25",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev26",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5370,7 +5380,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev25",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev26",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5439,7 +5449,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev25",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev26",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6090,6 +6100,11 @@ Object.assign(I18N.fr,{"v020.held":"{0}, tenu par une garnison","v020.tip_gar":"
  it:{"v25.bld_complete":" completato.","v25.upg_installed":" installato.","v25.deploy_active":" attivo."},
  fr:{"v25.bld_complete":" terminé.","v25.upg_installed":" installé.","v25.deploy_active":" actif."}};
  for(const l in T)if(I18N[l])Object.assign(I18N[l],T[l]);}
+
+// ===== 0.16.0-dev26: Italian + French texts for the in-game menu / save-load (they fell back to English since dev11) =====
+// Keys unchanged (esc.*, i18n/v0162.js); en/de stay as they are. Used by the ESC menu and the new main-menu "Load Game" entry.
+Object.assign(I18N.it,{"esc.restart_q":"Ricominciare la partita? I progressi non salvati andranno persi.","esc.options":"Opzioni","esc.controls":"Comandi","esc.lang":"Lingua","esc.title":"Menu di gioco","esc.paused":"Gioco in pausa","esc.mp_note":"In multigiocatore la partita continua","esc.resume":"Riprendi","esc.save":"Salva partita","esc.load":"Carica partita","esc.restart":"Ricomincia","esc.surrender":"Arrenditi","esc.help":"Aiuto","esc.quit":"Torna al menu principale","esc.na_mp":"Non disponibile in multigiocatore","esc.na_sp":"Disponibile solo in multigiocatore","esc.already":"Sei già stato sconfitto","esc.cancel":"Annulla","esc.surr_q":"Abbandonare questa partita? Conta come sconfitta.","esc.quit_q_sp":"Tornare al menu principale? I progressi non salvati andranno persi.","esc.quit_q_mp":"Lasciare la partita e tornare al menu principale?","esc.surr_other":"{0} si è arreso.","esc.opt_saved":"Le impostazioni vengono salvate in questo browser.","esc.vol_master":"Volume generale","esc.vol_music":"Volume musica","esc.no_music":"Ancora nessuna musica in questa versione","esc.vol_sfx":"Volume effetti","esc.scroll":"Velocità di scorrimento","esc.style":"Stile interfaccia","esc.style_base":"Base","esc.style_dark":"Scuro","esc.fullscreen":"Schermo intero","esc.fs_on":"Attiva","esc.fs_off":"Esci","esc.fs_na":"Lo schermo intero non è disponibile qui.","esc.slot":"Slot {0}","esc.slot_empty":"vuoto","esc.save_here":"Salva","esc.load_here":"Carica","esc.saved":"Salvato nello slot {0}.","esc.loaded":"Partita caricata dallo slot {0}.","esc.save_fail":"Salvataggio non riuscito.","esc.save_full":"Salvataggio non riuscito: la memoria del browser è piena.","esc.save_bad":"Questo salvataggio è danneggiato e non può essere caricato.","esc.save_incompat":"Questo salvataggio proviene dalla versione {0} e non può essere caricato nella versione {1}."});
+Object.assign(I18N.fr,{"esc.restart_q":"Recommencer cette partie ? La progression non sauvegardée sera perdue.","esc.options":"Options","esc.controls":"Commandes","esc.lang":"Langue","esc.title":"Menu du jeu","esc.paused":"Jeu en pause","esc.mp_note":"En multijoueur, la partie continue","esc.resume":"Reprendre","esc.save":"Sauvegarder la partie","esc.load":"Charger une partie","esc.restart":"Recommencer","esc.surrender":"Abandonner","esc.help":"Aide","esc.quit":"Retour au menu principal","esc.na_mp":"Indisponible en multijoueur","esc.na_sp":"Disponible uniquement en multijoueur","esc.already":"Tu as déjà été vaincu","esc.cancel":"Annuler","esc.surr_q":"Abandonner cette partie ? Cela compte comme une défaite.","esc.quit_q_sp":"Retourner au menu principal ? La progression non sauvegardée sera perdue.","esc.quit_q_mp":"Quitter la partie et retourner au menu principal ?","esc.surr_other":"{0} a abandonné.","esc.opt_saved":"Les réglages sont enregistrés dans ce navigateur.","esc.vol_master":"Volume général","esc.vol_music":"Volume de la musique","esc.no_music":"Pas encore de musique dans cette version","esc.vol_sfx":"Volume des effets","esc.scroll":"Vitesse de défilement","esc.style":"Style d'interface","esc.style_base":"Base","esc.style_dark":"Sombre","esc.fullscreen":"Plein écran","esc.fs_on":"Activer","esc.fs_off":"Quitter","esc.fs_na":"Le plein écran n'est pas disponible ici.","esc.slot":"Emplacement {0}","esc.slot_empty":"vide","esc.save_here":"Sauvegarder","esc.load_here":"Charger","esc.saved":"Sauvegardé dans l'emplacement {0}.","esc.loaded":"Partie chargée depuis l'emplacement {0}.","esc.save_fail":"Échec de la sauvegarde.","esc.save_full":"Échec de la sauvegarde : la mémoire du navigateur est pleine.","esc.save_bad":"Cette sauvegarde est endommagée et ne peut pas être chargée.","esc.save_incompat":"Cette sauvegarde provient de la version {0} et ne peut pas être chargée dans la version {1}."});
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -11922,7 +11937,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev25',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev26',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -12474,6 +12489,43 @@ function mapDesc18(){const ms=document.getElementById('m-map'),d=document.getEle
  if(tr&&snd)tr.send=function(m,id){if(m&&m.k==='start')fix(m.cfg);return snd.call(tr,m,id);};
  lobbyStartGame=function(cfg,me){return sg(fix(cfg),me);};
  try{return _ls();}finally{if(tr&&snd){if(own)tr.send=snd;else delete tr.send;}lobbyStartGame=sg;}};}
+
+// ===== 0.16.0-dev26: Phase 4 part 2 UI – veteran badges in the multi-selection panel, main-menu "Load Game" =====
+// Purely UI: no sim state, RNG or data tables are touched. Numbers in data-dev26-0.16.js, texts are existing keys
+// (VET rank names, esc.*) – no new strings. The rank badge art is the existing drawRank() (render.js).
+const VET26C={};
+function vet26Badge(fac,r){const k=fac+r;if(VET26C[k])return VET26C[k];const S=VET26.grpBadgeRes,c=document.createElement('canvas');c.width=c.height=S;
+ drawRank(c.getContext('2d'),S/2,S/2+S*.06,S*.78,fac,r,0);return VET26C[k]=c.toDataURL();}
+// per unit type in a multi-selection: highest rank + how many units carry a rank
+function vet26Groups(us){const g={};for(const x of us){const e=typeof spyView==='function'?spyView(x):x,r=e.vet||0;const o=g[e.type]||(g[e.type]={max:0,n:0,fac:UT[e.type].fac});if(r>o.max)o.max=r;if(r)o.n++;}return g;}
+let vet26Sig='';
+{const _u=updateUnitWin;updateUnitWin=function(us){
+ const multi=!!(us&&us.length>1&&G);const sig=multi?us.map(x=>x.id+':'+(x.vet||0)).join(','):'';
+ if(sig!==vet26Sig){vet26Sig=sig;uwSig='';}// a promotion inside the selection rebuilds the panel
+ const r=_u(us);if(!multi)return r;
+ const W=$('#unitwin'),grp=W&&W.querySelector('.uw-grp');if(!grp||grp.dataset.v26)return r;grp.dataset.v26='1';
+ const g=vet26Groups(us);
+ for(const sp of grp.querySelectorAll(':scope > span')){const img=sp.querySelector('img');if(!img)continue;
+  const t=Object.keys(UT).find(k=>UT[k].name===sp.title&&g[k]);const o=t&&g[t];if(!o||!o.max)continue;
+  const b=document.createElement('img');b.className='uw-vet';b.src=vet26Badge(o.fac,o.max);b.alt='';b.dataset.rank=o.max;
+  b.title=o.n+'× '+VET[o.fac][o.max];sp.insertBefore(b,img.nextSibling);}
+ return r;};}
+{const st=document.createElement('style');st.textContent='#unitwin .uw-grp span{position:relative}#unitwin .uw-grp img.uw-vet{position:absolute;left:24px;top:-3px;width:'+VET26.grpBadge+'px;height:'+VET26.grpBadge+'px;object-fit:contain;filter:drop-shadow(0 0 1px #000)}.mm-in #mm-load{text-transform:uppercase}';document.head.appendChild(st);}
+// ---- main menu: "Load Game" opens the save-slot list of the ESC menu (single-player saves; MP has no saves) ----
+function mmLoadOpen(){ESC.open=true;ESC.menu=true;ESC.view='load';ESC.msg='';ESC.confirm=null;$('#escmenu').classList.remove('hidden');escRender();}
+function mmLoadClose(){ESC.open=false;ESC.menu=false;$('#escmenu').classList.add('hidden');}
+{const _c=escClose;escClose=function(){if(ESC.menu){mmLoadClose();return;}return _c();};}
+{const _r=escRender;escRender=function(){_r();if(!ESC.menu||!ESC.open)return;const b=document.getElementById('esc-back');if(b)b.onclick=mmLoadClose;};}
+// from the main menu there is no running single-player game, so the SP check of escLoad does not apply; same checks + messages otherwise
+{const _l=escLoad;escLoad=function(i){if(!ESC.menu)return _l(i);let snap;try{snap=JSON.parse(localStorage.getItem(ESCMENU.saveKey+i)||'null');}catch(_){snap=undefined;}
+ if(snap===null)return TX('esc.slot_empty');if(!snap||typeof snap!=='object')return TX('esc.save_bad');
+ if(snap.fmt!==ESCMENU.saveFmt||snap.ver!==GAME_VER)return TX('esc.save_incompat',[String(snap.ver||'?'),GAME_VER]);
+ if(G&&G.net&&!G.over){try{G.net.close();}catch(_){}}
+ const keep=G;try{kfRestore(snap);}catch(e){console.warn('load failed',e);G=keep;return TX('esc.save_bad');}
+ ESC.menu=false;ESC.open=false;$('#escmenu').classList.add('hidden');G.paused=false;msg(TX('esc.loaded',[i]));return '';};}
+{const ref=document.getElementById(MMLOAD.before);if(ref&&!document.getElementById(MMLOAD.btnId)){const b=document.createElement('button');b.id=MMLOAD.btnId;b.setAttribute('data-i18n','esc.load');
+ b.textContent=TX('esc.load');ref.parentNode.insertBefore(b,ref);b.onclick=mmLoadOpen;}}
+onLang(()=>{const b=document.getElementById(MMLOAD.btnId);if(b)b.textContent=TX('esc.load');});
 
 // ===== Art layer "Neon Pop" (art pass 1, test scene) =====
 // Purely visual skin. Never touches sim state, RNG or data tables. Toggle: F8, ?skin=pop|classic, localStorage 'kf.skin'.
