@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev32
+- Base look detail pass: panel seams, bevels, vents, pistons, small greebles and subtle ambient occlusion on Resistance infantry, vehicles, turrets and buildings, and on Machines units.
+- Clearer Resistance infantry silhouettes: Builder with tool backpack, EMP Grenadier with a thick launcher and grenade belt, Hacker with antenna and hood.
+- Calmer Plasma Trooper: less cyan neon shimmer, cleaner glow on the new detail.
+- Dark look, Spider Walker, Long-Range Platform and Construction Yard art unchanged. Render-only, network version stays 20.
+
 ## New in 0.16.0-dev31
 - Battle effects: muzzle flash at the exact Blender muzzle points (multi-barrel units), multi-stage explosions scaled by size, hit flash and impact sparks, bigger sparks and debris on heavy hits, damage smoke, dust and track marks, tracers.
 - Subtle neon glow on projectiles, beams, explosions and neon lights.
