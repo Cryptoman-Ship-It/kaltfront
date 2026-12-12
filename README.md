@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev29
+- Far less gore: dismemberment only on heavy kills by explosives or big guns, and only rarely. Instead, infantry deaths now match the weapon: bullet (kneel, topple), blast (thrown through the air), burning, crushed (only by a Moloch or a Bulwark), robot (short circuit, scrap explosion) and acid (dissolves into a puddle).
+- New Machines research Acid Blades in the Robot Hall: Reaper hits add acid damage over time.
+- Hacker remote bomb: taken-over endoskeletons and vehicles can Detonate (key B). Instant, strong, damage and radius grow with the unit size.
+- Network version 19. No existing unit values changed.
+
 ## New in 0.16.0-dev28
 - Half fog of war like StarCraft 2: the whole map is visible from the start, and everything outside the sight of your units and buildings is dimmed. Enemy units only show inside your sight.
 - Enemy buildings you have seen stay as a grey "last known" picture until you look there again. The minimap follows the same rules.
