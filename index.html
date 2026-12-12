@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev32</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev33</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -592,6 +592,8 @@ const MAPS={
  wald:{start:[10,52],start2:[28,58],lakes:[[46,50,2.2]],rocks:8,forest:{dens:.5,scale:.16},ground:'wald',ruinTypes:['holzhaus','holzhaus','huette','huette2','huette','holzhaus','huette2'],ore:[[18,57],[10,38],[30,46],[40,58]],rich:[[30,31]],
   ruins:[[22,48],[14,32],[28,40],[34,26],[40,52],[8,24],[20,18]],wrecks:5,props:14}};
 const MAP_DEF='asche',SIZE_DEF='mittel';
+// dev33: map preselected in the menu / skirmish setup / lobby for new players (shows the terrain heights); MAP_DEF stays the engine fallback
+const MAP_MENU='paesse';
 
 // ---- Aktive Fähigkeiten 0.8 (Taste Q, Helden Q/W, EMP G, Verankern D) ----
 // kind: buff (spd/rof/dmg/dmgIn für dur s, hpCost Anteil Leben), heal (eigene Einheiten im Umkreis r +pct), blast (Ziel, dmg/r/wh), scan (Gebiet aufdecken)
@@ -1380,6 +1382,58 @@ MAPS.city_quarters.hand={lay:{
   craters:[[13.8,54.5],[9.5,48.6],[18.5,48.7],[16.0,46.2]],
   rubble:[[16.8,33.5],[17.9,48.9],[16.5,46.2]]}
 }};}
+
+// ===== H1 prototype (branch terrain-heights): terrain height levels – pure data (logic: sim-heights-h1.js, look: render-heights-h1.js) =====
+// Height level per tile (0 = ground; data supports up to HGT.maxLevel). Maps without a 'heights' entry load unchanged (everything level 0).
+// heights: {plateaus:[[x,y,r,level],...], ramps:[[x,y,r],...]} in 64-units of the canonical part (copied with the hand layout symmetry).
+//  A tile of level L with a lower 8-neighbour is an edge tile: inside a ramp disc it becomes a ramp (walkable, counts as the lower level),
+//  otherwise a cliff (blocks ground units and building placement, G.ter = HGT.cliffTer). Plateau interiors are walkable on level L.
+const HGT={
+ maxLevel:3,          // data range 0..3 (prototype maps use 0/1)
+ cliffTer:6,          // terrain code of cliff tiles (non-zero = blocking for ground units, like rock)
+ sightBonus:1,        // + tiles of sight per level above 0 (ground units)
+ rangeBonus:.10,      // + range fraction for ground units standing above level 0 ...
+ rangeBonusCap:1,     // ... counted for at most this many levels (+10 % max in the prototype)
+ airLevel:9,          // flight layer: air units see every level and are never "below"
+ revealR:1.5,         // attack reveal: a shooter on higher ground is revealed to the victim's team (radius in tiles) ...
+ revealDur:2,         // ... for this many seconds after each shot
+ // look (render only)
+ liftPx:18,           // screen lift per level (world px at zoom 1)
+ rampLift:.5          // ramps are drawn half way between the levels
+};
+// Test map (prototype): two levels, raised main bases with one ramp each, a contested centre plateau with rich crystallite and four ramps,
+// four small hills (two per side, point mirrored) worth fighting over. Only existing content (crystallite fields), no new lore.
+MAPS.hoehen={start:[12,52],start2:[22,58],lakes:[],rocks:0,ore:[],rich:[],ruins:[],wrecks:0,props:0,
+ hand:{lay:{2:{sym:2,
+  start:[[12,52]],
+  fields:[[6,58.5,'main'],[23,56,'nat'],[30,30,'rich'],[30,45,'mix'],[45,60,'exp']],
+  neutral:[],ruins:[],props:[['baumtot',24,40],['schutt',36,44],['pkw',22,50],['baumtot',8,36]],wrecks:[[27,40]],craters:[[34,52],[12,38]],rubble:[[26,48]]},
+  // 4/6/8 players: start and field spots copied from Asche (same layouts, no decor), heights per layout (tools/h1/design.cjs, checked with maptool.cjs)
+  4:{sym:4,start:[[12,52]],fields:[[7,57.5,'main'],[23,56,'nat'],[27,38,'rich'],[5.5,32,'exp']],neutral:[],ruins:[],props:[],wrecks:[],craters:[],rubble:[],heights:{"plateaus":[[30,25,3.6,1],[30,12.5,3.6,1]],"ramps":[[27.1,22.9,1.7],[32,28,1.7],[26.4,12.4,1.7],[29.3,16,1.7]]}},
+  6:{sym:2,start:[[38,54],[15.5,48.5],[10,26]],fields:[[43.5,58.5,'main'],[35.5,44,'nat'],[11,53,'main'],[23,41,'nat'],[5,31,'main'],[20,28.7,'nat'],[36.9,36.9,'rich'],[30.2,38.8,'mix'],[25.2,33.8,'rich'],[58.5,58.5,'exp']],neutral:[],ruins:[],props:[],wrecks:[],craters:[],rubble:[],heights:{"plateaus":[[32,32,4.4,1]],"ramps":[[32,26.8,1.7],[26.8,32,1.7]]}},
+  8:{sym:4,start:[[41.5,54.5],[22.5,54.5]],fields:[[45.5,58.5,'main'],[37.4,44.9,'nat'],[18.5,58.5,'main'],[26.6,44.9,'nat'],[32,38.5,'rich'],[6,58,'exp']],neutral:[],ruins:[],props:[],wrecks:[],craters:[],rubble:[],heights:{"plateaus":[[32,32,4.4,1],[12,12,3.4,1]],"ramps":[[32,26.8,1.7],[15.5,12.5,1.7],[11.5,15.6,1.7]]}}}},
+ heights:{plateaus:[[9,55,10,1],[32,32,6.5,1],[17,31,3.6,1],[41,51,3.6,1]],
+  ramps:[[16.1,47.9,2.0],[25.5,32,1.7],[32,25.5,1.7],[17,34.6,1.4],[20.6,31,1.4],[37.4,51,1.4],[41,47.4,1.4]]}};
+
+// ===== H1 (branch terrain-heights): height data for existing hand maps - pure data, generated by tools/h1/gen-data.py from tools/h1/out-<map>.json =====
+// Per layout (players 2/4/6/8): plateaus [x,y,r,level] + ramps [x,y,r] in canonical 64-units (copied with the layout symmetry; logic sim-heights-h1.js).
+// Buildings and crystallite touching a plateau are raised with it (absorb), so edges never cut them. Maps not listed here stay flat (see PROGRESS-H1.md).
+MAPS.paesse.hand.lay[2].heights={"plateaus":[[32.5,21.5,3.6,1],[52,30,3.6,1]],"ramps":[[35.1,19,1.7],[32.3,25.1,1.7],[52,26.4,1.7],[48.8,28.3,1.7]]};
+MAPS.paesse.hand.lay[4].heights={"plateaus":[[34.5,27,3.6,1],[20,25,3.6,1]],"ramps":[[33.5,23.5,1.7],[32.9,30.2,1.7],[16.4,25.3,1.7],[23.1,26.8,1.7]]};
+MAPS.paesse.hand.lay[6].heights={"plateaus":[[35,28,3.2,1],[8.5,8.5,3.6,1]],"ramps":[[37.3,25.8,1.7],[32.4,29.9,1.7],[11.8,9.9,1.7],[8.1,12.1,1.7]]};
+MAPS.paesse.hand.lay[8].heights={"plateaus":[[27,27,3.2,1],[7,7,3.6,1]],"ramps":[[24.1,25.7,1.7],[28.5,29.8,1.7],[10.2,8.6,1.7],[4.5,9.6,1.7]]};
+MAPS.krater.hand.lay[2].heights={"plateaus":[[40.5,28,3.4,1],[29,24.5,3.4,1]],"ramps":[[42.5,25.2,1.7],[37.4,29.4,1.7],[32,22.9,1.7],[30.3,27.7,1.7]]};
+MAPS.krater.hand.lay[4].heights={"plateaus":[[28,25,3.4,1],[33.5,13.5,3.4,1]],"ramps":[[25.4,22.9,1.7],[29.7,28,1.7],[36.9,13.2,1.7],[32.2,16.7,1.7]]};
+MAPS.krater.hand.lay[6].heights={"plateaus":[[36,28,3.4,1],[8.5,8,3.4,1]],"ramps":[[38.4,25.6,1.7],[33,29.6,1.7],[11.8,7.4,1.7],[6.2,10.5,1.7]]};
+MAPS.krater.hand.lay[8].heights={"plateaus":[[27,27,3.4,1],[7,7,3.4,1]],"ramps":[[26.2,23.7,1.7],[28.6,30,1.7],[10,8.5,1.7],[5.4,10,1.7]]};
+MAPS.fluss.hand.lay[2].heights={"plateaus":[[34,26.5,3.4,1],[21.5,29,3.4,1]],"ramps":[[35,23.2,1.7],[31.9,29.2,1.7],[19.3,31.6,1.7],[24.8,29.9,1.7]]};
+MAPS.fluss.hand.lay[4].heights={"plateaus":[[34,26.5,3.4,1],[16,23,3.4,1]],"ramps":[[36.1,23.8,1.7],[32.8,29.7,1.7],[14.9,26.2,1.7],[19,24.7,1.7]]};
+MAPS.fluss.hand.lay[6].heights={"plateaus":[[34.5,28,3,1]],"ramps":[[36.7,26,1.7],[32.2,30,1.7]]};
+MAPS.fluss.hand.lay[8].heights={"plateaus":[[39.5,31,3.4,1]],"ramps":[[42.5,29.4,1.7],[36.1,31.4,1.7]]};
+MAPS.kreuz.hand.lay[2].heights={"plateaus":[[37.5,26.5,3.4,1],[26.5,20.5,3.4,1]],"ramps":[[39.9,24.1,1.7],[34.5,28.1,1.7],[27.7,17.3,1.7],[28,23.6,1.7]]};
+MAPS.kreuz.hand.lay[4].heights={"plateaus":[[38,24.5,3.4,1],[26.5,13.5,3.4,1]],"ramps":[[40.5,22.2,1.7],[35.9,27.2,1.7],[23.1,13.2,1.7],[25.5,16.7,1.7]]};
+MAPS.kreuz.hand.lay[6].heights={"plateaus":[[27,25,3.4,1],[8.5,26.5,3.4,1]],"ramps":[[27.9,21.7,1.7],[29.7,27.1,1.7],[9.8,23.4,1.7],[11.4,28.2,1.7]]};
+MAPS.kreuz.hand.lay[8].heights={"plateaus":[[7,7,3.4,1]],"ramps":[[10.4,7.5,1.7],[5.4,10,1.7]]};
 
 // 0.14-dev: Bedien-Daten (getrennt von der Logik)
 const UI14={shiftN:5};
@@ -2416,7 +2470,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev32 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2468,7 +2522,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev32",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev33",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2476,7 +2530,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev32",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev33",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2855,7 +2909,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev32",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev33",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2924,7 +2978,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev32",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev33",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3316,7 +3370,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev32 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3368,7 +3422,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev32",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev33",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3376,7 +3430,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev32",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev33",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3755,7 +3809,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev32",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev33",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3824,7 +3878,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev32",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev33",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4216,7 +4270,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev32 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4268,7 +4322,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev32",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev33",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4276,7 +4330,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev32",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev33",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4655,7 +4709,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev32",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev33",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4724,7 +4778,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev32",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev33",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5116,7 +5170,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev32 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5168,7 +5222,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev32",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev33",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5176,7 +5230,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev32",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev33",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5555,7 +5609,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev32",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev33",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5624,7 +5678,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev32",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev33",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6313,6 +6367,11 @@ Object.assign(I18N.fr,{"fx32.opt":"Effets","fx32.low":"Faible","fx32.med":"Moyen
  for(const l of ['en','de','it','fr']){const D=I18N[l];D['RESEARCH.bohrplus.desc']=R[l].replace('{0}',DRILL30.upgraded).replace('{1}',DRILL30.base);
   if(D['INFO_B.bohrer.mas'])D['INFO_B.bohrer.mas']=D['INFO_B.bohrer.mas'].replace(/\b25\b/,String(DRILL30.base));
   D['UT.spinne.role']=S[l].replace('25 %',Math.round((1-SPI30.mul)*100)+' %');}}
+
+// ===== H1 prototype: name/description of the heights test map =====
+{const EN={"MAPS.hoehen.name":"Heights (prototype)","MAPS.hoehen.desc":"Prototype test map for terrain heights: raised bases, a contested centre plateau with rich Crystallite and small hills. Higher ground gives more sight and a little more range; ramps connect the levels, cliffs block ground units. 2 players."};
+ const DE={"MAPS.hoehen.name":"Höhen (Prototyp)","MAPS.hoehen.desc":"Prototyp-Testkarte für Geländehöhen: erhöhte Basen, ein umkämpftes Plateau in der Mitte mit reichem Kristallit und kleine Hügel. Höhere Lage gibt mehr Sicht und etwas mehr Reichweite; Rampen verbinden die Ebenen, Klippen blockieren Bodeneinheiten. 2 Spieler."};
+ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -7985,6 +8044,107 @@ function raffDockFree30(tx,ty,B){const L=dockSides30(tx,ty,B.w,B.h,false);if(!L.
   for(let j=0;j<along;j++){const x=dv[0]>0?tx+B.w+k:dv[0]<0?tx-1-k:tx+j,y=dv[1]>0?ty+B.h+k:dv[1]<0?ty-1-k:ty+j;if(!inb(x,y)||G.ter[idx(x,y)]!==0||G.occ[idx(x,y)])return false;}}
  return true;}
 
+// ===== H1 prototype (branch terrain-heights): terrain height levels – sim logic (data: data-heights-h1.js) =====
+// Deterministic: integer levels per tile built once at map build (pure arithmetic on the map data + symmetry, no rnd()); vision/targeting use
+// fixed iteration orders. Maps without MAPS[id].heights keep G.hgt = null and every hook below falls straight through to the old code.
+// G.hgt  Uint8Array  logic level per tile (ramp tiles = lower level, cliff tiles = upper level)
+// G.hk   Uint8Array  0 ground/plateau, 1 ramp, 2 cliff (cliff tiles also get G.ter = HGT.cliffTer -> blocking for ground units/buildings/ore)
+// G.hgVisT[team]  height-aware vision when fog is off (with fog on, G.visT itself is height-aware)
+// G.hgFlatT[team] vision ignoring heights (air units on the flight layer are seen by anyone whose sight circle covers them)
+// G.hgRev  attack reveals {sid,tm,x,y,r,t,life}: a shooter on higher ground is visible to the victim's team for HGT.revealDur s
+function hgTileAt(x,y){const tx=Math.floor(x),ty=Math.floor(y);return (tx<0||ty<0||tx>=MW||ty>=MH)?-1:idx(tx,ty);}
+function hgIsAir(e){return !!(e&&e.kind==='u'&&UT[e.type]&&UT[e.type].air);}
+function hgLvE(e){if(!G.hgt||!e)return 0;if(hgIsAir(e))return HGT.airLevel;const i=hgTileAt(e.x,e.y);return i<0?0:G.hgt[i];}
+function hgSeeLv(i){const h=G.hgt[i];return G.hk[i]===2&&h>0?h-1:h;}// cliff faces count as the level below (seen from the foot of the cliff)
+function hgSightB(u,lv){return hgIsAir(u)?0:HGT.sightBonus*Math.min(lv,HGT.maxLevel);}
+function hgDef(M){if(!M)return null;const H=hand18(M)?handLay24(M,(G.pl||[]).length||2):null;if(H&&H.heights)return {D:H.heights,sym:H.sym};if(M.heights&&(!hand18(M)||H))return {D:M.heights,sym:H?H.sym:2};return null;}
+function hgReachOk(L,R,T){const C=new Uint8Array(NT);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),lv=L[i];if(!lv)continue;let lo=99;for(let d=0;d<8;d++){const nx=x+DX[d],ny=y+DY[d];if(!inb(nx,ny))continue;const v=L[idx(nx,ny)];if(v<lo)lo=v;}if(lo<lv&&!(R[i]&&lo===lv-1))C[i]=1;}
+ const WK=(x,y)=>{if(!inb(x,y))return false;const i=idx(x,y);if(C[i])return false;if(walkT(x,y))return true;const q=G.occ[i]&&ent(G.occ[i]);return !!(q&&q.type==='bruecke');};
+ const st=(G.pl||[]).map(o=>G.startPos&&G.startPos[o]).filter(Boolean);if(!st.length)return true;
+ const near=(s)=>{for(let r=0;r<=10;r++)for(let y=s.y+2-r;y<=s.y+2+r;y++)for(let x=s.x+2-r;x<=s.x+2+r;x++)if(WK(x,y))return idx(x,y);return -1;};
+ const p0=near(st[0]);if(p0<0)return true;const seen=new Uint8Array(NT),q=[p0];seen[p0]=1;
+ for(let h=0;h<q.length;h++){const c=q[h],cx=c%MW,cy=(c/MW)|0;for(let d=0;d<8;d++){const nx=cx+DX[d],ny=cy+DY[d];if(!WK(nx,ny))continue;if(d>=4&&(!WK(cx+DX[d],cy)||!WK(cx,cy+DY[d])))continue;const ni=idx(nx,ny);if(!seen[ni]){seen[ni]=1;q.push(ni);}}}
+ for(const s of st){const k=near(s);if(k<0||!seen[k])return false;}
+ for(let i=0;i<NT;i++){if(C[i])continue;const x=i%MW,y=(i/MW)|0;
+  if(G.ore[i]>0&&!seen[i]){let ok=0;for(let d=0;d<8&&!ok;d++){const nx=x+DX[d],ny=y+DY[d];if(inb(nx,ny)&&seen[idx(nx,ny)])ok=1;}if(!ok)return false;}
+  if(L[i]>0&&!R[i]&&WK(x,y)&&!seen[i])return false;}
+ return true;}
+function hgBuild(M){const HD=hgDef(M),D=HD.D,S=MW/64,sym=HD.sym,T=G.ter;const stat={oreLost:0,bldHit:0,propsRm:0,water:0};
+ const f=(x,y)=>{let lv=0;for(const p of D.plateaus||[]){const dx=x+.5-p[0]*S,dy=y+.5-p[1]*S,r=p[2]*S;if(dx*dx+dy*dy<=r*r&&p[3]>lv)lv=p[3];}return Math.min(HGT.maxLevel,lv|0);};
+ const fr=(x,y)=>{for(const p of D.ramps||[]){const dx=x+.5-p[0]*S,dy=y+.5-p[1]*S,r=p[2]*S;if(dx*dx+dy*dy<=r*r)return 1;}return 0;};
+ const imgs=(x,y)=>sym===4?[[x,y],[y,MW-1-x],[MW-1-x,MH-1-y],[MH-1-y,x]]:[[x,y],[MW-1-x,MH-1-y]];// whole symmetry orbit -> exactly symmetric levels
+ const L=new Uint8Array(NT),R=new Uint8Array(NT);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let lv=0,rp=0;for(const [a,b] of imgs(x,y)){const v=f(a,b);if(v>lv)lv=v;if(!rp&&fr(a,b))rp=1;}const i=idx(x,y);L[i]=lv;R[i]=rp;}
+ // absorb: a building or crystallite tile touching a plateau is taken onto it with a 2-tile margin (edges never cut buildings or fields);
+ // pure function of the symmetric layout -> stays symmetric. Water is never raised. Off with heights.absorb:0.
+ if(D.absorb!==0){const nearLv=(x0,y0,x1,y1,m)=>{let lv=0;for(let y=y0-m;y<=y1+m;y++)for(let x=x0-m;x<=x1+m;x++)if(inb(x,y)&&L[idx(x,y)]>lv)lv=L[idx(x,y)];return lv;};
+  const raise=(x0,y0,x1,y1,lv)=>{let ch=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(!inb(x,y))continue;const i=idx(x,y);if(T[i]!==3&&L[i]<lv){L[i]=lv;ch=1;}}return ch;};
+  for(let it=0;it<10;it++){let ch=0;
+   for(const b of G.blds){if(b.dead||b.bridge)continue;const lv=nearLv(b.tx,b.ty,b.tx+b.w-1,b.ty+b.h-1,1);if(lv)ch|=raise(b.tx-2,b.ty-2,b.tx+b.w+1,b.ty+b.h+1,lv);}
+   for(let i=0;i<NT;i++){if(!G.ore[i])continue;const x=i%MW,y=(i/MW)|0;const l2=nearLv(x,y,x,y,2);if(l2)ch|=raise(x-2,y-2,x+2,y+2,l2);}
+   if(!ch)break;}}
+ // safety guard: dry-run the cliff set and flood-fill from start 0; if any start, crystallite field or plateau top would be cut off
+ // (layout squeezed at a small map size), this map size stays flat. Pure function of the layout -> deterministic in lockstep.
+ if(!hgReachOk(L,R,T)){G.hgStat={oreLost:0,bldHit:0,propsRm:0,water:0,flatFallback:1};return;}
+ const hg=new Uint8Array(NT),hk=new Uint8Array(NT);let maxLv=0;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),lv=L[i];hg[i]=lv;if(lv>maxLv)maxLv=lv;if(!lv)continue;let lo=99;
+  for(let d=0;d<8;d++){const nx=x+DX[d],ny=y+DY[d];if(!inb(nx,ny))continue;const v=L[idx(nx,ny)];if(v<lo)lo=v;}
+  if(lo>=lv)continue;
+  if(R[i]&&lo===lv-1){hk[i]=1;hg[i]=lv-1;if(T[i]!==3)T[i]=0;}
+  else{hk[i]=2;if(G.ore[i])stat.oreLost++;if(G.occ[i])stat.bldHit++;if(T[i]===3)stat.water++;T[i]=HGT.cliffTer;G.ore[i]=0;G.rich[i]=0;G.deco[i]=0;}}
+ G.hgt=hg;G.hk=hk;G.hgRev=[];G.hgMax=maxLv;G.hgStat=stat;
+ // buildings must stand on one level (no footprint across a plateau edge) - counted for the map checks
+ for(const b of G.blds){if(b.dead||b.bridge)continue;let lo=99,hi=-1;for(let y=b.ty;y<b.ty+b.h;y++)for(let x=b.tx;x<b.tx+b.w;x++){if(!inb(x,y))continue;const i=idx(x,y);if(hk[i])stat.bldHit++;lo=Math.min(lo,hg[i]);hi=Math.max(hi,hg[i]);}if(hi>lo)stat.bldHit++;}
+ const onCliff=p=>{const i=hgTileAt(p.x,p.y);return i>=0&&hk[i]===2;};
+ const np=G.props.length;G.props=G.props.filter(p=>!onCliff(p));stat.propsRm=np-G.props.length;G.doods=G.doods.filter(d=>!onCliff(d));
+ for(const w of G.wrecks.slice())if(onCliff(w)){G.byId.delete(w.id);G.wrecks.splice(G.wrecks.indexOf(w),1);}}
+{const _gm=genMap;genMap=function(seed){G.hgt=null;G.hk=null;G.hgRev=[];G.hgVisT=null;G.hgFlatT=null;G.hgMax=0;const r=_gm(seed);const M=MAPS[G.mapId];
+ if(hgDef(M))hgBuild(M);return r;};}
+// ---- vision: a source on level lv marks a tile only if the tile's sight level <= lv; reveals (scan, attack reveal) see every level ----
+function hgArr(k){let A=G[k];if(!A||A.length!==G.nTeams||A[0].length!==NT){A=G[k]=[];for(let t=0;t<G.nTeams;t++)A.push(new Uint8Array(NT));}return A;}
+{const _uf=updateFog;updateFog=function(){if(!G.hgt||FOG28.keep)return _uf();
+ const fog=!!G.opts.fog,HV=hgArr('hgVisT'),FL=hgArr('hgFlatT');
+ for(let tm=0;tm<G.nTeams;tm++){const V=fog?G.visT[tm]:HV[tm],A=FL[tm];
+  if(!fog)G.visT[tm].fill(1);G.expT[tm].fill(1);V.fill(0);A.fill(0);
+  const mark=(cx,cy,r,lv)=>{const r2=r*r;for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(MH-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(MW-1,Math.ceil(cx+r));x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2){const i=idx(x,y);A[i]=1;if(hgSeeLv(i)<=lv)V[i]=1;}}};
+  for(const u of G.units)if(TEAM(u.owner)===tm&&!u.inside&&!u.dead){const lv=hgLvE(u);mark(u.x,u.y,UT[u.type].sight+hgSightB(u,lv),lv);}
+  for(const r of G.reveals||[])if(TEAM(r.owner)===tm)mark(r.x,r.y,r.r,99);
+  for(const r of G.hgRev||[])if(r.tm===tm)mark(r.x,r.y,r.r,99);
+  for(const b of G.blds)if(TEAM(b.owner)===tm&&!b.dead)mark(b.x,b.y,BT[b.type].sight+Math.max(b.w,b.h)/2,hgLvE(b));}
+ fog28Mem();
+ const t=Math.max(0,TEAM(ME));G.vis=G.visT[t];G.exp=G.expT[t];};}
+// height-aware "seen" for targeting (works with fog on and off); air units: flat vision
+function hgSeenT(tm,e){if(tm<0||!G.hgt)return true;const air=hgIsAir(e),A=air?(G.hgFlatT&&G.hgFlatT[tm]):(G.opts.fog?G.visT[tm]:(G.hgVisT&&G.hgVisT[tm]));if(!A)return true;
+ if(e.kind==='b'){for(let y=e.ty;y<e.ty+e.h;y++)for(let x=e.tx;x<e.tx+e.w;x++)if(inb(x,y)&&A[idx(x,y)]===1)return true;return false;}
+ const i=hgTileAt(e.x,e.y);return i<0||A[i]===1;}
+{const _s=seenByT;seenByT=function(e,tm){if(G.hgt&&hgIsAir(e)&&TEAM(e.owner)!==tm&&G.hgFlatT&&G.opts.fog){const A=G.hgFlatT[tm];if(!A)return _s(e,tm);
+  return !e.inside&&A[idx(Math.floor(e.x),Math.floor(e.y))]===1&&!(UT[e.type].cloak&&!revealedT(e,tm));}return _s(e,tm);};}
+{const _a=aiSees;aiSees=function(o,e){if(G&&G.hgt&&G.opts.fog&&hgIsAir(e)&&G.hgFlatT){const tm=TEAM(o);if(tm>=0&&TEAM(e.owner)!==tm&&G.hgFlatT[tm])return !e.inside&&G.hgFlatT[tm][idx(Math.floor(e.x),Math.floor(e.y))]===1;}return _a(o,e);};}
+// ---- targeting: no auto target on higher ground that the shooter's team cannot see (copy of the sim-air-0.14 findTarget + height filter) ----
+{const _ft=findTarget;findTarget=function(src,w,range,owner){if(!G.hgt)return _ft(src,w,range,owner);
+ let best=null,bd=1e9;const conf=src.kind==='u'&&src.qfx&&src.qfx.k==='confuse'&&G.t<src.qfx.until;const ha=hitsAir(w);const sl=hgLvE(src),tm=isP(owner)?TEAM(owner):-1;
+ for(const t of G.units){if(t===src||t.dead||t.inside||(t.qfx&&t.qfx.k==='phase'&&G.t<t.qfx.until))continue;const air=UT[t.type].air;if(air?!ha:w.aaOnly)continue;
+  if(conf?t.owner!==owner:!hostile(owner,t.owner))continue;if(UT[t.type].cloak&&!revealed(t,owner))continue;if(UT[t.type].spy&&t.disg)continue;const d=Math.hypot(t.x-src.x,t.y-src.y);if(d>range||(w.min&&d<w.min))continue;
+  const tl=hgLvE(t);if(!air&&tm>=0&&tl>sl&&!hgSeenT(tm,t))continue;if(w._hgB!==undefined&&tl>=sl&&d>range-(w.rng-w._hgB))continue;
+  let k=VS[w.wh][armorOf(t)];if(ENERGY[w.wh]&&isRobo(t))k*=1.5;const sc=d-k*3;if(sc<bd){bd=sc;best=t;}}
+ if(!best&&!conf&&w.wh!=='claw'&&!w.aaOnly)for(const b of G.blds){if(!hostile(owner,b.owner)||!targetable(b,owner))continue;const d=distTo(src,b);if(d>range||(w.min&&d<w.min))continue;
+  const bl=hgLvE(b);if(tm>=0&&bl>sl&&!hgSeenT(tm,b))continue;if(w._hgB!==undefined&&bl>=sl&&d>range-(w.rng-w._hgB))continue;const sc=d+(BT[b.type].wall?6:0)+5;if(sc<bd){bd=sc;best=b;}}
+ return best;};}
+// ---- range: ground units above level 0 get +HGT.rangeBonus per level (capped) ONLY against targets on a lower level.
+// wpnOf has no target: the bonus copy is returned while the unit has no order target or its order target is lower; findTarget then only
+// accepts targets beyond the plain range (w._hgB) if they are lower. Buildings/turrets: no bonus. Cached weapon copy per unit.
+function hgOrderTgt(u){const o=u.o;if(!o||o.tid==null||(o.t!=='attack'&&o.t!=='aattack'))return null;const t=ent(o.tid);return t&&!t.dead?t:null;}
+{const _w=wpnOf;wpnOf=function(u){const w=_w(u);if(!w||!G||!G.hgt||!u||u.kind!=='u'||hgIsAir(u))return w;const ul=hgLvE(u),lv=Math.min(ul,HGT.rangeBonusCap);if(lv<=0)return w;
+ const ot=hgOrderTgt(u);if(ot&&(hgIsAir(ot)||hgLvE(ot)>=ul))return w;
+ const k=1+HGT.rangeBonus*lv,c=u._hgw;if(c&&c.b===w&&c.k===k&&c.r===w.rng)return c.w;const n=Object.assign({},w,{rng:w.rng*k,_hgB:w.rng});u._hgw={b:w,k,r:w.rng,w:n};return n;};}
+// ---- attack reveal: shooting down from higher ground reveals the shooter to the victim's team for a moment ----
+{const _f=fire;fire=function(src,w,t,owner,from,sec){const r=_f(src,w,t,owner,from,sec);
+ if(G.hgt&&src&&t&&t.kind&&src.kind&&src.kind!=='w'&&isP(t.owner)&&!hgIsAir(t)&&!hgIsAir(src)){const ls=hgLvE(src);if(ls>hgLvE(t)){const tm=TEAM(t.owner),R=G.hgRev||(G.hgRev=[]);let e=null;
+  for(const q of R)if(q.sid===src.id&&q.tm===tm){e=q;break;}if(e){e.x=src.x;e.y=src.y;e.t=0;}else R.push({sid:src.id,tm,x:src.x,y:src.y,r:HGT.revealR,t:0,life:HGT.revealDur});}}
+ return r;};}
+{const _tc=tickClouds;tickClouds=function(dt){_tc(dt);if(G.hgRev&&G.hgRev.length){for(const r of G.hgRev)r.t+=dt;G.hgRev=G.hgRev.filter(r=>r.t<r.life);}};}
+
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
 const AI_TECH_RESERVE=300;
@@ -8614,6 +8774,18 @@ function ai28Stats(o){const A=(G.ais||[]).find(a=>a.o===o);return A?Object.assig
  if(t===E.type){w*=E.mul;const cap=(en&&(en.robo>=E.roboMin||en.vehShare>E.vehShare))?E.capVsRobo:E.cap;if(sh>=cap)w*=E.capMul;}
  else if(tot>=AIMIX30.other.minArmy&&sh>AIMIX30.other.share)w*=AIMIX30.other.mul;
  return Math.max(.02,w);};}
+
+// ===== H1 (branch terrain-heights): AI on height maps =====
+// Ramps need nothing special (ground pathfinding already walks over ramp tiles and around cliffs). The army rally / gather point prefers
+// holding high ground a little: the nearest free plateau tile within AIH.rallyR of the normal rally point, if it is not further from home
+// than the normal point + AIH.homeSlack and is reachable on the ground from the base. Deterministic (fixed scan order, no rnd()).
+const AIH={rallyR:6,homeSlack:3};
+{const _r=aiRally;aiRally=function(A){const r=_r(A);if(!G.hgt)return r;const base=aiBase(A.o)||G.startPos[A.o];if(!base)return r;
+ const R=AIH.rallyR,cx=Math.floor(r.x),cy=Math.floor(r.y),rh=Math.hypot(r.x-base.x,r.y-base.y)+AIH.homeSlack;let best=null,bd=1e9;
+ for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){if(!inb(x,y))continue;const i=idx(x,y);if(G.hk[i]||G.hgt[i]<=0||G.occ[i]||G.ore[i]||!walkT(x,y))continue;
+  const d=Math.hypot(x+.5-r.x,y+.5-r.y);if(d>R||Math.hypot(x+.5-base.x,y+.5-base.y)>rh)continue;if(d<bd){bd=d;best=[x,y];}}
+ if(best){const p=findPath(Math.floor(base.x),Math.floor(base.y),best[0],best[1],best[0],best[1]),e=p[p.length-1];if(!e||Math.floor(e.x)!==best[0]||Math.floor(e.y)!==best[1])best=null;}
+ return best?{x:best[0]+.5,y:best[1]+.5}:r;};}
 
 // ===== Kunst: hochauflösende Voxel-Modelle für Einheiten, Gebäude, Neutrales =====
 const RS=2; // Back-Auflösung (für scharfen Zoom bis 2×)
@@ -11636,7 +11808,7 @@ function initMainMenu(){
  $('#mm-online').onclick=()=>$('#m-online').click();
  document.querySelectorAll('.m-back').forEach(b=>b.onclick=()=>menuShow('mainmenu'));
  // Karten & Größen (Daten aus MAPS / MAP_SIZES)
- const ms=$('#m-map'),mz=$('#m-size');const mapOpts=()=>{const a=ms.value||MAP_DEF,b=mz.value||SIZE_DEF;ms.innerHTML=Object.keys(MAPS).map(k=>`<option value="${k}"${k===a?' selected':''}>${MAPS[k].name}</option>`).join('');
+ const ms=$('#m-map'),mz=$('#m-size');const mapOpts=()=>{const a=ms.value||MAP_MENU,b=mz.value||SIZE_DEF;ms.innerHTML=Object.keys(MAPS).map(k=>`<option value="${k}"${k===a?' selected':''}>${MAPS[k].name}</option>`).join('');
  mz.innerHTML=Object.keys(MAP_SIZES).map(k=>`<option value="${k}"${k===b?' selected':''}>${MAP_SIZES[k].name} (${MAP_SIZES[k].n}×${MAP_SIZES[k].n})</option>`).join('');};mapOpts();
  const md=()=>{$('#m-mapd').textContent=MAPS[ms.value].desc+TX('ui.fuer_2_oder_4');};ms.onchange=md;md();onLang(()=>{mapOpts();md();});
  for(const f of ['mas','men']){const c=$('#cp-'+f);if(c)emblem(c.getContext('2d'),40,40,3.4,f);}
@@ -12275,7 +12447,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=20,/* dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev32',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=21,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev33',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -12407,7 +12579,7 @@ function showNetLost(why){const o=document.getElementById('netlost');if(!o)retur
 const LOBBY={tr:null,role:null,room:null,me:null,guests:new Map(),err:''};
 const lbEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lobbyDefaults(){const slots=[];for(let i=0;i<LOBBY_MAX;i++)slots.push({st:i===0?'open':i===1?'open':'closed',fac:'zufall',col:i,team:0,diff:'normal',pers:'zufall',ready:false});
- slots[0].who='host';return{map:MAP_DEF,size:SIZE_DEF,smode:'mittel',cred:'standard',speed:'normal',sw:true,fog:true,slots,chat:[],game:GAME_VER};}
+ slots[0].who='host';return{map:MAP_MENU,size:SIZE_DEF,smode:'mittel',cred:'standard',speed:'normal',sw:true,fog:true,slots,chat:[],game:GAME_VER};}
 function lobbyName(){const v=(document.getElementById('lb-name')||{}).value||'';return v.trim().slice(0,16)||TX('net.spieler_2');}
 const lbHuman=s=>s.st==='open'&&!!s.who,lbPlays=s=>lbHuman(s)||s.st==='ai';
 // ---- Verbindungsaufbau (Rückfallkette aus net.js) ----
@@ -13590,6 +13762,44 @@ function a3rDrawRemains(c){if(A3R.g!==G){A3R.g=G;A3R.rem=[];return;}if(!A3R.rem.
 // used by assets-3d-ground-0.16.js / life-0.16.js in the 3D art mode only.
 const A3D_G3={"tex":{"ash":"assets/3d/g3_ash.webp","ashpatch":"assets/3d/g3_ashpatch.webp","forest":"assets/3d/g3_forest.webp","dirt":"assets/3d/g3_dirt.webp","asphalt":"assets/3d/g3_asphalt.webp","water":"assets/3d/g3_water.webp"},"texPx":{"ash":128,"ashpatch":128,"forest":128,"dirt":128,"asphalt":128,"water":64},"dec":{"crater":{"url":"assets/3d/g3_crater.webp","n":3,"px":256},"rubble":{"url":"assets/3d/g3_rubble.webp","n":3,"px":256}},"sheets":{"l_fan":"assets/3d/l_fan.webp"},"meta":{"l_fan":{"frames":{"f0":[164,0,81,50,-41.0,-28.6],"f1":[0,0,81,51,-41.0,-29.6],"f2":[82,0,81,51,-41.0,-29.6],"f3":[246,0,81,50,-41.0,-28.6]},"res":4.0,"em":{}}},"life":{"fabrik":{"W":48,"hmax":32.07,"fan":[21.5,35.5,25.6],"smoke":[[34.5,30.5,32.07],[30.5,29.5,30.75]]},"kaserne":{"W":32,"hmax":22.06,"fan":[13.5,21.5,17.85],"smoke":[[19.5,21.5,22.06],[7.5,10.5,21.82]]},"kraft":{"W":32,"hmax":33.4,"fan":null,"smoke":[[9.5,7.5,33.4],[14.5,7.5,29.4]]},"robhalle":{"W":48,"hmax":38.88,"fan":[23.5,23.5,38.73],"smoke":[[29.5,23.5,38.88],[8.5,23.5,38.73]]},"schrott":{"W":64,"hmax":30.99,"fan":[31.5,32.5,30.99],"smoke":[[8.5,32.5,30.99],[4.5,31.5,30.99]]}}};
 
+// GENERATED by art/models/scripts/pack_biome.py - do not edit. dev33 biome ground textures (seamless, rendered top-down in Blender
+// by ground_p3.py with BIOME=1, self-made procedural); merged into A3D_G3 so the 3D ground compose can use them (palettes: data-biomes-dev33.js).
+const A3D_G3B={"tex":{"grass":"assets/3d/g3b_grass.webp","stone":"assets/3d/g3b_stone.webp","meadow":"assets/3d/g3b_meadow.webp","meadowwet":"assets/3d/g3b_meadowwet.webp","ochre":"assets/3d/g3b_ochre.webp","ochredust":"assets/3d/g3b_ochredust.webp","steppe":"assets/3d/g3b_steppe.webp","steppesoil":"assets/3d/g3b_steppesoil.webp","leaf":"assets/3d/g3b_leaf.webp","earth":"assets/3d/g3b_earth.webp","concrete":"assets/3d/g3b_concrete.webp","char":"assets/3d/g3b_char.webp","ashlight":"assets/3d/g3b_ashlight.webp","deadgrass":"assets/3d/g3b_deadgrass.webp","rust":"assets/3d/g3b_rust.webp"},"texPx":{"grass":128,"stone":128,"meadow":128,"meadowwet":128,"ochre":128,"ochredust":128,"steppe":128,"steppesoil":128,"leaf":128,"earth":128,"concrete":128,"char":128,"ashlight":128,"deadgrass":128,"rust":128}};
+if(typeof A3D_G3!=='undefined'){Object.assign(A3D_G3.tex,A3D_G3B.tex);Object.assign(A3D_G3.texPx,A3D_G3B.texPx);}
+
+// ===== dev33: biome ground looks per map (pure data; logic: assets-3d-ground-0.16.js, render-heights-art-h1.js) =====
+// Owner decision 12.12.2026: every map gets its own ground look, render only (no simulation state, NET_V unchanged).
+// base/patch: texture names (A3D_G3 / A3D_G3B); patchA: patch strength; shade: large dark blotches; layers: extra textures (t) or tints on
+// their own value-noise masks (s = noise scale per tile, seed, thr = threshold, k = edge sharpness, a = alpha); cold/tint: final overlay
+// (source-atop) or null; wet: bank tint; cliff: colour the height-art rock is shifted towards (null = rock as rendered).
+const BIOMES={
+ ash:   {base:'ash',patch:'ashpatch',patchA:1,shade:.42,cold:'rgba(20,30,48,.2)',wet:'rgba(28,22,16,.38)',cliff:null,
+         layers:[{t:'char',s:.05,seed:23,thr:.6,k:3.2,a:.85},{t:'ashlight',s:.042,seed:31,thr:.6,k:3,a:.75},{t:'deadgrass',s:.09,seed:41,thr:.63,k:4,a:.65},
+                 {t:'rust',s:.12,seed:53,thr:.74,k:5,a:.55},{tint:'rgba(26,36,42,.5)',s:.21,seed:59,thr:.8,k:8,a:1}]},
+ alpine:{base:'grass',patch:'stone',patchA:.55,shade:.24,cold:null,tint:null,wet:'rgba(24,30,20,.4)',cliff:'#8e8d86',
+         layers:[{t:'stone',s:.11,seed:61,thr:.7,k:4,a:.55},{t:'steppe',s:.07,seed:67,thr:.6,k:3,a:.45}]},
+ meadow:{base:'meadow',patch:'grass',patchA:.7,shade:.28,cold:null,tint:'rgba(36,44,40,.12)',wet:'rgba(26,30,16,.55)',cliff:'#7f7766',
+         layers:[{t:'meadowwet',s:.08,seed:71,thr:.62,k:3,a:.6},{t:'steppe',s:.06,seed:73,thr:.66,k:3,a:.35}]},
+ ochre: {base:'ochre',patch:'ochredust',patchA:.9,shade:.32,cold:null,tint:'rgba(52,40,36,.16)',wet:'rgba(40,24,14,.4)',cliff:'#9c6040',
+         layers:[{t:'earth',s:.07,seed:79,thr:.62,k:3,a:.45},{t:'rust',s:.12,seed:83,thr:.7,k:4,a:.5}]},
+ steppe:{base:'steppe',patch:'steppesoil',patchA:.9,shade:.32,cold:null,tint:'rgba(44,44,40,.1)',wet:'rgba(30,28,16,.4)',cliff:'#8d8467',
+         layers:[{t:'deadgrass',s:.08,seed:89,thr:.6,k:3,a:.5},{t:'stone',s:.12,seed:97,thr:.73,k:5,a:.5}]},
+ forest:{base:'forest',patch:'leaf',patchA:.7,shade:.42,cold:null,tint:null,wet:'rgba(24,22,14,.42)',cliff:'#6f6450',
+         layers:[{t:'dirt',s:.07,seed:101,thr:.64,k:3,a:.4},{t:'grass',s:.09,seed:103,thr:.62,k:3,a:.35}]},
+ earth: {base:'earth',patch:'dirt',patchA:.8,shade:.42,cold:'rgba(20,30,48,.1)',wet:'rgba(28,22,16,.38)',cliff:'#76695a',
+         layers:[{t:'stone',s:.09,seed:107,thr:.64,k:3,a:.4},{t:'char',s:.1,seed:109,thr:.72,k:4,a:.45}]},
+ urban: {base:'concrete',patch:'earth',patchA:.55,shade:.38,cold:'rgba(20,30,48,.1)',wet:'rgba(28,24,20,.38)',cliff:'#7f7d78',
+         layers:[{t:'asphalt',s:.06,seed:113,thr:.6,k:3,a:.6},{t:'grass',s:.13,seed:127,thr:.75,k:5,a:.4}]}
+};
+const BIOME_OF={asche:'ash',zufallskarte:'ash',paesse:'alpine',hoehen:'alpine',fluss:'meadow',krater:'ochre',kreuz:'steppe',wald:'forest',ruinen:'earth',
+ city_crossing:'urban',city_districts:'urban',city_quarters:'urban'};
+function biomeOf(){const id=(typeof G!=='undefined'&&G&&BIOME_OF[G.mapId])||(G&&G.ground==='wald'?'forest':'ash');return Object.assign({id},BIOMES[id]);}
+
+// GENERATED by art/models/scripts/pack_hg.py - do not edit. H1 phase 3 (dev33): terrain-height art (cliff faces, rock corner,
+// ramps + ramp side walls) rendered with the game iso camera at 2x by art/models/scripts/hg_p3.py (self-made, procedural); base + dark look.
+// frames: [x, y, w, h, ox, oy] in sheet px (2x); ox/oy = offset of the frame from its anchor (tile top centre / vertex / ramp base centre).
+const A3D_HG={"res":2,"sheets":{"base":"assets/3d/hg_base.webp","dark":"assets/3d/hg_dark.webp"},"frames":{"fL0":[0,0,71,73,-69,-2],"fL1":[73,0,71,73,-69,-2],"fL2":[146,0,71,73,-69,-2],"hL0":[219,0,71,55,-69,-2],"fR0":[292,0,77,73,-3,-2],"fR1":[371,0,80,73,-3,-2],"fR2":[453,0,80,73,-3,-2],"hR0":[535,0,73,54,-3,-2],"fS0":[610,0,130,45,-65,-2],"fS1":[742,0,130,45,-65,-2],"hS0":[874,0,130,27,-65,-2],"cO":[0,75,38,45,-8,-4],"r_px":[40,75,128,38,-64,-37],"r_nx":[170,75,128,100,-64,-68],"r_py":[300,75,128,38,-64,-37],"r_ny":[430,75,128,101,-64,-68],"w_px":[560,75,65,38,-64,-5],"w_nx":[627,75,65,68,-65,-36],"w_py":[694,75,65,37,-1,-5],"w_ny":[761,75,70,68,0,-36]},"framesDark":{"fL0":[0,0,72,73,-69,-2],"fL1":[74,0,72,73,-69,-2],"fL2":[148,0,72,73,-69,-2],"hL0":[222,0,72,55,-69,-2],"fR0":[296,0,77,73,-3,-2],"fR1":[375,0,80,73,-3,-2],"fR2":[457,0,80,73,-3,-2],"hR0":[539,0,73,54,-3,-2],"fS0":[614,0,130,46,-65,-3],"fS1":[746,0,130,46,-65,-3],"hS0":[878,0,130,28,-65,-3],"cO":[0,75,38,45,-8,-4],"r_px":[40,75,128,38,-64,-37],"r_nx":[170,75,128,100,-64,-68],"r_py":[300,75,128,38,-64,-37],"r_ny":[430,75,128,101,-64,-68],"w_px":[560,75,65,38,-64,-5],"w_nx":[627,75,65,68,-65,-36],"w_py":[694,75,65,38,-1,-5],"w_ny":[761,75,70,68,0,-36]}};
+
 // 0.16.0-dev15 (Phase 3 batch 3, PHASE3-PROP-INVENTORY F): dark 3D ground for the 3D art mode.
 // Replaces the pilot compose (a3dCompose) when the A3D_G3 sheets (assets-3d-ground.js) are decoded:
 //   base texture per map theme (asche -> ash, wald -> forest), patch texture on the noise mask (ashpatch / dirt), a dark
@@ -13598,7 +13808,8 @@ const A3D_G3={"tex":{"ash":"assets/3d/g3_ash.webp","ashpatch":"assets/3d/g3_ashp
 // Outside the map (bgPattern) the base texture continues with a dark overlay; the edge ring shade gets 2 extra soft rings.
 // The ground is still baked once (1x) plus lazily built 2x chunks, so the per-frame cost is unchanged; fog of war untouched.
 // Missing sheets: the pilot ground (dev2) stays.  Purely visual, no simulation state.
-const A3G={ready:false,req:false,base:()=>G.ground==='wald'?'forest':'ash',patch:()=>G.ground==='wald'?'dirt':'ashpatch',
+// dev33: base / patch texture, layers and overlays come from the map's biome (data-biomes-dev33.js); without it the dev15 look stays
+const A3G={ready:false,req:false,bio:()=>typeof biomeOf==='function'?biomeOf():null,base:()=>{const b=A3G.bio();return b?b.base:G.ground==='wald'?'forest':'ash';},patch:()=>{const b=A3G.bio();return b?b.patch:G.ground==='wald'?'dirt':'ashpatch';},
  dim:[.06,.07,.08,.1,.12,.14],rings:[0,4,10,18,26,36],cold:'rgba(20,30,48,.34)'};
 if(typeof A3D_G3!=='undefined'){for(const k in A3D_G3.tex)A3D_DATA.sheets['__g3_'+k]=A3D_G3.tex[k];
  for(const k in A3D_G3.dec)A3D_DATA.sheets['__g3d_'+k]=A3D_G3.dec[k].url;
@@ -13623,6 +13834,9 @@ function a3gInit(){const S=4,mw=MW*S,mh=MH*S,mk=()=>{const cv=mkCan(mw,mh);retur
   sid.data[o+3]=cl((n1-.45)*1.6)*150|0;                       // large dark blotches
   wid.data[o+3]=wa*255|0;eid.data[o+3]=cl((f-.16)*4)*255|0;fid.data[o+3]=cl((f-.32)*10)*(1-wa)*255|0;hid.data[o+3]=(wa*(1-cl((f-.6)*6)))*255|0;}
  for(const [cv,id] of [[pcv,pid],[scv,sid],[wcv,wid],[ecv,eid],[fcv,fid],[hcv,hid]])cv.getContext('2d').putImageData(id,0,0);
+ // dev33 biome layers: one value-noise mask each (kept off the water)
+ const bio=A3G.bio(),lay=[];if(bio)for(const Ly of bio.layers||[]){const [lcv,lid]=mk();for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const wx=(x+.5)/S,wy=(y+.5)/S,o=(y*mw+x)*4;
+  const n=_vn(wx*Ly.s,wy*Ly.s,Ly.seed)*.8+_vn(wx*Ly.s*3.1,wy*Ly.s*3.1,Ly.seed+7)*.2;lid.data[o+3]=cl((n-Ly.thr)*Ly.k)*(1-cl((fAt(wx,wy)-.2)*4))*255|0;}lcv.getContext('2d').putImageData(lid,0,0);lay.push(lcv);}
  // road graph: centre-to-centre links between road tiles (orthogonal; diagonal only where no orthogonal corner tile
  // is road), stroked into soft masks at 4 samples per tile -> continuous bands also for diagonal (screen-horizontal) roads
  const roads=[],decs=[],links=[],RT=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&G.deco[idx(x,y)]===3&&G.ter[idx(x,y)]!==3;
@@ -13640,7 +13854,7 @@ function a3gInit(){const S=4,mw=MW*S,mh=MH*S,mk=()=>{const cv=mkCan(mw,mh);retur
   for(const q of pos.values()){c.beginPath();c.arc(q[0],q[1],wd/2,0,7);c.fill();}return cv;};
  const rcv=strokeMask(.78),shcv=strokeMask(1.12);
  const pat={};for(const k in A3D_G3.tex){pat[k]=a3dSheet('__g3_'+k);if(!pat[k])return null;}
- return {g3:1,pat,S,mask:{patch:pcv,shade:scv,water:wcv,wet:ecv,foam:fcv,shallow:hcv,road:rcv,shoulder:shcv},roads,links,decs,layer:null};}
+ return {g3:1,pat,S,bio:bio&&bio.id,lay,mask:{patch:pcv,shade:scv,water:wcv,wet:ecv,foam:fcv,shallow:hcv,road:rcv,shoulder:shcv},roads,links,decs,layer:null};}
 {const _ci=a3dGroundInit;a3dGroundInit=function(){if(a3gActive()){const g=a3gInit();if(g)return g;A3G.ready=false;}return _ci();};}
 {const _cc=a3dCompose;a3dCompose=function(ctx2,k,ox,oy,w,h){const g=A3D.ground;if(!g||!g.g3)return _cc(ctx2,k,ox,oy,w,h);
  if(!g.layer||g.layer.width!==w||g.layer.height!==h)g.layer=mkCan(w,h);const L=g.layer.getContext('2d');
@@ -13655,7 +13869,10 @@ function a3gInit(){const S=4,mw=MW*S,mh=MH*S,mk=()=>{const cv=mkCan(mw,mh);retur
  ctx2.imageSmoothingEnabled=true;fill(ctx2,A3G.base());
  // second pass of the base texture, scaled + offset at half strength: breaks the 8-tile repeat and softens the cracks
  {const name=A3G.base(),px=A3D_G3.texPx[name]*1.37;iso(ctx2,px);ctx2.globalAlpha=.5;ctx2.fillStyle=ctx2.createPattern(g.pat[name],'repeat');ctx2.translate(px*.37,px*.61);ctx2.fillRect(-px,-px,(MW+2)*px,(MH+2)*px);ctx2.globalAlpha=1;}
- ctx2.globalAlpha=G.ground==='wald'?.6:1;masked(A3G.patch(),g.mask.patch);ctx2.globalAlpha=1;masked(null,g.mask.shade,'rgba(10,9,8,.55)');
+ const bio=A3G.bio();
+ ctx2.globalAlpha=bio?bio.patchA:G.ground==='wald'?.6:1;masked(A3G.patch(),g.mask.patch);ctx2.globalAlpha=1;
+ if(bio&&g.lay)(bio.layers||[]).forEach((Ly,i)=>{if(!g.lay[i])return;ctx2.globalAlpha=Ly.a;masked(Ly.tint?null:Ly.t,g.lay[i],Ly.tint||null);ctx2.globalAlpha=1;});
+ masked(null,g.mask.shade,'rgba(10,9,8,'+(bio?bio.shade:.55)+')');
  // roads: darker worn shoulder, asphalt band, faded dashed centre line along the road graph
  masked(null,g.mask.shoulder,'rgba(14,12,10,.32)');masked('asphalt',g.mask.road);
  iso(ctx2,1);ctx2.strokeStyle='rgba(206,198,176,.5)';ctx2.lineWidth=.06;ctx2.lineCap='butt';ctx2.setLineDash([.32,.26]);ctx2.beginPath();
@@ -13665,15 +13882,15 @@ function a3gInit(){const S=4,mw=MW*S,mh=MH*S,mk=()=>{const cv=mkCan(mw,mh);retur
  for(let i=0;i<g.decs.length;i+=3){const x=g.decs[i],y=g.decs[i+1];if(!inWin(x,y))continue;const kind=g.decs[i+2]===1?'crater':'rubble',D=A3D_G3.dec[kind],im=a3dSheet('__g3d_'+kind);if(!im)continue;
   const h=edgeHash(x,y),v=h%D.n,sz=kind==='crater'?1.3:1.15,px=D.px/sz;iso(ctx2,px);const cx=(x+.5)*px,cy=(y+.5)*px;
   ctx2.save();ctx2.translate(cx,cy);if((h>>>5)&1)ctx2.scale(-1,1);if((h>>>6)&1)ctx2.scale(1,-1);ctx2.drawImage(im,v*D.px,0,D.px,D.px,-D.px/2,-D.px/2,D.px,D.px);ctx2.restore();}
- masked(null,g.mask.wet,'rgba(28,22,16,.38)');masked(null,g.mask.foam,'rgba(176,182,172,.32)');
+ masked(null,g.mask.wet,bio?bio.wet:'rgba(28,22,16,.38)');masked(null,g.mask.foam,'rgba(176,182,172,.32)');
  masked('water',g.mask.water);masked(null,g.mask.shallow,'rgba(70,104,100,.28)');ctx2.setTransform(1,0,0,1,0,0);
  // dev17: ash maps darker and colder to sit with the dark buildings (only existing pixels, so the area outside the map stays transparent)
- if(G.ground!=='wald'){ctx2.globalCompositeOperation='source-atop';ctx2.fillStyle=A3G.cold;ctx2.fillRect(0,0,w,h);ctx2.globalCompositeOperation='source-over';}};}
+ {const ov=bio?(bio.cold||bio.tint):(G.ground!=='wald'?A3G.cold:null);if(ov){ctx2.globalCompositeOperation='source-atop';ctx2.fillStyle=ov;ctx2.fillRect(0,0,w,h);ctx2.globalCompositeOperation='source-over';}}};}
 // outside the map: base texture continues (darker) instead of the flat iso pattern. The iso-projected texture repeats on a
 // 512 x 256 screen rectangle (8 x 8 tiles), so it is baked once into a plain pattern tile (cheap per frame, like bgPattern).
-function a3gOutTile(){const name=A3G.base();if(A3G.outT&&A3G.outT.k===name+G.ground)return A3G.outT.cv;const px=A3D_G3.texPx[name],q=1/px,cv=mkCan(512,256),c=cv.getContext('2d');
+function a3gOutTile(){const name=A3G.base(),bio=A3G.bio(),ov=bio?(bio.cold||bio.tint):(G.ground!=='wald'?A3G.cold:null);if(A3G.outT&&A3G.outT.k===name+G.ground+(bio&&bio.id))return A3G.outT.cv;const px=A3D_G3.texPx[name],q=1/px,cv=mkCan(512,256),c=cv.getContext('2d');
  c.setTransform(32*q,16*q,-32*q,16*q,256,-128);c.fillStyle=c.createPattern(A3D.ground.pat[name],'repeat');c.fillRect(-8*px,-8*px,32*px,32*px);
- c.setTransform(1,0,0,1,0,0);c.fillStyle='rgba(6,7,9,.28)';c.fillRect(0,0,512,256);if(G.ground!=='wald'){c.fillStyle=A3G.cold;c.fillRect(0,0,512,256);}A3G.outT={k:name+G.ground,cv};A3G.pat=null;return cv;}
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='rgba(6,7,9,.28)';c.fillRect(0,0,512,256);if(ov){c.fillStyle=ov;c.fillRect(0,0,512,256);}A3G.outT={k:name+G.ground+(bio&&bio.id),cv};A3G.pat=null;return cv;}
 {const _do=drawOutside;drawOutside=function(c){if(!a3gActive()||!A3D.g1||!A3D.ground||!A3D.ground.g3)return _do(c);
  const Z=G.zoom,cv=a3gOutTile();c.save();c.setTransform(Z,0,0,Z,-G.cam.x*Z,-G.cam.y*Z);c.translate(OX,0);c.fillStyle=A3G.pat||(A3G.pat=c.createPattern(cv,'repeat'));
  c.fillRect(G.cam.x-OX-64,G.cam.y-64,VW/Z+128,VH/Z+128);c.restore();a3dGround(c);};}
@@ -14980,6 +15197,140 @@ if(typeof document!=='undefined'){
   document.body.appendChild(b);document.body.appendChild(P);};
  if(document.body)init();else document.addEventListener('DOMContentLoaded',init);}
 if(typeof window!=='undefined')window.__SND={play:sndpPlay,cfg:SNDP.cfg,state:()=>({ready:SNDP.ready,ctx:SNDP.ctx&&SNDP.ctx.state,bufs:Object.keys(SNDP.buf).length,voices:Object.fromEntries(Object.entries(SNDP.voices).map(([k,v])=>[k,v.length]))}),unlock:sndpUnlock,set:(k,v)=>{SNDP.cfg[k]=v;sndpApply();sndpSave();}};
+
+// ===== H1 prototype (branch terrain-heights): terrain heights – look (render only, placeholder quality, self-made, no assets) =====
+// Raised blocks per height component (plateau tops, cliff faces, ramps with chevrons), baked once per map into small canvases (one per
+// connected component, not one map-sized canvas). Everything drawn through w2s (units, buildings, crystallite, fx, fog, hp bars, air shadows)
+// is lifted by the terrain level; s2w is inverted against the lifted surface so clicks land on the plateau tile under the cursor.
+const HGR={key:null,parts:[]};
+function hgVisLift(x,y){if(!G||!G.hgt)return 0;const i=hgTileAt(x,y);if(i<0)return 0;return G.hk[i]===1?G.hgt[i]+HGT.rampLift:G.hgt[i];}
+function hgTileLift(tx,ty){if(tx<0||ty<0||tx>=MW||ty>=MH)return 0;const i=idx(tx,ty);return G.hk[i]===1?G.hgt[i]+HGT.rampLift:G.hgt[i];}
+function hgHash(x,y){let h=(x*73856093^y*19349663)>>>0;h=(h^(h>>>13))*1274126177>>>0;return ((h^(h>>>16))>>>0)%1000/1000;}
+function hgBake(){HGR.parts=[];HGR.key=G.hgt;const seen=new Uint8Array(NT),P=HGT.liftPx;
+ for(let s=0;s<NT;s++){if(seen[s]||hgTileLift(s%MW,(s/MW)|0)<=0)continue;// flood fill one component (8-connected)
+  const st=[s],T=[];seen[s]=1;while(st.length){const c=st.pop();T.push(c);const cx=c%MW,cy=(c/MW)|0;for(let d=0;d<8;d++){const nx=cx+DX[d],ny=cy+DY[d];if(!inb(nx,ny))continue;const ni=idx(nx,ny);if(seen[ni]||hgTileLift(nx,ny)<=0)continue;seen[ni]=1;st.push(ni);}}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const c of T){const tx=c%MW,ty=(c/MW)|0,sx=isoX(tx+.5,ty+.5),sy=isoY(tx+.5,ty+.5),L=hgTileLift(tx,ty)*P;x0=Math.min(x0,sx-34);x1=Math.max(x1,sx+34);y0=Math.min(y0,sy-18-L);y1=Math.max(y1,sy+18);}
+  const cv=mkCan(Math.ceil(x1-x0),Math.ceil(y1-y0)),g=cv.getContext('2d');g.translate(-x0,-y0);g.lineJoin='round';
+  T.sort((a,b)=>((a%MW)+((a/MW)|0))-((b%MW)+((b/MW)|0))||a-b);// back to front
+  for(const c of T){const tx=c%MW,ty=(c/MW)|0,k=G.hk[c],lv=hgTileLift(tx,ty),L=lv*P,sx=isoX(tx+.5,ty+.5),sy=isoY(tx+.5,ty+.5)-L,v=hgHash(tx,ty);
+   const lL=hgTileLift(tx,ty+1),lR=hgTileLift(tx+1,ty);
+   // side faces (down to the neighbour in front)
+   if(lL<lv){const h=(lv-lL)*P;g.beginPath();g.moveTo(sx-32.6,sy);g.lineTo(sx,sy+16.6);g.lineTo(sx,sy+16.6+h);g.lineTo(sx-32.6,sy+h);g.closePath();g.fillStyle=k===2?'#4a433b':'#5a5246';g.fill();
+    g.strokeStyle='rgba(20,16,12,.35)';g.lineWidth=1;for(let q=1;q<h/5;q++){g.beginPath();g.moveTo(sx-30,sy+q*5+2);g.lineTo(sx-2,sy+16+q*5);g.stroke();}}
+   if(lR<lv){const h=(lv-lR)*P;g.beginPath();g.moveTo(sx,sy+16.6);g.lineTo(sx+32.6,sy);g.lineTo(sx+32.6,sy+h);g.lineTo(sx,sy+16.6+h);g.closePath();g.fillStyle=k===2?'#332e29':'#433d35';g.fill();
+    g.strokeStyle='rgba(10,8,6,.35)';g.lineWidth=1;for(let q=1;q<h/5;q++){g.beginPath();g.moveTo(sx+2,sy+16+q*5);g.lineTo(sx+30,sy+q*5+2);g.stroke();}}
+   // top
+   diamond(g,sx,sy,32.6,16.6);
+   if(k===2){g.fillStyle='rgb('+(62+v*12|0)+','+(57+v*10|0)+','+(50+v*8|0)+')';g.fill();g.fillStyle='rgba(30,26,22,.35)';for(let q=0;q<4;q++){const ox=((v*97*(q+1))%36)-18,oy=((v*53*(q+2))%14)-7;g.fillRect(sx+ox,sy+oy,5+q%3,3);}}
+   else if(k===1){g.fillStyle='rgb('+(102+v*10|0)+','+(96+v*9|0)+','+(84+v*8|0)+')';g.fill();
+    // chevrons pointing up-slope (towards the higher neighbour)
+    let ux=0,uy=0;for(let d=0;d<4;d++){const nx=tx+DX[d],ny=ty+DY[d];if(hgTileLift(nx,ny)>lv){ux+=DX[d];uy+=DY[d];}}
+    if(ux||uy){const ax=(isoX(tx+.5+ux,ty+.5+uy)-isoX(tx+.5,ty+.5)),ay=(isoY(tx+.5+ux,ty+.5+uy)-isoY(tx+.5,ty+.5)),al=Math.hypot(ax,ay)||1,dx=ax/al,dy=ay/al,px=-dy,py=dx;
+     g.strokeStyle='rgba(235,225,190,.45)';g.lineWidth=2;for(let q=-1;q<=1;q++){const cx=sx+dx*q*7,cy=sy+dy*q*3.5;g.beginPath();g.moveTo(cx-px*9-dx*4,cy-py*4.5-dy*2);g.lineTo(cx,cy);g.lineTo(cx+px*9-dx*4,cy+py*4.5-dy*2);g.stroke();}}}
+   else{const b=lv>=2?14:0;g.fillStyle='rgb('+(96+b+v*16|0)+','+(92+b+v*14|0)+','+(80+b+v*12|0)+')';g.fill();
+    if(v>.72){g.fillStyle='rgba(40,34,28,.45)';g.fillRect(sx-8+v*10,sy-2,3,2);}}
+   // light rim on edges that drop away
+   g.strokeStyle='rgba(225,215,180,.55)';g.lineWidth=1.2;
+   if(lL<lv){g.beginPath();g.moveTo(sx-32.6,sy);g.lineTo(sx,sy+16.6);g.stroke();}
+   if(lR<lv){g.beginPath();g.moveTo(sx,sy+16.6);g.lineTo(sx+32.6,sy);g.stroke();}}
+  HGR.parts.push({cv,x0,y0});}}
+function hgDrawOverlay(c){if(!G||!G.hgt)return;if(HGR.key!==G.hgt)hgBake();const Z=G.zoom;
+ for(const p of HGR.parts){const x=(p.x0-G.cam.x)*Z,y=(p.y0-G.cam.y)*Z,w=p.cv.width*Z,h=p.cv.height*Z;if(x>VW||y>VH||x+w<0||y+h<0)continue;c.drawImage(p.cv,x,y,w,h);}}
+// classic / neon pop: baked into the terrain canvas (so build-area and range overlays stay on top); 3D ground: drawn right after the 3D ground
+{const _bt=bakeTerrain;bakeTerrain=function(){const r=_bt();if(G&&G.hgt&&terrCv){hgBake();const c=terrCv.getContext('2d');for(const p of HGR.parts)c.drawImage(p.cv,p.x0,p.y0);}return r;};}
+{const _d=drawOutside;drawOutside=function(c){_d(c);if(G&&G.hgt&&typeof a3dOn==='function'&&a3dOn()&&A3D.g1)hgDrawOverlay(c);};}
+{const _w=w2s;w2s=function(x,y,z){if(!G||!G.hgt)return _w(x,y,z);return _w(x,y,(z||0)+hgVisLift(x,y)*HGT.liftPx);};}
+{const _s=s2w;s2w=function(sx,sy){if(!G||!G.hgt||!G.hgMax)return _s(sx,sy);const Z=G.zoom;
+ for(let L=G.hgMax+HGT.rampLift;L>0;L-=HGT.rampLift){const p=_s(sx,sy+L*HGT.liftPx*Z);if(Math.abs(hgVisLift(p[0],p[1])-L)<1e-6)return p;}return _s(sx,sy);};}
+
+// ===== H1 phase 3 (dev33): terrain-height art in the 3D art mode (render only) =====
+// Pieces from A3D_HG (assets-3d-heights.js, rendered in Blender by art/models/scripts/hg_p3.py, base + dark look): cliff faces (3 variants per
+// side, half-height faces next to ramps), a rock column on convex corners, ramp surfaces in 4 directions + their visible side wall; inner
+// corners get a soft AO blob. Auto-tiling reads only G.hgt/G.hk (data/logic untouched). Plateau tops are the map's own 3D ground (a3dCompose)
+// lifted by the level, so every map theme matches automatically; a light rim marks every drop edge. Baked once per map/look at 2x into one
+// canvas per height component. Missing sheet / other art modes: the placeholder renderer (render-heights-h1.js) stays.
+const HGA={k:2,look:()=>typeof KSTYLE!=='undefined'&&KSTYLE.id==='dark'?'dark':'base',
+ rim:{base:'rgba(255,238,196,.75)',dark:'rgba(214,226,240,.6)'},edge:{base:'rgba(36,18,44,.55)',dark:'rgba(8,8,10,.6)'},topTint:{base:'rgba(255,236,200,.09)',dark:'rgba(220,230,255,.06)'},shadow:{base:'rgba(20,8,30,.55)',dark:'rgba(0,0,0,.6)'}};
+if(typeof A3D_HG!=='undefined'&&typeof A3D_DATA!=='undefined')for(const l in A3D_HG.sheets)A3D_DATA.sheets['__hg_'+l]=A3D_HG.sheets[l];
+function hgaSheet(){if(typeof A3D_HG==='undefined'||typeof a3dOn!=='function'||!a3dOn()||!A3D.g1||!A3D.ground)return null;return a3dSheet('__hg_'+HGA.look());}
+function hgaSig(){const s=hgaSheet();return s?'art|'+HGA.look():'ph';}
+// dev33: rock pieces shifted towards the biome's cliff colour (luminance of the Blender render kept, 'color' blend), cached per sheet + colour
+function hgaTint(sheet){const b=typeof biomeOf==='function'?biomeOf():null;if(!b||!b.cliff)return sheet;const key=sheet.src+b.cliff;if(HGA.tc&&HGA.tc.key===key)return HGA.tc.cv;
+ const cv=mkCan(sheet.naturalWidth||sheet.width,sheet.naturalHeight||sheet.height),c=cv.getContext('2d');c.drawImage(sheet,0,0);c.globalCompositeOperation='color';c.globalAlpha=.7;c.fillStyle=b.cliff;c.fillRect(0,0,cv.width,cv.height);
+ c.globalAlpha=1;c.globalCompositeOperation='destination-in';c.drawImage(sheet,0,0);HGA.tc={key,cv};return cv;}
+function hgaBake(sheet){sheet=hgaTint(sheet);HGR.parts=[];HGR.key=G.hgt;HGR.sig=hgaSig();const look=HGA.look(),FR=look==='dark'&&A3D_HG.framesDark?A3D_HG.framesDark:A3D_HG.frames,K=HGA.k,P=HGT.liftPx,seen=new Uint8Array(NT);
+ const put=(g,n,ax,ay)=>{const f=FR[n];if(!f)return;g.drawImage(sheet,f[0],f[1],f[2],f[3],ax+f[4]/2,ay+f[5]/2,f[2]/2,f[3]/2);};
+ const L=hgTileLift;
+ for(let s=0;s<NT;s++){if(seen[s]||L(s%MW,(s/MW)|0)<=0)continue;
+  const st=[s],T=[];seen[s]=1;while(st.length){const c=st.pop();T.push(c);const cx=c%MW,cy=(c/MW)|0;for(let d=0;d<8;d++){const nx=cx+DX[d],ny=cy+DY[d];if(!inb(nx,ny))continue;const ni=idx(nx,ny);if(seen[ni]||L(nx,ny)<=0)continue;seen[ni]=1;st.push(ni);}}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,lvs=new Set();for(const c of T){const tx=c%MW,ty=(c/MW)|0,sx=isoX(tx+.5,ty+.5),sy=isoY(tx+.5,ty+.5),l=L(tx,ty);lvs.add(G.hgt[c]);x0=Math.min(x0,sx-44);x1=Math.max(x1,sx+44);y0=Math.min(y0,sy-24-l*P);y1=Math.max(y1,sy+40);}
+  x0=Math.floor(x0);y0=Math.floor(y0);const w=Math.ceil(x1-x0),h=Math.ceil(y1-y0);
+  const cv=mkCan(w*K,h*K),g=cv.getContext('2d');g.imageSmoothingEnabled=true;
+  // lifted ground per level (the map's own 3D ground under the plateau, moved up by the level)
+  const top={};for(const lv of lvs){const t=mkCan(w*K,h*K);a3dCompose(t.getContext('2d'),K,x0,y0+lv*P,w*K,h*K);A3D.ground.layer=null;top[lv]=t;}
+  g.setTransform(K,0,0,K,-x0*K,-y0*K);
+  const V=(x,y,lift)=>[isoX(x,y),isoY(x,y)-lift*P];
+  T.sort((a,b)=>((a%MW)+((a/MW)|0))-((b%MW)+((b/MW)|0))||a-b);
+  const rimL=[],low=(x,y,lv)=>L(x,y)<lv&&!(inb(x,y)&&G.hk[idx(x,y)]===1);
+  const clipPoly=(pts)=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let q=1;q<pts.length;q++)g.lineTo(pts[q][0],pts[q][1]);g.closePath();};
+  // drop shadow of the whole component on the lower ground (sun from the upper left): every (cut) top + ramp filled once with a blurred
+  // offset shadow; the tops drawn next cover the fill itself, so only the shadow outside the plateau stays (shadowBlur works in all browsers)
+  g.save();g.shadowColor=HGA.shadow[look];g.shadowBlur=10*K;g.shadowOffsetX=7*K;g.shadowOffsetY=9*K;g.fillStyle='#000';g.beginPath();
+  for(const c of T){const tx=c%MW,ty=(c/MW)|0,lv=L(tx,ty);const pt=[[tx,ty],[tx+1,ty],[tx+1,ty+1],[tx,ty+1]].map(([x,y])=>V(x,y,G.hk[c]===1?G.hgt[c]:lv));g.moveTo(pt[0][0],pt[0][1]);for(let q=1;q<4;q++)g.lineTo(pt[q][0],pt[q][1]);g.closePath();}
+  g.fill();g.restore();g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.beginPath();
+  for(const c of T){const tx=c%MW,ty=(c/MW)|0,lv=L(tx,ty);const pt=[[tx,ty],[tx+1,ty],[tx+1,ty+1],[tx,ty+1]].map(([x,y])=>V(x,y,G.hk[c]===1?G.hgt[c]:lv));g.moveTo(pt[0][0],pt[0][1]);for(let q=1;q<4;q++)g.lineTo(pt[q][0],pt[q][1]);g.closePath();}
+  g.fill();g.restore();
+  for(const c of T){const tx=c%MW,ty=(c/MW)|0,k=G.hk[c],lv=L(tx,ty),sx=isoX(tx+.5,ty+.5),sy0=isoY(tx+.5,ty+.5),sy=sy0-lv*P,v=hgHash(tx,ty);
+   if(k===1){// ramp: the map ground on a sloped tile (affine), lit/shaded by slope direction, Blender ramp detail as soft light, side wall
+    let ux=0,uy=0;for(let d=0;d<4;d++){const nx=tx+DX[d],ny=ty+DY[d];if(L(nx,ny)>lv){ux+=DX[d];uy+=DY[d];}}
+    const lb=G.hgt[c];let n=null;if(ux||uy){if(Math.abs(ux)>=Math.abs(uy)){n=ux>0?'px':'nx';ux=Math.sign(ux);uy=0;}else{n=uy>0?'py':'ny';uy=Math.sign(uy);ux=0;}}
+    const tt=(x,y)=>n?Math.max(0,Math.min(1,ux*(x-tx-.5)+uy*(y-ty-.5)+.5)):.5;
+    const pts=[[tx,ty],[tx+1,ty],[tx+1,ty+1],[tx,ty+1]].map(([x,y])=>V(x,y,lb+tt(x,y)));
+    // affine: ground point -> lifted by P*(lb+t); t is linear in screen coords
+    const cx=isoX(tx+.5,ty+.5),cy=isoY(tx+.5,ty+.5),ax=isoX(tx+1.5,ty+.5)-cx,ay=isoY(tx+1.5,ty+.5)-cy,bx=isoX(tx+.5,ty+1.5)-cx,by=isoY(tx+.5,ty+1.5)-cy;
+    const det=ax*by-ay*bx,al=(ux*by-uy*ay)/det,be=(uy*ax-ux*bx)/det,ga=.5-al*cx-be*cy;
+    const tp=top[lb];g.save();clipPoly(pts);g.clip();if(tp){g.transform(1,-P*al,0,1-P*be,0,-P*(lb+ga));g.drawImage(tp,x0,y0+lb*P,w,h);}g.restore();
+    if(n){g.save();clipPoly(pts);g.clip();g.globalCompositeOperation='soft-light';g.globalAlpha=.35;put(g,'r_'+n,sx,sy0-lb*P);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+     g.fillStyle=(n==='px'||n==='ny')?'rgba(255,240,210,.08)':'rgba(0,0,0,.08)';g.fill();
+     g.strokeStyle='rgba(20,14,10,.28)';g.lineWidth=1;for(const q of [.25,.5,.75]){const a=[],b=[];// tread lines across the slope
+      if(ux){const xx=tx+.5+(q-.5)*ux;a.push(xx,ty+.08);b.push(xx,ty+.92);}else{const yy=ty+.5+(q-.5)*uy;a.push(tx+.08,yy);b.push(tx+.92,yy);}
+      const A2=V(a[0],a[1],lb+tt(a[0],a[1])),B2=V(b[0],b[1],lb+tt(b[0],b[1]));g.beginPath();g.moveTo(A2[0],A2[1]);g.lineTo(B2[0],B2[1]);g.stroke();}
+     g.restore();const side=(n==='px'||n==='nx')?L(tx,ty+1):L(tx+1,ty);if(side<lv)put(g,'w_'+n,sx,sy0-lb*P);}
+    continue;}
+   const lx=low(tx-1,ty,lv),rx=low(tx+1,ty,lv),ly=low(tx,ty-1,lv),ry=low(tx,ty+1,lv);// -x, +x, -y, +y lower
+   const T_=V(tx,ty,lv),R_=V(tx+1,ty,lv),B_=V(tx+1,ty+1,lv),L_=V(tx,ty+1,lv);
+   let cut=null;const nlow=lx+rx+ly+ry;
+   if(nlow===2){if(rx&&ry)cut='front';else if(lx&&ry)cut='left';else if(rx&&ly)cut='right';else if(lx&&ly)cut='back';}
+   const poly=cut==='front'?[T_,R_,L_]:cut==='left'?[T_,R_,B_]:cut==='right'?[T_,B_,L_]:cut==='back'?[L_,R_,B_]:[T_,R_,B_,L_];
+   // top: lifted map ground clipped to the (cut) tile
+   const tp=top[G.hgt[c]];g.save();clipPoly(poly.map(p=>[p[0]+(p[0]-sx)*.02,p[1]+(p[1]-sy)*.02]));g.clip();if(tp)g.drawImage(tp,x0,y0-G.hgt[c]*P,w,h);g.fillStyle=HGA.topTint[look];g.fill();g.restore();
+   const face=(side,lowLv,ay)=>{let d=lv-lowLv,step=0;while(d>1e-6){const full=d>=1-1e-6;put(g,(full?'f':'h')+side+(full?(v*(side==='S'?2:3)|0)%(side==='S'?2:3):0),sx,ay+step);step+=(full?1:.5)*P;d-=full?1:.5;}};
+   if(cut==='front'){face('S',Math.min(L(tx+1,ty),L(tx,ty+1)),sy);rimL.push([L_[0],L_[1],R_[0],R_[1]]);}
+   else if(cut==='back')rimL.push([L_[0],L_[1],R_[0],R_[1]]);
+   else if(cut==='left'||cut==='right'){rimL.push([T_[0],T_[1],B_[0],B_[1]]);}
+   else{const lL=L(tx,ty+1),lR=L(tx+1,ty);
+    if((ry&&L(tx+1,ty+1)>=lv)||(rx&&L(tx+1,ty+1)>=lv)){const ax=sx,ay=sy0+16.6-Math.min(lL,lR)*P,gr=g.createRadialGradient(ax,ay,1,ax,ay,16);gr.addColorStop(0,'rgba(0,0,0,.38)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ax-16,ay-10,32,20);}
+    if(ry){face('L',lL,sy);rimL.push([L_[0],L_[1],B_[0],B_[1]]);}
+    if(rx){face('R',lR,sy);rimL.push([B_[0],B_[1],R_[0],R_[1]]);}
+    if(ry&&rx)put(g,'cO',B_[0],B_[1]);
+    if(lx&&!ly&&!ry)rimL.push([T_[0],T_[1],L_[0],L_[1]]);
+    if(ly&&!lx&&!rx)rimL.push([T_[0],T_[1],R_[0],R_[1]]);}}
+  // drop edges: dark contour under a light rim (readable at game zoom)
+  g.lineCap='round';for(const [a,b,c2,d] of rimL){g.strokeStyle=HGA.edge[look];g.lineWidth=2.2;g.beginPath();g.moveTo(a,b+1.2);g.lineTo(c2,d+1.2);g.stroke();g.strokeStyle=HGA.rim[look];g.lineWidth=1.3;g.beginPath();g.moveTo(a,b);g.lineTo(c2,d);g.stroke();}
+  HGR.parts.push({cv,x0,y0,k:K});}}
+{const _b=hgBake;hgBake=function(){const s=hgaSheet();if(s)return hgaBake(s);HGR.sig='ph';const r=_b();for(const p of HGR.parts)p.k=1;return r;};}
+hgDrawOverlay=function(c){if(!G||!G.hgt)return;if(HGR.key!==G.hgt||HGR.sig!==hgaSig())hgBake();const Z=G.zoom;
+ for(const p of HGR.parts){const k=p.k||1,x=(p.x0-G.cam.x)*Z,y=(p.y0-G.cam.y)*Z,w=p.cv.width/k*Z,h=p.cv.height/k*Z;if(x>VW||y>VH||x+w<0||y+h<0)continue;c.drawImage(p.cv,x,y,w,h);}};
+// 3D art mode: the terrain canvas stays free of height blocks (it is also the decal layer of the 3D ground compose)
+{const _bt=bakeTerrain;bakeTerrain=function(){if(G&&G.hgt&&typeof a3dOn==='function'&&a3dOn()){const h=G.hgt;G.hgt=null;let r;try{r=_bt();}finally{G.hgt=h;}HGR.key=null;return r;}return _bt();};}
+// Fog on height maps: one union path per fog colour (no double dimming where lifted tiles overlap the row behind),
+// and lifted tiles extend down over their cliff face, so a fogged plateau is dimmed as a whole block.
+{const _df=drawFog;drawFog=function(c){if(!G||!G.hgt||!G.opts.fog)return _df(c);const Z=G.zoom,w=33*Z,h=16.8*Z,dim=typeof FOG28!=='undefined'?FOG28.dim:FOG_EXP;
+ const pE=new Path2D(),pU=new Path2D();let nE=0,nU=0;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(G.vis[i]===1)continue;const[sx,sy]=w2s(x+.5,y+.5);if(!onScr(sx,sy,60))continue;
+  const L=hgVisLift(x+.5,y+.5)*HGT.liftPx*Z,p=G.exp[i]?pE:pU;if(G.exp[i])nE++;else nU++;
+  p.moveTo(sx,sy-h);p.lineTo(sx+w,sy);if(L>0)p.lineTo(sx+w,sy+L);p.lineTo(sx,sy+h+L);if(L>0)p.lineTo(sx-w,sy+L);p.lineTo(sx-w,sy);p.closePath();}
+ if(nE){c.fillStyle=dim;c.fill(pE);}if(nU){c.fillStyle='#08080a';c.fill(pU);}};}
 
 })();
 </script></body></html>
