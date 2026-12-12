@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev27</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev28</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -786,6 +786,21 @@ const GORE27={
  pal:{men:{cloth:'#58633f',pants:'#3d4332',skin:'#d3a587',hair:'#2a1d18'},sklave:{cloth:'#6a6b72',pants:'#4a4b52',skin:'#cdb6a4',hair:'#35302c'},
   rmas:{shell:'#e4dfd1',dark:'#3b3e48',neon:'#ff2a46'},rmen:{shell:'#7b8466',dark:'#34382c',neon:'#35d8ff'}},
  ink:'#190a14'
+};
+
+// ===== 0.16.0-dev28 data: half fog (StarCraft 2 style), ghost buildings, fog-limited AI =====
+// Owner decision 2026-12-12: whole terrain visible from the start, outside the current vision dimmed; enemy units only inside own sight;
+// enemy buildings stay as a greyed last-known snapshot until seen again; the AI only knows what its own units/buildings see (+ remembered buildings).
+// Logic: sim-fog-dev28-0.16.js (vision + memory, deterministic sim), ai-fog-dev28-0.16.js (AI perception + scouting); render: ui-fog-dev28-0.16.js.
+const FOG28={
+ dim:'rgba(0,0,0,.36)',          // tile overlay outside the current vision (render-only; replaces the old black shroud + explored tint)
+ ghostA:.72,                     // alpha of a remembered (ghost) building
+ ghostFilter:'grayscale(1) brightness(.78)', // canvas filter for ghosts where supported (Chromium / Firefox / WebKit 18+); otherwise alpha only
+ mini:{dim:'rgba(0,0,0,.5)',ghost:'#6c6c6c',ghostEdge:'#9a9a9a'}, // minimap: dim outside vision, ghost buildings grey
+ // snapshot = primitive fields of the building at the last sighting; these are never copied (sim-only / per-frame state)
+ skip:['fire','lastHit','cd','rep','_fx'],
+ ai:{reach:6,   // scout point counts as checked when the wave centroid is this close (tiles)
+     fieldMin:1500} // remaining ore for a field to be worth a scouting visit after all start positions were checked
 };
 
 // ===== Daten 0.14: Einnehmbare neutrale Kartengebäude (reine Daten). Logik: sim-neutral-0.14.js, Grafik: art-neutral-0.14.js =====
@@ -2276,7 +2291,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev28 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2328,7 +2343,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev27",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev28",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2336,7 +2351,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev27",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev28",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2715,7 +2730,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev27",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev28",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2784,7 +2799,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev27",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev28",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3176,7 +3191,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev28 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3228,7 +3243,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev27",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev28",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3236,7 +3251,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev27",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev28",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3615,7 +3630,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev27",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev28",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3684,7 +3699,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev27",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev28",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4076,7 +4091,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev28 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4128,7 +4143,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev27",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev28",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4136,7 +4151,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev27",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev28",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4515,7 +4530,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev27",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev28",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4584,7 +4599,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev27",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev28",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4976,7 +4991,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev27 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev28 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5028,7 +5043,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev27",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev28",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5036,7 +5051,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev27",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev28",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5415,7 +5430,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev27",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev28",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5484,7 +5499,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev27",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev28",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6679,7 +6694,7 @@ function tickUnit(u,dt){
  if(o.t==='abil'){const A=o.n===2?D.abil2:D.abil;if(!A||(o.n===2?u.abil2:u.abil)>0){u.o={t:'idle'};return;}if(Math.hypot(o.x-u.x,o.y-u.y)<=A.rng){useAbility(u,o.x,o.y,o.n);u.o={t:'idle'};return;}if(!u.path.length||G.t-u.rp>1.5)repath(u,o.x,o.y);stepMove(u,dt);return;}
  if(o.t==='throw'){const d=Math.hypot(o.x-u.x,o.y-u.y);if(d<=6){u.path=[];throwEMP(u,o.x,o.y);u.o={t:'idle'};return;}if(!u.path.length||G.t-u.rp>1.5)repath(u,o.x,o.y);stepMove(u,dt);return;}
  if(o.t==='attack'){const t=ent(o.tid);
-  if(!t||!targetable(t,u.owner)||t.owner===u.owner||allied(t.owner,u.owner)||!w||!canHit(w,t)||(G.fogP[u.owner]&&!seenByT(t,TEAM(u.owner)))){u.o=o.resume||{t:'idle'};u.path=[];if(u.o.t==='amove')repath(u,u.o.x,u.o.y);return;}
+  if(!t||!targetable(t,u.owner)||t.owner===u.owner||allied(t.owner,u.owner)||!w||!canHit(w,t)||(G.opts.fog&&isP(u.owner)&&!knownByT(t,TEAM(u.owner)))){u.o=o.resume||{t:'idle'};u.path=[];if(u.o.t==='amove')repath(u,u.o.x,u.o.y);return;}
   const d=distTo(u,t);if(d<=w.rng){u.path=[];aimFire(u,w,t,dt);return;}
   if(!o.forced&&!o.resume&&d>w.rng+4){u.o={t:'idle'};return;}
   if(!u.path.length||G.t-u.rp>1.2){repath(u,0,0,rectAround(t,Math.max(1,Math.floor(w.rng*.7))));if(wallBreak14(u,t,o,w))return;}
@@ -7725,6 +7740,43 @@ function layout20(){const C=CRYST20,R=mulberry(((G.opts.seed|0)^0x20c4157)>>>0),
 // Build them here (once, before the fields), and keep crystallite off bridge decks.
 layout15=function(){if(!G.wv)genBridges14(MAPS[G.mapId]||MAPS[MAP_DEF],MW/64);const r=layout20();for(let i=0;i<NT;i++)if(G.wv[i]){G.ore[i]=0;G.rich[i]=0;G.mix[i]=0;}return r;};
 
+// ===== 0.16.0-dev28 sim: half fog – vision for every team, whole map explored, building memory (ghosts), AI perception =====
+// Deterministic: runs inside the sim (updateFog every 8 ticks from step(), plus game start), only sim state, fixed iteration order, no rnd().
+// The local view (G.vis / G.exp pointers, dimming, ghost drawing) is render-only. Data: data-fog-dev28-0.16.js (FOG28).
+// G.fogMem[team] = {buildingId: snapshot} – remembered enemy buildings per team (part of the saved state).
+function bVisT(b,tm){const V=G.visT[tm];if(!V)return false;for(let y=b.ty;y<b.ty+b.h;y++)for(let x=b.tx;x<b.tx+b.w;x++)if(inb(x,y)&&V[idx(x,y)]===1)return true;return false;}
+function fog28Snap(b){const s={};for(const k in b){const v=b[k];if(v===null||typeof v==='number'||typeof v==='string'||typeof v==='boolean'){if(FOG28.skip.indexOf(k)<0)s[k]=v;}}s.seenT=G.t;return s;}
+function fog28Mem(){if(!G.opts.fog){G.fogMem=null;return;}if(!G.fogMem)G.fogMem=[];
+ for(let tm=0;tm<G.nTeams;tm++){const M=G.fogMem[tm]||(G.fogMem[tm]={});
+  for(const b of G.blds){if(b.dead||!isP(b.owner)||TEAM(b.owner)===tm)continue;if(bVisT(b,tm))M[b.id]=fog28Snap(b);}
+  for(const k of Object.keys(M)){const s=M[k],e=ent(+k);const gone=!e||e.dead||e.kind!=='b'||!isP(e.owner)||TEAM(e.owner)===tm;
+   if(gone&&bVisT(s,tm))delete M[k];}}}
+updateFog=function(){
+ if(FOG28.keep){const t=Math.max(0,TEAM(ME));G.vis=G.visT[t];G.exp=G.expT[t];return;}// load: keep the saved vision + memory (same state as an uninterrupted run)
+ for(let tm=0;tm<G.nTeams;tm++){const V=G.visT[tm],E=G.expT[tm];
+  if(!G.opts.fog){V.fill(1);E.fill(1);continue;}
+  V.fill(0);E.fill(1);// half fog: the terrain of the whole map is known from the start
+  const mark=(cx,cy,r)=>{const r2=r*r;for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(MH-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(MW-1,Math.ceil(cx+r));x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy<=r2)V[idx(x,y)]=1;}};
+  for(const u of G.units)if(TEAM(u.owner)===tm&&!u.inside&&!u.dead)mark(u.x,u.y,UT[u.type].sight);
+  for(const r of G.reveals||[])if(TEAM(r.owner)===tm)mark(r.x,r.y,r.r);
+  for(const b of G.blds)if(TEAM(b.owner)===tm&&!b.dead)mark(b.x,b.y,BT[b.type].sight+Math.max(b.w,b.h)/2);}
+ fog28Mem();
+ const t=Math.max(0,TEAM(ME));G.vis=G.visT[t];G.exp=G.expT[t];};
+// seen = currently visible. Units: inside the team's vision (cloak rules unchanged). Player buildings: any footprint tile visible.
+// Neutral map buildings (ruins, bridges, ...) and wrecks are map features and always visible.
+seenByT=function(e,tm){if(TEAM(e.owner)===tm)return true;const V=G.visT[tm];if(!V)return true;
+ if(e.kind==='u')return !e.inside&&V[idx(Math.floor(e.x),Math.floor(e.y))]===1&&!(UT[e.type].cloak&&!revealedT(e,tm));
+ if(e.kind==='w'||!isP(e.owner))return true;return bVisT(e,tm);};
+// known = seen, or (buildings) remembered by the team – valid attack target / AI knowledge
+function knownByT(e,tm){if(seenByT(e,tm))return true;return e.kind==='b'&&!!(G.fogMem&&G.fogMem[tm]&&G.fogMem[tm][e.id]);}
+function fog28Ghost(tm,id){return G.fogMem&&G.fogMem[tm]?G.fogMem[tm][id]||null:null;}
+// ---- AI perception: the AI of owner o knows own/allied things, enemy units its team sees (tile vision; cloak/spy rules stay with the old checks and targetable()),
+// enemy buildings its team sees or remembers. Pseudo targets (scout points, no kind) are always "known".
+function aiSees(o,e){if(!G||!G.opts.fog||!e||!e.kind)return true;const tm=TEAM(o);if(tm<0||TEAM(e.owner)===tm)return true;const V=G.visT[tm];if(!V)return true;
+ if(e.kind==='u')return !e.inside&&V[idx(Math.floor(e.x),Math.floor(e.y))]===1;
+ if(e.kind==='b')return !isP(e.owner)||bVisT(e,tm)||!!fog28Ghost(tm,e.id);return true;}
+function aiFoeSeen(o,e){return hostile(o,e.owner)&&aiSees(o,e);}
+
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
 const AI_TECH_RESERVE=300;
@@ -7752,7 +7804,7 @@ function aiBuiltVr(o){const s=new Set();const built=G.stats.built[o]||{};for(con
  return s;}
 
 function aiEnemyProf(o){let inf=0,veh=0,robo=0;
- for(const u of G.units){if(!hostile(o,u.owner)||u.dead)continue;const D=UT[u.type];if(!D||D.harv||D.haul||D.builder||!wpnOf(u))continue;if(D.robo||D.arm==='cy')robo++;if(D.cat==='veh')veh++;else inf++;}
+ for(const u of G.units){if(!aiFoeSeen(o,u)||u.dead)continue;const D=UT[u.type];if(!D||D.harv||D.haul||D.builder||!wpnOf(u))continue;if(D.robo||D.arm==='cy')robo++;if(D.cat==='veh')veh++;else inf++;}
  const n=Math.max(1,inf+veh);return {inf,veh,robo,vehShare:veh/n,infShare:inf/n};}
 function aiIsPeak(t){return t==='moloch'||t==='bollwerk'||t==='primus'||t==='mara'||t==='festung'||t==='schwebe'||t==='kpz'||t==='bautitan';}
 function aiUnitWeight(t,o,f,en,nOwn){let w=1;const rich=G.cred[o]>=2800;const loaded=G.cred[o]>=costOf(t,o)+800;
@@ -7826,8 +7878,8 @@ function aiFindSpot(type,o){const B=BT[type],base=aiBase(o);if(!base)return null
   if(sc<bs){bs=sc;best=[tx,ty];}}
  return best;}
 // 0.14: tickAI → ai-0.14.js (alter Denk-Schritt in src-0.13-final/ai.js)
-function aiNearFoe(o,u){let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!hostile(o,b.owner)||BT[b.type].ruin||!targetable(b,o))continue;const d=Math.hypot(b.x-u.x,b.y-u.y)+(BT[b.type].wall?8:0);if(d<bd){bd=d;best=b;}}
- if(!best)for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner))continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<bd){bd=d;best=e;}}return best;}
+function aiNearFoe(o,u){let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!aiFoeSeen(o,b)||BT[b.type].ruin||!targetable(b,o))continue;const d=Math.hypot(b.x-u.x,b.y-u.y)+(BT[b.type].wall?8:0);if(d<bd){bd=d;best=b;}}
+ if(!best)for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e))continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<bd){bd=d;best=e;}}return best;}
 // 0.10: Mobiler Bauhof der KI (Widerstand): aufbauen, verlorenen Bauhof ersetzen, später einen zweiten an freiem Kristallit aufbauen
 function aiYard(A,o,my,counts){aiYardUse(o,my);const isY=t=>{const D=UT[t];return !!(D&&D.deploy&&D.deploy.yard);};
  const mob=my.filter(u=>isY(u.type)),FQ=queueOf(o,'fabrik'),SQ=queueOf(o,'schrott'),inQ=FQ.q.filter(isY).length+SQ.q.filter(isY).length;
@@ -7893,7 +7945,7 @@ function aiYardUse(o,my){const Y=G.blds.filter(b=>b.owner===o&&isYard(b));if(!Y.
 // ===== 0.11: KI-Chamäleon – gelegentlich einen Spion bauen und auf Superwaffe/Raffinerie/Kraftwerk ansetzen =====
 function aiSpy(A,o,my,counts){const spies=my.filter(u=>UT[u.type].spy);
  if(!spies.length&&counts.robhalle&&counts.labor&&G.t>300&&G.t>=(A.spyT||0)&&G.cred[o]>=costOf('chamaeleon',o)+200&&canProduce(o,'chamaeleon')&&!queueOf(o,'robhalle').q.includes('chamaeleon')){if(startProd(o,'chamaeleon'))A.spyT=G.t+240;}
- for(const u of spies){if(u.o.t==='infil')continue;let best=null,bs=1e9;for(const b of G.blds){if(b.dead||b.built<1||b.owner===2||!hostile(o,b.owner))continue;const pr=b.type==='superw'?0:(b.type==='raff'||b.type==='bohrer')?40:b.type==='kraft'?60:b.type==='radar'?80:-1;if(pr<0)continue;const sc=pr+distTo(u,b);if(sc<bs){bs=sc;best=b;}}
+ for(const u of spies){if(u.o.t==='infil')continue;let best=null,bs=1e9;for(const b of G.blds){if(b.dead||b.built<1||b.owner===2||!aiFoeSeen(o,b))continue;const pr=b.type==='superw'?0:(b.type==='raff'||b.type==='bohrer')?40:b.type==='kraft'?60:b.type==='radar'?80:-1;if(pr<0)continue;const sc=pr+distTo(u,b);if(sc<bs){bs=sc;best=b;}}
   if(best){u.o={t:'infil',tid:best.id};u.path=[];}}}
 
 // ===== KI 0.14: Umbau – Persönlichkeit + Schwierigkeit aus data-ai-0.14.js, Basisplanung mit Zonen/Abständen, Makro mit skalierender Produktion,
@@ -8002,7 +8054,7 @@ function aiWants(A,cnt,done,f,armyN){const o=A.o,P=A.P,D=A.D,W=[];const pw=G.pw[
   if(nd<tgt){const L=AI_DEFB[f];let pick=null;for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.need&&!done[q.need])continue;if(q.t==='sing'&&nd%3!==2)continue;if(q.max&&(cnt[q.t]||0)>=q.max)continue;if(q.mod&&nd%q.mod[0]!==q.mod[1])continue;if(canProduce(o,q.t)){pick=q;break;}}
    if(pick)W.push({t:pick.t,up:pick.up,pri:P.defPri,def:1});}
   // 0.14: Flugabwehr-Stellung, sobald der Gegner Flieger hat
-  {const ea=G.units.filter(u=>!u.dead&&hostile(o,u.owner)&&UT[u.type].air).length,aa=f==='men'?'flakst':'abfang';let have=cnt[aa]||0;for(const t in AIR14.aaPart)if(BT[t]&&(BT[t].fac===f))have+=(cnt[t]||0)*AIR14.aaPart[t];
+  {const ea=G.units.filter(u=>!u.dead&&aiFoeSeen(o,u)&&UT[u.type].air).length,aa=f==='men'?'flakst':'abfang';let have=cnt[aa]||0;for(const t in AIR14.aaPart)if(BT[t]&&(BT[t].fac===f))have+=(cnt[t]||0)*AIR14.aaPart[t];
    const need=Math.min(AIR14.aaMax,Math.ceil(ea/2));
    if(ea>=AIR14.aaMinEnemy&&have<need){// 0.14: Minigun-Turm trifft auch Flieger (75 %) – Widerstand nimmt ihn, wenn er ohnehin Abwehr braucht, sonst Flak-Stellung
     const mg=f==='men'&&done.radar&&canProduce(o,'turm')&&(cnt.turm||0)<AIR14.mgMaxAA+((cnt.flakst||0)>0?1:0)&&(cnt.flakst||0)>=1;W.push({t:mg?'turm':aa,pri:P.defPri,def:1});}}
@@ -8076,8 +8128,8 @@ function aiGrowNet(A){const o=A.o,base=aiBase(o);if(!base)return;const dir=aiDir
 // ---------- Armee ----------
 function aiPower(L){let s=0;for(const u of L)s+=UT[u.type].cost*(.35+.65*u.hp/u.maxhp);return s;}
 function aiThreat(A,my){const o=A.o,D=A.D;const own=G.blds.filter(b=>b.owner===o&&!b.dead&&!BT[b.type].wall);if(!own.length)return null;
- const eDef=G.blds.filter(b=>!b.dead&&b.built>=1&&hostile(o,b.owner)&&(BT[b.type].wpn||b.up));
- let sx=0,sy=0,v=0,n=0;for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner)||!wpnOf(e))continue;if(UT[e.type].spy&&e.disg)continue;
+ const eDef=G.blds.filter(b=>!b.dead&&b.built>=1&&aiFoeSeen(o,b)&&(BT[b.type].wpn||b.up));
+ let sx=0,sy=0,v=0,n=0;for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e)||!wpnOf(e))continue;if(UT[e.type].spy&&e.disg)continue;
   let near=false;for(const b of own)if(Math.abs(b.x-e.x)<D.defendR&&Math.abs(b.y-e.y)<D.defendR&&Math.hypot(b.x-e.x,b.y-e.y)<D.defendR){near=true;break;}
   if(!near)continue;
   // 0.14: Gegner unter dem Schutz eigener Geschütze (vorgeschobene Knoten neben der Feindbasis) nicht verfolgen – sonst verblutet die Heimatgruppe
@@ -8118,13 +8170,13 @@ function aiArmy(A,my){const o=A.o,P=A.P,D=A.D,AR=AI_ARMY;const army=my.filter(ai
  else if(A.st==='attack'){const g=strike.filter(u=>u.aiw);
   if(D.micro>=2)for(const u of strike)if(!u.aiw&&!u.dep&&!u.depDir&&u.o.t==='idle'&&g.length){const c=aiCentroid(g);u.aiw=1;orderAMove(u,c.x,c.y);}
   const pw=aiPower(g);let lost=g.length<AR.waveBase;
-  if(g.length){const c=aiCentroid(g);let ev=0;for(const e of G.units)if(!e.dead&&!e.inside&&hostile(o,e.owner)&&wpnOf(e)&&Math.abs(e.x-c.x)<9&&Math.abs(e.y-c.y)<9)ev+=UT[e.type].cost;
-   for(const b of G.blds)if(!b.dead&&hostile(o,b.owner)&&b.built>=1&&BT[b.type].wpn&&Math.abs(b.x-c.x)<9&&Math.abs(b.y-c.y)<9)ev+=BT[b.type].cost*1.2;
+  if(g.length){const c=aiCentroid(g);let ev=0;for(const e of G.units)if(!e.dead&&!e.inside&&aiFoeSeen(o,e)&&wpnOf(e)&&Math.abs(e.x-c.x)<9&&Math.abs(e.y-c.y)<9)ev+=UT[e.type].cost;
+   for(const b of G.blds)if(!b.dead&&aiFoeSeen(o,b)&&b.built>=1&&BT[b.type].wpn&&Math.abs(b.x-c.x)<9&&Math.abs(b.y-c.y)<9)ev+=BT[b.type].cost*1.2;
    if(D.retreat&&pw<A.P0*P.retreatAt&&ev>pw*1.1)lost=true;
    // 0.14: Angriff ohne Fortschritt (Ziel verliert >120 s kaum Leben) → sammeln und neu ansetzen
    if(A.tgt){if(A.pId!==A.tgt.id||A.tgt.hp<A.pH-A.tgt.maxhp*.05){A.pId=A.tgt.id;A.pH=A.tgt.hp;A.pT=G.t;}else if(A.tgt.hp>A.pH)A.pH=A.tgt.hp;
     if(G.t-A.aT>AR.stallT&&G.t-(A.pT||A.aT)>AR.stallT*.6&&ev<pw*.5)lost=true;}
-   if(!lost){if(!A.tgt||A.tgt.dead||A.tgt.owner===o||!hostile(o,A.tgt.owner))A.tgt=aiTarget14(A,c);
+   if(!lost){if(!A.tgt||A.tgt.dead||A.tgt.owner===o||!aiFoeSeen(o,A.tgt))A.tgt=aiTarget14(A,c);
     if(!A.tgt){for(const u of g)u.aiw=0;A.st='build';A.next=G.t+AR.regroupT;}
     else for(const u of g)if(u.o.t==='idle'&&!u.dep&&!u.depDir){const t=aiNearFoe(o,u);const tg=t&&Math.hypot(t.x-u.x,t.y-u.y)<10?t:A.tgt;orderAMove(u,tg.x,tg.y);}}}
   if(lost){A.st='build';A.retT=G.t;for(const u of g){u.aiw=0;if(D.retreat&&!u.dep&&!u.depDir)orderMove(u,rally.x+((u.id%6)-2.5)*.8,rally.y+(((u.id/6|0)%6)-2.5)*.8);}
@@ -8135,10 +8187,10 @@ function aiArmy(A,my){const o=A.o,P=A.P,D=A.D,AR=AI_ARMY;const army=my.filter(ai
  if(G.sw[o].ready&&D.swUse){const t=aiSWTarget(A);if(t)fireSW(o,t.x,t.y);}
  for(const u of my)if(u.next&&u.o.t==='idle'&&!u.inside){orderAMove(u,u.next.x,u.next.y);u.next=null;}}
 // Ziel: nächstes feindliches Gebäude zum Ausgangspunkt (Expansionen zuerst, dann Hauptbasis); Mauern nur, wenn sonst nichts
-function aiTarget14(A,from){const o=A.o;let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!hostile(o,b.owner)||(BT[b.type].ruin&&!isCapturable(b))||!targetable(b,o))continue;const d=Math.hypot(b.x-from.x,b.y-from.y)+(BT[b.type].wall?25:0)-(isCapturable(b)?(captOf(b)==='techlab'?18:8):0);if(d<bd){bd=d;best=b;}}
- if(!best)for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e;}}return best;}
+function aiTarget14(A,from){const o=A.o;let best=null,bd=1e9;for(const b of G.blds){if(b.dead||!aiFoeSeen(o,b)||(BT[b.type].ruin&&!isCapturable(b))||!targetable(b,o))continue;const d=Math.hypot(b.x-from.x,b.y-from.y)+(BT[b.type].wall?25:0)-(isCapturable(b)?(captOf(b)==='techlab'?18:8):0);if(d<bd){bd=d;best=b;}}
+ if(!best)for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e))continue;const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e;}}return best;}
 function aiSWTarget(A){const o=A.o;const b=aiTarget(o,true);if(A.D.micro<2)return b;
- let best=null,bv=0;for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner)||!wpnOf(e))continue;let v=0;for(const q of G.units)if(!q.dead&&!q.inside&&hostile(o,q.owner)&&Math.abs(q.x-e.x)<3&&Math.abs(q.y-e.y)<3)v+=UT[q.type].cost;if(v>bv){bv=v;best=e;}}
+ let best=null,bv=0;for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e)||!wpnOf(e))continue;let v=0;for(const q of G.units)if(!q.dead&&!q.inside&&aiFoeSeen(o,q)&&Math.abs(q.x-e.x)<3&&Math.abs(q.y-e.y)<3)v+=UT[q.type].cost;if(v>bv){bv=v;best=e;}}
  let bb=0;if(b){for(const c of G.blds)if(!c.dead&&c.owner===b.owner&&Math.hypot(c.x-b.x,c.y-b.y)<4.5)bb+=bcost(c.type,c.style||fOf(c.owner))+300;}
  return best&&bv>bb*1.2?best:b;}
 // Mikro: verwundete Fahrzeuge/Roboter ziehen sich zurück (Reparatur am Bauhof bzw. Netz-Regeneration); schwer: Fokusfeuer auf angeschlagene Ziele
@@ -8147,13 +8199,13 @@ function aiMicro(A,army){const o=A.o,R=A.rally;let n=0;
   if(u.aiFall){if(u.hp>=u.maxhp*.8||G.t-u.aiFall>45){u.aiFall=0;}else continue;}
   if(u.aiw&&u.hp<u.maxhp*.3&&(D.cat==='veh'||D.robo)&&!D.hero&&A.st==='attack'&&u.o.t==='attack'){u.aiFall=G.t;u.aiw=0;orderMove(u,R.x,R.y);continue;}
   if(A.D.micro>=2&&u.o.t==='attack'&&n<40){const w=wpnOf(u);if(!w)continue;const cur=ent(u.o.tid);if(!cur||cur.kind!=='u')continue;n++;
-   let best=null,bs=1e9;for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner))continue;if(Math.abs(e.x-u.x)>w.rng||Math.abs(e.y-u.y)>w.rng)continue;if(!targetable(e,o)||(UT[e.type].spy&&e.disg))continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d>w.rng)continue;
+   let best=null,bs=1e9;for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e))continue;if(Math.abs(e.x-u.x)>w.rng||Math.abs(e.y-u.y)>w.rng)continue;if(!targetable(e,o)||(UT[e.type].spy&&e.disg))continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d>w.rng)continue;
     const k=VS[w.wh][armorOf(e)];if(k<.45)continue;const sc=e.hp/k;if(sc<bs){bs=sc;best=e;}}
    if(best&&best!==cur&&best.hp<cur.hp*.7)u.o={t:'attack',tid:best.id,resume:u.o.resume};}}}
 // Einnahme-Ziel für Assimilator/Bau-Titan: Labor > Raffinerie > Werkstatt, gewichtet mit Entfernung; meidet Ziele mit Feindtruppen daneben
 function aiCaptTarget(o,u){if(!NEUTRAL.capBy.includes(u.type))return null;let best=null,bs=1e9;
  for(const b of G.blds){if(!canCapture(u,b))continue;const k=captOf(b);let sc=Math.hypot(b.x-u.x,b.y-u.y)+(k==='techlab'?0:k==='kraff'?10:18);
-  let foes=0;for(const e of G.units)if(!e.dead&&hostile(o,e.owner)&&wpnOf(e)&&Math.abs(e.x-b.x)<7&&Math.abs(e.y-b.y)<7)foes++;sc+=foes*6;if(sc<bs){bs=sc;best=b;}}
+  let foes=0;for(const e of G.units)if(!e.dead&&aiFoeSeen(o,e)&&wpnOf(e)&&Math.abs(e.x-b.x)<7&&Math.abs(e.y-b.y)<7)foes++;sc+=foes*6;if(sc<bs){bs=sc;best=b;}}
  return best;}
 // ---------- Denk-Schritt ----------
 function tickAI(A,dt){A.tk-=dt;if(A.tk>0)return;A.tk=A.D.react;const o=A.o,f=fOf(o);if(!alive(o))return;
@@ -8161,7 +8213,7 @@ function tickAI(A,dt){A.tk-=dt;if(A.tk>0)return;A.tk=A.D.react;const o=A.o,f=fOf
  const cnt={},done={};for(const b of G.blds)if(b.owner===o&&!b.dead){cnt[b.type]=(cnt[b.type]||0)+1;if(b.built>=1)done[b.type]=(done[b.type]||0)+1;}
  const garN=G.units.filter(u=>u.owner===o&&u.inside&&!u.dead&&aiIsArmy(u)).length;const armyN=my.filter(aiIsArmy).length+garN;A.garN=garN;aiBank=0;A.incNow=aiIncome(A);if(A.macc+A.D.macro>=1)A.reserve=0;
  // 0.14: Lagebild – liegt die eigene Armee deutlich hinter dem stärksten Gegner, hat Nachschub Vorrang vor Ausbau/Forschung
- A.behind=false;A.enV=0;{const ownV=aiPower(my.filter(aiIsArmy));const ev={};for(const e of G.units)if(!e.dead&&hostile(o,e.owner)&&aiIsArmy(e))ev[e.owner]=(ev[e.owner]||0)+UT[e.type].cost*(.35+.65*e.hp/e.maxhp);
+ A.behind=false;A.enV=0;{const ownV=aiPower(my.filter(aiIsArmy));const ev={};for(const e of G.units)if(!e.dead&&aiFoeSeen(o,e)&&aiIsArmy(e))ev[e.owner]=(ev[e.owner]||0)+UT[e.type].cost*(.35+.65*e.hp/e.maxhp);
   let mx=0;for(const k in ev)mx=Math.max(mx,ev[k]);A.enV=mx;A.behind=!!A.D.adapt&&G.t>150&&ownV<mx*A.D.adapt;if(A.behind)A.reserve=0;}
  // Sonderfälle wie bisher: Widerstand ohne Bauhof spart, Maschinen lassen eine neue Kernfabrik wachsen
  if(f==='men'&&!cnt.kern&&!my.some(u=>UT[u.type].deploy&&UT[u.type].deploy.yard)&&![...queueOf(o,'fabrik').q,...queueOf(o,'schrott').q].some(t=>UT[t]&&UT[t].deploy&&UT[t].deploy.yard)){const yt=canProduce(o,'bauhof')?'bauhof':canProduce(o,'bauhofP')?'bauhofP':null;if(yt)aiBank=costOf(yt,o);}
@@ -8202,7 +8254,7 @@ function aiUpkeep14(A){const o=A.o,D=A.D;if(G.t-(A.upT||-99)<4)return;A.upT=G.t;
 
 // 0.14: Einheitenwahl – Flieger moderat einsetzen; Flugabwehr gezielt gegen gegnerische Flieger
 {const _uw=aiUnitWeight;aiUnitWeight=function(t,o,f,en,nOwn){let w=_uw(t,o,f,en,nOwn);const D=UT[t];if(D.air)w*=nOwn>=AIR14.aiMax?.05:AIR14.aiW;
- const ea=G.units.filter(u=>!u.dead&&hostile(o,u.owner)&&UT[u.type].air).length;if(ea>=AIR14.aaMinEnemy&&D.wpn&&hitsAir(D.wpn)&&!D.air)w*=AIR14.aiAAk;
+ const ea=G.units.filter(u=>!u.dead&&aiFoeSeen(o,u)&&UT[u.type].air).length;if(ea>=AIR14.aaMinEnemy&&D.wpn&&hitsAir(D.wpn)&&!D.air)w*=AIR14.aiAAk;
  if(ea>=AIR14.aaMinEnemy&&D.wpn&&!hitsAir(D.wpn))w*=.85;return w;};}
 
 // ===== KI 0.15.1: Eco-Gebäude, neue Forschung nur wenn sinnvoll, Granatwerfer für Kämpfer =====
@@ -8219,8 +8271,8 @@ function aiUpkeep14(A){const o=A.o,D=A.D;if(G.t-(A.upT||-99)<4)return;A.upT=G.t;
  for(const u of K)if(tankUpgOk(u,'granatw')){tankUpg(u,'granatw');return true;}return false;};}
 
 // ===== KI 0.15.3: Wahrsicht nur gegen Tarn-Einheiten, Versklavte gegen Flieger =====
-function aiEnemyStealth153(o){return G.units.some(u=>!u.dead&&hostile(o,u.owner)&&(UT[u.type].cloak||UT[u.type].spy));}
-function aiEnemyAir153(o){let n=0;for(const u of G.units)if(!u.dead&&hostile(o,u.owner)&&UT[u.type].air)n++;return n;}
+function aiEnemyStealth153(o){return G.units.some(u=>!u.dead&&aiFoeSeen(o,u)&&(UT[u.type].cloak||UT[u.type].spy));}
+function aiEnemyAir153(o){let n=0;for(const u of G.units)if(!u.dead&&aiFoeSeen(o,u)&&UT[u.type].air)n++;return n;}
 function aiWantTS153(o){return fOf(o)==='men'&&!G.res[o].wahrsicht&&aiEnemyStealth153(o)&&(G.units.some(u=>u.owner===o&&!u.dead&&u.type==='mara')||canProduce(o,'mara'));}
 {const _to=aiTechOptions;aiTechOptions=function(o,f){return _to(o,f).filter(q=>q.id!=='wahrsicht'||aiWantTS153(o));};}
 {const _ta=tickAI;tickAI=function(A,dt){const pre=A.tk;_ta(A,dt);if(pre-dt>0||G.over)return;const o=A.o;
@@ -8268,19 +8320,19 @@ function ai25Scout(A,my){const S=AI25.scout,o=A.o;const E=ai25E(A,'scout');let u
  const done=A.scI>=A.scR.length;if(u.hp<u.maxhp*S.fleeHp||G.t-A.scT0>S.maxT||done){A.sc=0;A.scNext=G.t+S.gap/E;ai25Release(A,u);return;}
  const p=A.scR[A.scI];if(Math.hypot(u.x-p.x,u.y-p.y)<3||u.o.t==='idle'){A.scI++;if(A.scI<A.scR.length){const q=A.scR[A.scI];orderMove(u,q.x,q.y);}}}
 // ---------- raiding squads ----------
-function ai25EnemyGuns(o,x,y,r){let n=0;for(const b of G.blds)if(!b.dead&&b.built>=1&&hostile(o,b.owner)&&(BT[b.type].wpn||b.up||(b.gar&&b.gar.length))&&Math.abs(b.x-x)<r&&Math.abs(b.y-y)<r)n++;return n;}
-function ai25EnemyArmy(o,x,y,r){let v=0;for(const e of G.units)if(!e.dead&&!e.inside&&hostile(o,e.owner)&&aiIsArmy(e)&&Math.abs(e.x-x)<r&&Math.abs(e.y-y)<r)v+=UT[e.type].cost*(.35+.65*e.hp/e.maxhp);return v;}
+function ai25EnemyGuns(o,x,y,r){let n=0;for(const b of G.blds)if(!b.dead&&b.built>=1&&aiFoeSeen(o,b)&&(BT[b.type].wpn||b.up||(b.gar&&b.gar.length))&&Math.abs(b.x-x)<r&&Math.abs(b.y-y)<r)n++;return n;}
+function ai25EnemyArmy(o,x,y,r){let v=0;for(const e of G.units)if(!e.dead&&!e.inside&&aiFoeSeen(o,e)&&aiIsArmy(e)&&Math.abs(e.x-x)<r&&Math.abs(e.y-y)<r)v+=UT[e.type].cost*(.35+.65*e.hp/e.maxhp);return v;}
 function ai25RaidTarget(A,from,maxD,pw){const o=A.o,R=AI25.raid;let best=null,bs=1e9;
  const ok=(t,base)=>{const d=Math.hypot(t.x-from.x,t.y-from.y);if(maxD&&d>maxD)return;if(ai25EnemyGuns(o,t.x,t.y,R.defR)>R.maxDef)return;if(pw&&ai25EnemyArmy(o,t.x,t.y,R.armyR)>pw*R.armyK)return;
   const s=G.startPos[t.owner];const far=s?Math.min(R.farMax,Math.hypot(t.x-s.x,t.y-s.y)):0;const sc=d+base-far*R.farK;if(sc<bs){bs=sc;best=t;}};
- for(const e of G.units){if(e.dead||e.inside||!hostile(o,e.owner)||!isP(e.owner))continue;const D=UT[e.type];if(!(D.harv||D.haul))continue;ok(e,0);}
- for(const b of G.blds){if(b.dead||!hostile(o,b.owner)||!isP(b.owner)||BT[b.type].wall||BT[b.type].ruin||!targetable(b,o))continue;const s=G.startPos[b.owner];if(!s||Math.hypot(b.x-s.x,b.y-s.y)<R.expD)continue;
+ for(const e of G.units){if(e.dead||e.inside||!aiFoeSeen(o,e)||!isP(e.owner))continue;const D=UT[e.type];if(!(D.harv||D.haul))continue;ok(e,0);}
+ for(const b of G.blds){if(b.dead||!aiFoeSeen(o,b)||!isP(b.owner)||BT[b.type].wall||BT[b.type].ruin||!targetable(b,o))continue;const s=G.startPos[b.owner];if(!s||Math.hypot(b.x-s.x,b.y-s.y)<R.expD)continue;
   ok(b,(b.type==='raff'||b.type==='bohrer'||b.type==='knoten'||b.type==='eco')?4:10);}
  return best;}
 function ai25Raid(A,my){const R=AI25.raid,o=A.o,E=ai25E(A,'raid');let Q=A.rd;
  if(Q){const g=Q.ids.map(ent).filter(u=>u&&!u.dead&&u.owner===o&&!u.inside&&u.aiR==='r');let pw=aiPower(g);
   let end=!g.length||G.t-Q.t0>R.maxT||pw<Q.p0*R.abortK;
-  if(!end){let t=ent(Q.tgt);if(!t||t.dead||!hostile(o,t.owner)||(t.kind==='u'&&t.inside)){if(t&&t.dead)A.s25.raidKills++;const c=aiCentroid(g);t=ai25RaidTarget(A,c,22,pw);Q.tgt=t?t.id:0;}
+  if(!end){let t=ent(Q.tgt);if(!t||t.dead||!aiFoeSeen(o,t)||(t.kind==='u'&&t.inside)){if(t&&t.dead)A.s25.raidKills++;const c=aiCentroid(g);t=ai25RaidTarget(A,c,22,pw);Q.tgt=t?t.id:0;}
    if(t&&!Q.hit&&g.some(u=>Math.hypot(u.x-t.x,u.y-t.y)<6)){Q.hit=1;A.s25.raidHits++;}
    if(!t)end=true;else if(G.t-(Q.rt||0)>=R.reorder){Q.rt=G.t;for(const u of g){if(u.o.t==='attack')continue;const near=Math.hypot(u.x-t.x,u.y-t.y)<R.engageD,tx=t.x+((u.id%3)-1)*.6,ty=t.y+(((u.id/3|0)%3)-1)*.6;
     if(near){if(u.o.t!=='amove'||Math.hypot(u.o.x-t.x,u.o.y-t.y)>3)orderAMove(u,tx,ty);}else if(u.o.t!=='move'||Math.hypot(u.o.x-t.x,u.o.y-t.y)>3)orderMove(u,tx,ty);}}}
@@ -8317,6 +8369,33 @@ function ai25Gar(A,my){const o=A.o,S=AI25.gar;if(G.t-(A.g25T||-99)<S.gapT)return
 {const _ta=tickAI;tickAI=function(A,dt){const pre=A.tk;_ta(A,dt);if(pre-dt>0||G.over||!alive(A.o))return;
  const my=G.units.filter(u=>u.owner===A.o&&!u.dead&&!u.inside);ai25Scout(A,my);ai25Raid(A,my);ai25Gar(A,my);};}
 function ai25Stats(o){const A=(G.ais||[]).find(a=>a.o===o);return A?Object.assign({pers:A.pers,ext:!!A.ext},A.s25):null;}
+
+// ===== KI 0.16.0-dev28: fog-limited AI – only known targets, scouting when nothing is known =====
+// Perception helpers aiSees / aiFoeSeen: sim-fog-dev28-0.16.js; the old enemy loops in ai*.js use aiFoeSeen instead of hostile().
+// Deterministic: sim state only, fixed iteration order, dsort with id/coordinate tie-breaks, no rnd(). No stats or numbers changed.
+// aiTarget (superweapon / old fallback): only enemy buildings/units the AI knows
+aiTarget=function(o,sw){const e=aiFoe(o);const pb=G.blds.filter(b=>b.owner===e&&aiSees(o,b));if(!pb.length){const pu=G.units.filter(u=>u.owner===e&&!u.inside&&aiSees(o,u));return pu[0]||null;}
+ if(sw){let best=pb[0],bs=-1;for(const b of pb){let n=0;for(const c of pb)if(Math.hypot(c.x-b.x,c.y-b.y)<4.5)n+=bcost(c.type,c.style||fOf(c.owner))+300;if(n>bs){bs=n;best=b;}}return best;}
+ const s=G.startPos[o];pb.dsort((a,b)=>(Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y))||(a.id-b.id));return pb[0];};
+// scouting: when no enemy target is known, the attack wave becomes a search party. Order: enemy start positions (nearest first), then
+// crystallite fields with ore that the AI does not cover itself; checked points are remembered in A.f28.chk until all are checked, then the list starts over.
+function ai28Points(A){const o=A.o,P=[];for(const e of G.pl){if(!hostile(o,e)||!alive(e))continue;const s=G.startPos[e];if(s)P.push({x:s.x,y:s.y,k:'s'+e});}
+ if(!P.length)return P;const cov=radiusSrcs(o);for(const w of G.wells){if(cov.some(q=>Math.hypot(q.x-w.x,q.y-w.y)<q.r))continue;if(wellOre(w)<FOG28.ai.fieldMin)continue;P.push({x:w.x+.5,y:w.y+.5,k:'w'+w.x+'_'+w.y});}
+ return P;}
+function ai28ScoutTarget(A,from){const F=A.f28||(A.f28={chk:[],n:0,scouts:0,found:0,cur:null});const P=ai28Points(A);if(!P.length)return null;
+ if(F.cur&&!F.cur.dead&&F.chk.indexOf(F.cur.k)<0&&P.some(p=>p.k===F.cur.k))return F.cur;// keep the current scouting point (stable target, stall timer)
+ let L=P.filter(p=>F.chk.indexOf(p.k)<0);if(!L.length){F.chk=[];L=P;}
+ const starts=L.filter(p=>p.k[0]==='s');const C=(starts.length?starts:L).dsort((a,b)=>(Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))||(a.x-b.x)||(a.y-b.y));
+ const p=C[0],t=nearestWalk(Math.floor(p.x),Math.floor(p.y),6)||[Math.floor(p.x),Math.floor(p.y)];F.n++;F.scouts++;
+ F.cur={scout:1,k:p.k,id:-F.n,x:t[0]+.5,y:t[1]+.5,hp:1,maxhp:1,owner:-1,dead:false};return F.cur;}
+{const _t14=aiTarget14;aiTarget14=function(A,from){const t=_t14(A,from);if(t||!G.opts.fog)return t;return ai28ScoutTarget(A,from);};
+ // follow-up of a scouting wave: switch to a real target as soon as one is known, mark the point as checked when reached
+ const _ta=tickAI;tickAI=function(A,dt){const pre=A.tk;_ta(A,dt);if(pre-dt>0||G.over||!G.opts.fog||!alive(A.o))return;
+  const T=A.tgt;if(A.st!=='attack'||!T||!T.scout||T.dead)return;const g=G.units.filter(u=>u.owner===A.o&&!u.dead&&!u.inside&&u.aiw);if(!g.length)return;
+  const c=aiCentroid(g),real=_t14(A,c),F=A.f28;
+  if(real){A.tgt=real;F.found++;for(const u of g)if(!u.dep&&!u.depDir)orderAMove(u,real.x+((u.id%5)-2)*.7,real.y+(((u.id/5|0)%5)-2)*.7);return;}
+  if(Math.hypot(c.x-T.x,c.y-T.y)<FOG28.ai.reach){if(F.chk.indexOf(T.k)<0)F.chk.push(T.k);T.dead=true;}};}
+function ai28Stats(o){const A=(G.ais||[]).find(a=>a.o===o);return A?Object.assign({chk:[]},A.f28||{},{st:A.st,tgt:A.tgt?{scout:!!A.tgt.scout,id:A.tgt.id,x:A.tgt.x,y:A.tgt.y,type:A.tgt.type||null}:null}):null;}
 
 // ===== Kunst: hochauflösende Voxel-Modelle für Einheiten, Gebäude, Neutrales =====
 const RS=2; // Back-Auflösung (für scharfen Zoom bis 2×)
@@ -10208,10 +10287,10 @@ function drawEnts(c){const Z=G.zoom,t=G.t,L=[];
   L.push({d:p.x+p.y,f:()=>{drawSpr(c,bldSpr(p.m,'neu',p.s),sx,sy,Z);const[ox,oy]=w2s(p.x,p.y,p.lamp?28*BZ:6);
    if(p.lamp){const on=Math.sin(t*13+p.ph)+Math.sin(t*7.3+p.ph*3)>-1.2;if(on){c.save();c.globalCompositeOperation='lighter';glow(c,ox+4*Z,oy+2*Z,18*Z,'255,190,110',.35);c.restore();}}
    if(p.fire){c.save();c.globalCompositeOperation='lighter';glow(c,ox,oy,(14+Math.sin(t*11+p.ph)*3)*Z,'255,120,40',.55);c.restore();if(Math.random()<.08)AMB.sp.push({x:p.x,y:p.y,z:10,t:0,s:Math.random()});}}});}
- for(const w of G.wrecks){if(!G.exp[idx(w.x|0,w.y|0)])continue;const[sx,sy]=w2s(w.x,w.y);if(!onScr(sx,sy))continue;L.push({d:w.x+w.y,f:()=>{const s=darkSpr(unitSpr(UM[w.model]?w.model:'wrack',w.fac,w.face,0));drawSpr(c,s,sx,sy,Z);if(w.drop==='gauss'){c.save();c.globalCompositeOperation='lighter';glow(c,sx,sy-8*Z,16*Z,'80,200,255',.35+.15*Math.sin(t*6));c.restore();}if((w.loot>0||w.drop==='gauss')&&(t*2|0)%3===0){c.fillStyle='rgba(60,230,210,.85)';c.fillRect(sx-1,sy-6*Z,2,2);}}});}
+ for(const w of G.wrecks){if(!G.exp[idx(w.x|0,w.y|0)]||(G.opts.fog&&w.t>0.5&&!G.vis[idx(w.x|0,w.y|0)]))continue;const[sx,sy]=w2s(w.x,w.y);if(!onScr(sx,sy))continue;L.push({d:w.x+w.y,f:()=>{const s=darkSpr(unitSpr(UM[w.model]?w.model:'wrack',w.fac,w.face,0));drawSpr(c,s,sx,sy,Z);if(w.drop==='gauss'){c.save();c.globalCompositeOperation='lighter';glow(c,sx,sy-8*Z,16*Z,'80,200,255',.35+.15*Math.sin(t*6));c.restore();}if((w.loot>0||w.drop==='gauss')&&(t*2|0)%3===0){c.fillStyle='rgba(60,230,210,.85)';c.fillRect(sx-1,sy-6*Z,2,2);}}});}
  for(const k of G.corpses){if(G.opts.fog&&!G.vis[idx(k.x|0,k.y|0)])continue;const[sx,sy]=w2s(k.x,k.y);if(!onScr(sx,sy))continue;L.push({d:k.x+k.y-.3,f:()=>{const a=Math.min(1,(6-(G.t-k.t))/2);c.globalAlpha=a;c.fillStyle='rgba(20,8,6,.8)';c.beginPath();c.ellipse(sx,sy,8*Z,3.5*Z,0,0,7);c.fill();c.fillStyle='#3a3430';c.fillRect(sx-5*Z,sy-2*Z,10*Z,2.5*Z);
    if(k.chip){const e=G.t-k.t;const on=e<1.6&&Math.sin(e*40)>(e-1)*1.2;if(on){c.save();c.globalCompositeOperation='lighter';glow(c,sx+3*Z,sy-2*Z,6*Z*(1.6-e),'255,40,20',.9);c.restore();}}c.globalAlpha=1;}});}
- for(const b of G.blds){if(!seenBy0(b))continue;const[sx,sy]=w2s(b.tx,b.ty);if(!onScr(sx,sy,b.bridge?600:200))continue;L.push({d:b.bridge?-1e4+b.tx+b.ty:b.tx+b.ty+b.w+b.h-1.6,f:()=>{if(G.pcol)ownerMark(c,b);drawBld(c,b,sx,sy);}});}
+ if(typeof fog28Ghosts==='function')fog28Ghosts(c,L);for(const b of G.blds){if(!seenBy0(b))continue;const[sx,sy]=w2s(b.tx,b.ty);if(!onScr(sx,sy,b.bridge?600:200))continue;L.push({d:b.bridge?-1e4+b.tx+b.ty:b.tx+b.ty+b.w+b.h-1.6,f:()=>{if(G.pcol)ownerMark(c,b);drawBld(c,b,sx,sy);}});}
  for(const u of G.units){if(u.inside||!seenBy0(u))continue;const vp=typeof exitVisPos==='function'?exitVisPos(u):null;const[sx,sy]=vp?w2s(vp[0],vp[1]):w2s(u.x,u.y);if(!onScr(sx,sy))continue;L.push({d:(vp?(u._xdep!=null?u._xdep:vp[0]+vp[1]):u.x+u.y)+(UT[u.type].air?1e4:0),f:()=>{if(G.pcol)ownerMark(c,u,vp);drawUnit(c,u,sx,sy);if(u.tu||u.bf)drawUnit08(c,u);}});}
  L.sort((a,b)=>a.d-b.d);for(const e of L)e.f();}
 // 0.11b: Ausgangspfeil an der gedrehten Seite (Bau-Vorschau + ausgewählte Produktionsgebäude)
@@ -10451,7 +10530,7 @@ function drawZone(c,q){const Z=G.zoom,n=48;c.save();c.beginPath();for(let i=0;i<
  const[cx,cy]=w2s(q.x,q.y);c.strokeStyle='rgba('+WARN.rgb+',.3)';c.lineWidth=1;for(let k=-400;k<400;k+=12*Z){c.beginPath();c.moveTo(cx+k-200,cy-200);c.lineTo(cx+k+200,cy+200);c.stroke();}c.restore();
  c.fillStyle='rgba('+WARN.rgb+',.98)';c.font='bold '+(11*Math.min(1.4,Z)|0)+'px sans-serif';c.textAlign='center';c.fillText(TX('render.maschinen_netz_bauen_gesperrt'),cx,cy);}
 function drawFog(c){if(!G.opts.fog)return;const Z=G.zoom;const[w0]=s2w(0,0);
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(G.vis[i]===1)continue;const[sx,sy]=w2s(x+.5,y+.5);if(!onScr(sx,sy,40))continue;diamond(c,sx,sy,33*Z,16.8*Z);c.fillStyle=G.exp[i]?FOG_EXP:'#08080a';c.fill();}}
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y);if(G.vis[i]===1)continue;const[sx,sy]=w2s(x+.5,y+.5);if(!onScr(sx,sy,40))continue;diamond(c,sx,sy,33*Z,16.8*Z);c.fillStyle=G.exp[i]?(typeof FOG28!=='undefined'?FOG28.dim:FOG_EXP):'#08080a';c.fill();}}
 function render(){const c=ctx;c.setTransform(1,0,0,1,0,0);c.fillStyle='#0c0c10';c.fillRect(0,0,VW,VH);if(!G)return;const Z=G.zoom;
  if(!AMB.init)ambInit();const now=performance.now(),dt=Math.min(.1,(now-(render.lt||now))/1000);render.lt=now;
  c.imageSmoothingEnabled=true;drawOutside(c);c.drawImage(terrCv,-G.cam.x*Z,-G.cam.y*Z,terrCv.width*Z,terrCv.height*Z);
@@ -10504,8 +10583,8 @@ const MMW=210,MMH=110;
 function renderMini(){if(!G)return;const c=mmc;c.fillStyle='#000';c.fillRect(0,0,MMW,MMH);const RO=G.pl.includes(ME)?ME:0,on=hasBuilt(RO,'radar')&&!lowPower(RO);
  if(!on){c.fillStyle='#333';c.font='11px sans-serif';c.textAlign='center';c.fillText(TX('render.radar_funkmast_noetig'),MMW/2,MMH/2);return;}
  const kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);
- for(let y=0;y<MH;y+=1)for(let x=0;x<MW;x+=1){const i=idx(x,y);if(G.opts.fog&&!G.exp[i])continue;const t=G.ter[i];c.fillStyle=(G.rich&&G.rich[i])?'#d4a020':G.ore[i]?'#2a8a80':t===3?'#121a20':t?'#3a3632':'#2a2826';c.fillRect(isoX(x,y)*kx,isoY(x,y)*ky,3,2);}
- for(const b of G.blds){if(!seenBy0(b))continue;c.fillStyle=b.owner===2?'#777':G.pcol?pColor(b.owner):FAC[fOf(b.owner)].col;c.fillRect(isoX(b.x,b.y)*kx-2,isoY(b.x,b.y)*ky-1,4,3);}
+ for(let y=0;y<MH;y+=1)for(let x=0;x<MW;x+=1){const i=idx(x,y);if(G.opts.fog&&!G.exp[i])continue;const t=G.ter[i];c.fillStyle=(G.rich&&G.rich[i])?'#d4a020':G.ore[i]?'#2a8a80':t===3?'#121a20':t?'#3a3632':'#2a2826';c.fillRect(isoX(x,y)*kx,isoY(x,y)*ky,3,2);if(G.opts.fog&&G.vis[i]!==1&&typeof FOG28!=='undefined'){c.fillStyle=FOG28.mini.dim;c.fillRect(isoX(x,y)*kx,isoY(x,y)*ky,3,2);}}
+ if(typeof fog28MiniGhosts==='function')fog28MiniGhosts(c,kx,ky);for(const b of G.blds){if(!seenBy0(b))continue;c.fillStyle=b.owner===2?'#777':G.pcol?pColor(b.owner):FAC[fOf(b.owner)].col;c.fillRect(isoX(b.x,b.y)*kx-2,isoY(b.x,b.y)*ky-1,4,3);}
  for(const u of G.units){if(u.inside||!seenBy0(u))continue;c.fillStyle=(u.owner===ME||(UT[u.type].spy&&u.disg&&hostile(u.owner,ME)))?'#fff':G.pcol?pColor(u.owner):allied(u.owner,ME)?'#9fe0ff':FAC[fOf(u.owner)].col;c.fillRect(isoX(u.x,u.y)*kx-1,isoY(u.x,u.y)*ky-1,2,2);}
  c.strokeStyle='#ddd';c.strokeRect(G.cam.x*kx,G.cam.y*ky,VW/G.zoom*kx,VH/G.zoom*ky);}
 
@@ -11978,7 +12057,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev27',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=18,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18 */ GAME_VER='0.16.0-dev28',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -13275,14 +13354,14 @@ function a3rKey(b){return b&&b.maxhp&&b.hp/b.maxhp<=.5?'d':'i';}
   if(was&&t.dead&&was.rt){if(A3R.g!==G){A3R.g=G;A3R.rem=[];}A3R.rem.push(was);}};}
 function a3rDrawRemains(c){if(A3R.g!==G){A3R.g=G;A3R.rem=[];return;}if(!A3R.rem.length)return;const Z=G.zoom;
  A3R.rem=A3R.rem.filter(r=>G.deco[idx(r.tx,r.ty)]===2);
- for(const r of A3R.rem){const sh='q_'+r.rt;if(!a3rOn(sh)||!A3D_DATA.meta[sh].frames.x||!G.exp[idx(r.tx,r.ty)])continue;const[sx,sy]=w2s(r.tx,r.ty);if(!onScr(sx,sy,200))continue;
+ for(const r of A3R.rem){const sh='q_'+r.rt;if(!a3rOn(sh)||!A3D_DATA.meta[sh].frames.x||(G.opts.fog&&!G.vis[idx(r.tx,r.ty)]))continue;const[sx,sy]=w2s(r.tx,r.ty);if(!onScr(sx,sy,200))continue;
   const s=a3dFrame(sh,'x');if(s)drawSpr(c,s,sx,sy,Z);}}
 // generic map wreck + embers on fresh wrecks
 {const _u=unitSpr;unitSpr=function(model,fac,face,frame){if(model==='wrack'&&a3rOn('q_wrack')){const k='w_d'+['00','04','08','12'][((Math.round((face||0)/(Math.PI/2))%4)+4)%4];
    const s=a3dFrame('q_wrack',k,{wreckSheet:'q_wrack',wreckKey:k});if(s)return s;}return _u(model,fac,face,frame);};}
 {const _e=drawEnts;drawEnts=function(c){if(a3dOn())a3rDrawRemains(c);const r=_e(c);
   if(a3dOn()&&G.wrecks.length){const Z=G.zoom,t=G.t;c.save();c.globalCompositeOperation='lighter';
-   for(const w of G.wrecks){const age=t-(w.t||0);if(!(w.t>0.5)||age>A3R.ember||w.dead||!G.exp[idx(w.x|0,w.y|0)])continue;const[sx,sy]=w2s(w.x,w.y,4);if(!onScr(sx,sy))continue;
+   for(const w of G.wrecks){const age=t-(w.t||0);if(!(w.t>0.5)||age>A3R.ember||w.dead||(G.opts.fog&&!G.vis[idx(w.x|0,w.y|0)]))continue;const[sx,sy]=w2s(w.x,w.y,4);if(!onScr(sx,sy))continue;
     const k=1-age/A3R.ember,f=.7+.3*Math.sin(t*9+w.id*2.3);glow(c,sx,sy,10*Z*(.6+.4*k),'255,110,40',.5*k*f);glow(c,sx+3*Z,sy-2*Z,4*Z,'255,190,90',.6*k*f);
     if(Math.random()<.06*k)G.parts.push({k:'smoke',x:w.x+(Math.random()-.5)*.3,y:w.y+(Math.random()-.5)*.3,z:6,vz:10,t:0,life:1.8,s:.35});}
    c.restore();}
@@ -13449,7 +13528,7 @@ function a3cDraw(c){if(!A3C.on())return;if(G.t-A3C.t>.5||G.t<A3C.t||A3C.g!==G){A
  const mk=(pts)=>{const P=new Path2D();let pen=false;for(const q of pts){if(!G.exp[idx(q[0]|0,q[1]|0)]){pen=false;continue;}const[x,y]=w2s(q[0],q[1]);if(pen)P.lineTo(x,y);else{P.moveTo(x,y);pen=true;}}return P;};
  const vis=[];for(const e of A3C.edges){const[x0,y0]=w2s(e.a.x,e.a.y),[x1,y1]=w2s(e.b.x,e.b.y);
   if(Math.max(x0,x1)<-80||Math.min(x0,x1)>VW+80||Math.min(y0,y1)>VH+80||Math.max(y0,y1)<-80)continue;
-  if(!e.long&&(!G.exp[idx(e.a.x|0,e.a.y|0)]||!G.exp[idx(e.b.x|0,e.b.y|0)]))continue;e.P=mk(e.p);e.B=Z>=.5?e.br.map(mk):null;vis.push(e);}
+  if(!e.long&&(!G.exp[idx(e.a.x|0,e.a.y|0)]||!G.exp[idx(e.b.x|0,e.b.y|0)]))continue;if(typeof fog28EdgeOk==='function'&&!fog28EdgeOk(e))continue;e.P=mk(e.p);e.B=Z>=.5?e.br.map(mk):null;vis.push(e);}
  if(!vis.length)return;c.save();c.lineCap='round';c.lineJoin='round';
  for(const [w,col] of [[4.4,'rgba(6,7,9,.6)'],[2.6,'rgba(68,72,79,.95)'],[.8,'rgba(160,166,174,.4)']])for(const e of vis){c.strokeStyle=col;c.lineWidth=w*Z;c.stroke(e.P);
   if(e.B){c.lineWidth=w*Z*.6;for(const q of e.B)c.stroke(q);}}
@@ -13525,7 +13604,7 @@ function a3eGround(c){if(!A3E.on())return;a3eReset();const Z=G.zoom,t=G.t;
  A3E.tracks=A3E.tracks.filter(k=>t-k.t<A3E.trkLife&&t>=k.t);A3E.dec=A3E.dec.filter(d=>t-d.t<d.life&&t>=d.t);
  a3eTracksDraw(c);
  if(!A3E.dec.length)return;
- const ex=(x,y)=>!G.opts.fog||G.exp[idx(Math.max(0,Math.min(MW-1,x|0)),Math.max(0,Math.min(MH-1,y|0)))];
+ const ex=(x,y)=>!G.opts.fog||G.vis[idx(Math.max(0,Math.min(MW-1,x|0)),Math.max(0,Math.min(MH-1,y|0)))];
  const[ox,oy]=w2s(0,0);const vis=(x,y,m)=>{const sx=ox+(x-y)*32*Z,sy=oy+(x+y)*16*Z;return sx>-m&&sx<VW+m&&sy>-m&&sy<VH+m;};
  c.save();
  for(const d of A3E.dec){if(!vis(d.x,d.y,120)||!ex(d.x,d.y))continue;const age=(t-d.t)/d.life,a=age<.8?1:1-(age-.8)/.2;const[x,y]=w2s(d.x,d.y);
@@ -13750,6 +13829,22 @@ function goreSync(){const on=goreOn();for(const id of ['o-gore','esc-gore']){con
   const row=document.createElement('div');row.className='esc-row';row.innerHTML='<span>'+lbEsc(TX('gore27.opt'))+'</span><input type="checkbox" id="esc-gore">';
   const fs=document.getElementById('esc-fs'),at=fs&&fs.closest('.esc-row');if(at)at.after(row);else{const l=B.querySelector('.esc-l');if(l)l.before(row);else B.appendChild(row);}
   const cb=document.getElementById('esc-gore');cb.checked=goreOn();cb.onchange=e=>{goreSetOn(e.target.checked);goreSync();};}catch(e){console.error('gore27 ui',e);}};}
+
+// ===== 0.16.0-dev28 render/UI: half fog – ghosts of remembered enemy buildings (main view + minimap), enemy conduits, load keeps vision =====
+// Render-only: reads G.fogMem (sim, sim-fog-dev28-0.16.js) for the local team, never writes sim state. Data: FOG28 (data-fog-dev28-0.16.js).
+function fog28MyMem(){if(!G||!G.opts.fog||!G.fogMem)return null;return G.fogMem[Math.max(0,TEAM(ME))]||null;}
+// a ghost is drawn when the real building is not currently seen (destroyed, rebuilt or simply out of sight)
+function fog28GhostList(){const M=fog28MyMem();if(!M)return [];const L=[];for(const k of Object.keys(M)){const s=M[k],e=ent(+k);if(e&&!e.dead&&e.kind==='b'&&seenBy0(e))continue;L.push(s);}return L;}
+function fog28Proxy(s){return Object.assign({},s,{ghost:1,kind:'b',dead:false,fire:0,lastHit:-99,rep:false,gar:null,rally:null,emp:0});}
+function fog28DrawGhost(c,s,sx,sy){const p=fog28Proxy(s);c.save();c.globalAlpha*=FOG28.ghostA;if('filter' in c)c.filter=FOG28.ghostFilter;try{drawBld(c,p,sx,sy);}catch(e){}finally{c.restore();}}
+function fog28Ghosts(c,L){for(const s of fog28GhostList()){const[sx,sy]=w2s(s.tx,s.ty);if(!onScr(sx,sy,200))continue;L.push({d:s.tx+s.ty+s.w+s.h-1.6,f:()=>fog28DrawGhost(c,s,sx,sy)});}}
+function fog28MiniGhosts(c,kx,ky){for(const s of fog28GhostList()){const x=isoX(s.x,s.y)*kx,y=isoY(s.x,s.y)*ky;c.fillStyle=FOG28.mini.ghostEdge;c.fillRect(x-2.5,y-1.5,5,4);c.fillStyle=FOG28.mini.ghost;c.fillRect(x-2,y-1,4,3);}}
+// Machines conduits of an enemy: only between buildings the local team sees or remembers
+function fog28EdgeOk(e){if(!G.opts.fog||TEAM(e.o)===TEAM(ME))return true;const tm=Math.max(0,TEAM(ME));const k=b=>seenByT(b,tm)||!!fog28Ghost(tm,b.id);return k(e.a)&&k(e.b);}
+// loading a save keeps the saved vision maps + building memory (otherwise a load would recompute vision between two fog ticks)
+{const _r=kfRestore;kfRestore=function(snap){FOG28.keep=true;try{return _r(snap);}finally{FOG28.keep=false;}};}
+// test / debug hook
+window.__FOG28={ghosts:()=>fog28GhostList().map(s=>({id:s.id,type:s.type,owner:s.owner,hp:s.hp,seenT:s.seenT})),mem:tm=>G.fogMem&&G.fogMem[tm]?Object.keys(G.fogMem[tm]).map(Number):[],ai:o=>ai28Stats(o)};
 
 // ---------- Phase-2 STYLE TEST: "dark cartoonish realism" look (branch style-test-dark) ----------
 // Purely visual. Off by default; on with ?style=dark, localStorage 'kf.style'='dark', or a build with

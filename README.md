@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev28
+- Half fog of war like StarCraft 2: the whole map is visible from the start, and everything outside the sight of your units and buildings is dimmed. Enemy units only show inside your sight.
+- Enemy buildings you have seen stay as a grey "last known" picture until you look there again. The minimap follows the same rules.
+- The computer opponent now plays by the same rules: it only knows what it sees plus buildings it has seen before, and its attack waves search for you when it knows no target.
+- No unit stats, costs or balance values changed.
+
 ## New in 0.16.0-dev27
 - Gore (owner decision: "very hard"): humans bleed. Hits spray blood, kills leave blood pools, splatters and flying body parts that land and stay on the ground. Corpses stay about 90-120 seconds, blood about 110-150 seconds.
 - Robots and Machines do not bleed: hits throw sparks, kills leave sparks, dark oil with a rainbow sheen, oil pools and metal parts. The Chameleon leaves both blood and oil. Vehicles and buildings throw some scrap.
