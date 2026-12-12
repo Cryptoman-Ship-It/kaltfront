@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev30
+- Start-slot fix: Resistance Scrap Depots now dock on the side closest to the crystallite, so both start positions earn the same.
+- Machines economy: Drill Extractor 33 crystallite per second, 48 with Deep Drill Heads.
+- Balance: Spider Walker cost 1000 and 25 % less laser damage against vehicles; Enslaved Human HP 125; IFV cost 1100; Resistance Fighter HP 130; Hunter plasma damage 40; Combat Pickup cost 420. The Resistance AI builds a more mixed army.
+- Known issue: the Machines are weaker in the early game and on some maps (follow-up in dev31). Network version 20.
+
 ## New in 0.16.0-dev29
 - Far less gore: dismemberment only on heavy kills by explosives or big guns, and only rarely. Instead, infantry deaths now match the weapon: bullet (kneel, topple), blast (thrown through the air), burning, crushed (only by a Moloch or a Bulwark), robot (short circuit, scrap explosion) and acid (dissolves into a puddle).
 - New Machines research Acid Blades in the Robot Hall: Reaper hits add acid damage over time.

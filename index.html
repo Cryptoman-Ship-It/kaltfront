@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev29</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev30</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -1939,6 +1939,32 @@ VS.bomb29={inf:1,cy:1,lt:1,hv:1,bld:1,wall:.8,bunk:1,air:0};
 CMD.det={key:'B',icon:'det'};
 {const S=CONTROLS.find(s=>s.id==='cmd');if(S&&!S.rows.some(r=>r[1]==='det'))S.rows.push(['B','det']);}
 
+// ===== 0.16.0-dev30: start-slot fix (refinery dock side), Machines economy (drill rate), owner-approved balance values, Resistance AI army mix. Values only, no logic. =====
+// Owner decisions 2026-12-12 (bible/07 par. 2 and 7, dev30 notes [owner]): fix the start-slot bug first; economy first (drill 25 -> 35, Deep Drill Heads -> 50); then the approved unit set; Resistance AI builds a more mixed army.
+// DOCK30 / SPI30 / AIMIX30 are gameplay data (sim-balance-dev30-0.16.js, ai-balance-dev30-0.16.js, AI placement check). Stat tables are changed in place below.
+const DOCK30={
+ oreR:14,      // a Scrap Depot looks this far (tiles, from its centre) for crystallite when it picks its dock side
+ minOre:30,    // a tile counts as a field when it holds at least this much (same threshold as the harvesters use)
+ depth:2       // the AI keeps this many tiles in front of the dock free when it places a Scrap Depot (was: always the east side)
+};
+// ---- Machines economy: Drill Extractor base rate and Deep Drill Heads (bohrplus) result, in crystallite per second ----
+const DRILL30={base:33,upgraded:48};      // was 25 and 25 x 1.25 = 31.25 (owner: 35/50, then 30/45, final 33/48 after the retests)
+ECO.drill=DRILL30.base;
+ECO15.drillUp=DRILL30.upgraded/DRILL30.base; // the research now gives exactly DRILL30.upgraded per second
+// ---- owner-approved unit values (2026-12-12) ----
+UT.spinne.cost=1000;       // was 900
+UT.sklave.hp=125;          // Enslaved Human, was 138
+UT.spz.cost=1100;          // IFV P, was 1000
+UT.kaempfer.hp=130;        // Resistance Fighter, was 118 (variant A; variant B would add damage 13 -> 14)
+UT.jaeger.wpn.dmg=40;      // Hunter Endoskeleton plasma, was 35
+UT.pickup.cost=420;        // Combat Pickup, was 500
+// Spider Walker: laser does less damage to ground vehicles (cat 'veh' with armour lt or hv); infantry, robots, air and buildings unchanged
+const SPI30={src:'spinne',mul:.75,wh:['laser','laserk'],cat:'veh',arm:['lt','hv']};
+// ---- Resistance AI army mix: EMP Grenadier cap and a general single-type cap (weights for aiUnitWeight, see ai-balance-dev30-0.16.js) ----
+const AIMIX30={fac:'men',
+ emp:{type:'empgren',mul:.5,cap:.12,capVsRobo:.2,capMul:.05,roboMin:3,vehShare:.38}, // EMP Grenadier: weight x0.5; x0.05 once it is >= cap of the AI's combat units (>= capVsRobo vs robots / many vehicles)
+ other:{minArmy:6,share:.3,mul:.25}};                                          // any other type above 'share' of the combat units (army >= minArmy): weight x0.25
+
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
 const LANGS=[{id:'de',name:'Deutsch'},{id:'en',name:'English'},{id:'it',name:'Italiano'},{id:'fr',name:'Français'}];
@@ -2334,7 +2360,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev29 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev30 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2386,7 +2412,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev29",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev30",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2394,7 +2420,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev29",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev30",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2773,7 +2799,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev29",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev30",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2842,7 +2868,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev29",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev30",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3234,7 +3260,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev29 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev30 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3286,7 +3312,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev29",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev30",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3294,7 +3320,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev29",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev30",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3673,7 +3699,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev29",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev30",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3742,7 +3768,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev29",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev30",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4134,7 +4160,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev29 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev30 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4186,7 +4212,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev29",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev30",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4194,7 +4220,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev29",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev30",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4573,7 +4599,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev29",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev30",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4642,7 +4668,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev29",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev30",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5034,7 +5060,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev29 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev30 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5086,7 +5112,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev29",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev30",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5094,7 +5120,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev29",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev30",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5473,7 +5499,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev29",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev30",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5542,7 +5568,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev29",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev30",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6219,6 +6245,13 @@ Object.assign(I18N.fr,{"RESEARCH.saeure.name":"Lames acides","RESEARCH.saeure.de
  "CMD.det.name":"Faire exploser","CMD.det.tip":"Fait exploser immédiatement les endosquelettes et véhicules pris sélectionnés. Les dégâts et le rayon augmentent avec la taille de l'unité. L'explosion touche tout autour, vos propres unités aussi. L'unité est détruite.",
  "det29.msg":"{0} a explosé !","det29.stats":"Explosion : {0} dégâts, rayon {1}.","ctl.cmd.det":"Faire exploser endosquelettes / véhicules pris (bombe à distance du Hacker)"});
 
+// ===== 0.16.0-dev30: Deep Drill Heads / Drill Extractor rates (from DRILL30), Spider Walker role text, all four languages =====
+{const R={en:'Drill Extractors mine {0} instead of {1} crystallite per second.',de:'Bohrextraktoren fördern {0} statt {1} Kristallit pro Sekunde.',it:'Gli estrattori a trivella estraggono {0} invece di {1} cristalli al secondo.',fr:'Les extracteurs à foreuse extraient {0} au lieu de {1} cristaux par seconde.'};
+ const S={en:'Six-legged laser tank. Its laser deals 25 % less damage to vehicles (infantry, robots and buildings unchanged).',de:'Sechsbeiniger Laserpanzer. Sein Laser richtet 25 % weniger Schaden an Fahrzeugen an (Infanterie, Roboter und Gebäude unverändert).',it:'Carro laser a sei zampe. Il suo laser infligge il 25 % di danni in meno ai veicoli (fanteria, robot ed edifici invariati).',fr:'Char laser à six pattes. Son laser inflige 25 % de dégâts en moins aux véhicules (infanterie, robots et bâtiments inchangés).'};
+ for(const l of ['en','de','it','fr']){const D=I18N[l];D['RESEARCH.bohrplus.desc']=R[l].replace('{0}',DRILL30.upgraded).replace('{1}',DRILL30.base);
+  if(D['INFO_B.bohrer.mas'])D['INFO_B.bohrer.mas']=D['INFO_B.bohrer.mas'].replace(/\b25\b/,String(DRILL30.base));
+  D['UT.spinne.role']=S[l].replace('25 %',Math.round((1-SPI30.mul)*100)+' %');}}
+
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
 // TX(schlüssel,[werte]) – {0},{1} … werden ersetzt; fehlt ein Text, gilt Deutsch, sonst der Schlüssel selbst
@@ -6893,10 +6926,10 @@ function tickHarv(u,dt){const o=u.o,CAP=ECO.cap;
  if(o.st==='go'){if(G.ore[o.tile]<30){o.st='find';return;}if(stepMove(u,dt)){const ti=idx(Math.floor(u.x),Math.floor(u.y));if(G.ore[ti]>=30){o.tile=ti;o.st='mine';}else if(G.t-u.rp>1)repath(u,o.tile%MW+.5,(o.tile/MW|0)+.5);else o.st='find';}if(u.stuck>2){u.stuck=0;o.st='find';}return;}
  if(o.st==='mine'){const ti=o.tile;const take=Math.min(G.ore[ti],dt*ECO.mine,CAP-u.cargo);if(G.rich&&G.rich[ti])u.cargoRich=(u.cargoRich||0)+take;G.ore[ti]-=take;if(G.ore[ti]<1&&G.rich)G.rich[ti]=0;u.cargo+=take;u.working=G.t;if(rnd()<dt*4)G.parts.push({k:'dust',x:u.x,y:u.y,z:3,vz:6,t:0,life:.6,s:.4});if(u.cargo>=CAP-1)o.st='ret';else if(G.ore[ti]<1)o.st='find';return;}
  if(o.st==='ret'){const refs=G.blds.filter(b=>b.owner===u.owner&&b.type==='raff'&&b.built>=1&&!b.dead);if(!refs.length){u.o={t:'idle'};return;}
-  refs.dsort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));const r=o.ref&&ent(o.ref)&&!ent(o.ref).dead?ent(o.ref):refs[0];o.ref=r.id;const dk=walkT(r.tx+r.w,r.ty+1)?[r.tx+r.w,r.ty+1]:(nearestWalk(r.tx+r.w,r.ty+1,5)||[r.tx+r.w,r.ty+1]);
+  refs.dsort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y));const r=o.ref&&ent(o.ref)&&!ent(o.ref).dead?ent(o.ref):refs[0];o.ref=r.id;const dk=raffDock30(r);/* dev30: dock faces the crystallite (was always east -> start-slot bias) */
   const dd=Math.hypot(u.x-(dk[0]+.5),u.y-(dk[1]+.5));if(dd<.6||(dd<1.1&&!u.path.length&&G.t-u.rp>.8)){o.st='unload';u.path=[];return;}// 0.14: Andocken auch knapp daneben (blieb sonst neben Felsen ewig hängen)
   if(!u.path.length||G.t-u.rp>3)repath(u,dk[0]+.5,dk[1]+.5);if(stepMove(u,dt)&&Math.hypot(u.x-(dk[0]+.5),u.y-(dk[1]+.5))>=.6&&G.t-u.rp>.8)repath(u,dk[0]+.5,dk[1]+.5);return;}
- if(o.st==='unload'){u.face=turnTo(u.face,Math.PI,dt*4);credit(u,dt);if(u.cargo<=0){u.cargo=0;o.st='find';}}}
+ if(o.st==='unload'){const rr=o.ref&&ent(o.ref);u.face=turnTo(u.face,rr?Math.atan2(rr.y-u.y,rr.x-u.x):Math.PI,dt*4);credit(u,dt);if(u.cargo<=0){u.cargo=0;o.st='find';}}}
 function credit(u,dt){const amt=Math.min(u.cargo,dt*ECO.unload);const share=u.cargo>0?(u.cargoRich||0)/u.cargo:0;const r=amt*share;u.cargo-=amt;u.cargoRich=Math.max(0,(u.cargoRich||0)-r);const v=(amt-r+r*(ECO.richMul||2))*(G.incK&&G.incK[u.owner]||1)*incMul(u.owner);G.cred[u.owner]+=v;G.stats.earned[u.owner]+=v;}
 // Maschinen: Bohrextraktor fördert, Schlepperdrohne fliegt
 // 0.11c: Bauvorschau rastet den Bohrextraktor auf die Feldmitte ein (nur Darstellung/Eingabe, Befehl enthält feste Kacheln)
@@ -6934,7 +6967,7 @@ function tickBld(b,dt){const B=BT[b.type],f=b.style;b.fire=Math.max(0,b.fire-dt)
   const t=b.tgt&&ent(b.tgt);if(t&&!t.dead&&distTo(b,t)<=w.rng+.5){b.tface=Math.atan2(t.y-b.y,t.x-b.x);if(b.cd<=0){b.cd=w.rof;fire(b,w,t,b.owner);}}}
  if(B.sw){const S=G.sw[b.owner];if(!lowPower(b.owner)&&!S.ready&&hasTechlab(b.owner)){S.t+=dt;if(S.t>=SWT[f].charge){S.ready=true;if(b.owner===ME)msg(SWT[f].name+TX('sim.ist_bereit'));else if(hostile(b.owner,ME))msg(TX('sim.warnung_feindliche_superwaffe_ist'));}}}}
 function finishBld(b){b.hp=Math.max(b.hp,b.maxhp*.98);
- if(b.type==='raff'&&b.style==='men'){const t=nearestWalk(b.tx+b.w,b.ty+1,6);if(t){const h=addUnit('pluenderer',b.owner,t[0]+.5,t[1]+.5);h.o={t:'harvest',st:'find'};noteBuilt(b.owner,'pluenderer');}}
+ if(b.type==='raff'&&b.style==='men'){const d30=dockTile30(b.tx,b.ty,b.w,b.h,dockSide30(b));const t=nearestWalk(d30[0],d30[1],6);if(t){const h=addUnit('pluenderer',b.owner,t[0]+.5,t[1]+.5);h.o={t:'harvest',st:'find'};noteBuilt(b.owner,'pluenderer');}}
  if(b.type==='bohrer'){const h=addUnit('drohne',b.owner,b.x,b.y+1);h.o={t:'haul',st:'find'};noteBuilt(b.owner,'drohne');}
  if(b.type==='kern'&&b.style==='mas')G.swarms.push({owner:b.owner,home:b.id,x:b.x,y:b.y,z:30,st:'idle',sid:0});
  if(b.owner===ME&&b.site)msg(bname(b.type,b.style)+TX('v25.bld_complete'));}
@@ -7864,6 +7897,32 @@ function detonate29(u){if(!bomb29Ok(u))return false;const S=bomb29Stats(u.type),
  if(o===ME)msg(TX('det29.msg',[UT[u.type].name]));return true;}
 // the lockstep command CMDX.det is registered in ui-deaths-dev29-0.16.js (CMDX is defined in ui.js, after the sim files)
 
+// ===== 0.16.0-dev30: start-slot fix – the Scrap Depot dock faces the crystallite (simulation side, deterministic, saved with G) =====
+// Before dev30 the Scrap Truck always docked on the EAST side of a Resistance Scrap Depot (raff), whatever the field position.
+// Start positions are point-mirrored, so for the player in the lower-left start the field lies east of the depot (short trips),
+// for the upper-right start it lies west (every trip drives around the depot): ~45 % less income on that start in AI-vs-AI tests.
+// Now each depot picks the side whose dock tile is closest to crystallite within DOCK30.oreR (ties: the side facing the map centre,
+// then the old east side). The choice is symmetric under the map mirror, made once per depot (b.dock30) and stored in G.
+// Data: data-balance-dev30-0.16.js (DOCK30, SPI30).
+// Spider Walker laser vs ground vehicles (owner decision 2026-12-12): SPI30.mul damage when the target is a vehicle with armour lt / hv.
+{const _d=damage;damage=function(t,amt,wh,owner){if(t&&t.kind==='u'&&G.curSrc&&SPI30.wh.includes(wh)){const s=ent(G.curSrc);const D=UT[t.type];if(s&&s.type===SPI30.src&&D&&D.cat===SPI30.cat&&SPI30.arm.includes(D.arm))amt*=SPI30.mul;}return _d(t,amt,wh,owner);};}
+function dockTile30(tx,ty,w,h,s){return s===0?[tx+w,ty+(h>>1)]:s===1?[tx+(w>>1),ty+h]:s===2?[tx-1,ty+(h>>1)]:[tx+(w>>1),ty-1];}
+// side order for a depot footprint: best first. needWalk: skip sides whose dock tile is not walkable (finished depots only)
+function dockSides30(tx,ty,w,h,needWalk){const cx=tx+w/2,cy=ty+h/2,R=DOCK30.oreR,mo=DOCK30.minOre,L=[];
+ const x0=Math.max(0,Math.floor(cx-R)),x1=Math.min(MW-1,Math.ceil(cx+R)),y0=Math.max(0,Math.floor(cy-R)),y1=Math.min(MH-1,Math.ceil(cy+R));
+ for(let s=0;s<4;s++){const d=dockTile30(tx,ty,w,h,s);if(!inb(d[0],d[1]))continue;if(needWalk&&!walkT(d[0],d[1]))continue;
+  let od=1e9;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(G.ore[y*MW+x]<mo)continue;const dd=Math.hypot(x-d[0],y-d[1]);if(dd<od)od=dd;}
+  const md=Math.hypot(d[0]+.5-MW/2,d[1]+.5-MH/2);L.push({s,od:Math.round(od*1000),md:Math.round(md*1000)});}
+ L.sort((a,b)=>(a.od-b.od)||(a.md-b.md)||(a.s-b.s));return L.map(q=>q.s);}
+function dockSide30(b){if(b.dock30==null){const L=dockSides30(b.tx,b.ty,b.w,b.h,true);b.dock30=L.length?L[0]:0;}return b.dock30;}
+// the dock tile a Scrap Truck drives to (walkable fallback like before)
+function raffDock30(r){const d=dockTile30(r.tx,r.ty,r.w,r.h,dockSide30(r));return walkT(d[0],d[1])?d:(nearestWalk(d[0],d[1],5)||d);}
+// AI placement check: the strip in front of the dock the depot would pick must be free of terrain and buildings
+function raffDockFree30(tx,ty,B){const L=dockSides30(tx,ty,B.w,B.h,false);if(!L.length)return false;const s=L[0],dv=ROT_DIRS[s];
+ for(let k=0;k<DOCK30.depth;k++){const d=dockTile30(tx,ty,B.w,B.h,s);const along=dv[0]?B.h:B.w;
+  for(let j=0;j<along;j++){const x=dv[0]>0?tx+B.w+k:dv[0]<0?tx-1-k:tx+j,y=dv[1]>0?ty+B.h+k:dv[1]<0?ty-1-k:ty+j;if(!inb(x,y)||G.ter[idx(x,y)]!==0||G.occ[idx(x,y)])return false;}}
+ return true;}
+
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
 const AI_TECH_RESERVE=300;
@@ -8064,7 +8123,7 @@ function aiPlanSpot(A,type){const o=A.o,B=BT[type],L=AI_LAYOUT,role=AI_ROLE[type
     if(G.occ[i]){const e=ent(G.occ[i]);if(inside||!(e&&BT[e.type]&&BT[e.type].wall&&e.owner!==o)){ok=false;break;}}if(inside&&(G.ter[i]!==0||G.ore[i]>0)){ok=false;break;}}
    if(!ok)continue;
    // Andockplatz der Raffinerie (rechts, 2 Kacheln tief) und Umfeld frei von Gelände
-   if(type==='raff'){for(let y=ty;y<ty+B.h&&ok;y++)for(let x=tx+B.w;x<tx+B.w+2;x++)if(!inb(x,y)||G.ter[idx(x,y)]!==0||G.occ[idx(x,y)]){ok=false;break;}if(!ok)continue;}
+   if(type==='raff'&&!raffDockFree30(tx,ty,B))continue;/* dev30: dock strip on the side the depot will use (was always east) */
    // Hauptstraße: Korridor von der Basis zum Sammelpunkt/Gegner bleibt frei
    const rx=cx-base.x,ry=cy-base.y,along=rx*dir.x+ry*dir.y,lat=Math.abs(rx*dir.y-ry*dir.x);if(along>0&&lat<1.6+B.w/2)continue;
    // Anker = nächste eigene Netzquelle; Ring wächst mit der Gebäudezahl am Anker → Basis nutzt den Platz
@@ -8483,6 +8542,16 @@ function ai28ScoutTarget(A,from){const F=A.f28||(A.f28={chk:[],n:0,scouts:0,foun
   if(real){A.tgt=real;F.found++;for(const u of g)if(!u.dep&&!u.depDir)orderAMove(u,real.x+((u.id%5)-2)*.7,real.y+(((u.id/5|0)%5)-2)*.7);return;}
   if(Math.hypot(c.x-T.x,c.y-T.y)<FOG28.ai.reach){if(F.chk.indexOf(T.k)<0)F.chk.push(T.k);T.dead=true;}};}
 function ai28Stats(o){const A=(G.ais||[]).find(a=>a.o===o);return A?Object.assign({chk:[]},A.f28||{},{st:A.st,tgt:A.tgt?{scout:!!A.tgt.scout,id:A.tgt.id,x:A.tgt.x,y:A.tgt.y,type:A.tgt.type||null}:null}):null;}
+
+// ===== KI 0.16.0-dev30: Resistance AI builds a more mixed army (EMP Grenadier cap) =====
+// Before: the Resistance AI built ~24 EMP Grenadiers per match (0.17 kills per unit, 0.82 died). Data: AIMIX30 (data-balance-dev30-0.16.js).
+// Deterministic: sim state only, no rnd(). Only the pick weight changes; costs and stats are untouched.
+{const _uw=aiUnitWeight;aiUnitWeight=function(t,o,f,en,nOwn){let w=_uw(t,o,f,en,nOwn);if(f!==AIMIX30.fac)return w;
+ let tot=0;for(const u of G.units){if(u.owner!==o||u.dead)continue;const D=UT[u.type];if(!D||D.harv||D.haul||D.builder||D.spy||!D.wpn)continue;tot++;}
+ const sh=tot?nOwn/tot:0,E=AIMIX30.emp;
+ if(t===E.type){w*=E.mul;const cap=(en&&(en.robo>=E.roboMin||en.vehShare>E.vehShare))?E.capVsRobo:E.cap;if(sh>=cap)w*=E.capMul;}
+ else if(tot>=AIMIX30.other.minArmy&&sh>AIMIX30.other.share)w*=AIMIX30.other.mul;
+ return Math.max(.02,w);};}
 
 // ===== Kunst: hochauflösende Voxel-Modelle für Einheiten, Gebäude, Neutrales =====
 const RS=2; // Back-Auflösung (für scharfen Zoom bis 2×)
@@ -12144,7 +12213,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=19,/* dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev29',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=20,/* dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev30',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
