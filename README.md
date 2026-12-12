@@ -17,6 +17,12 @@ Discord erlaubt in Activities keine Direktverbindungen (WebRTC). Kaltfront nutzt
 | `/mqtt-eclipse` | `mqtt.eclipseprojects.io` |
 | `/peerjs` | `0.peerjs.com` |
 
+## New in 0.16.0-dev31
+- Battle effects: muzzle flash at the exact Blender muzzle points (multi-barrel units), multi-stage explosions scaled by size, hit flash and impact sparks, bigger sparks and debris on heavy hits, damage smoke, dust and track marks, tracers.
+- Subtle neon glow on projectiles, beams, explosions and neon lights.
+- New option Effects: Low / Medium / High (default Medium). Render-only, network version stays 20.
+- Still pending: Machines early-game balance.
+
 ## New in 0.16.0-dev30
 - Start-slot fix: Resistance Scrap Depots now dock on the side closest to the crystallite, so both start positions earn the same.
 - Machines economy: Drill Extractor 33 crystallite per second, 48 with Deep Drill Heads.
