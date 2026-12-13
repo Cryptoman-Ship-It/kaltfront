@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev39</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev40</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -192,9 +192,9 @@ body.fac-men #selinfo{color:#e8dcc0}
 #end-gsel{display:flex;gap:6px;justify-content:center;margin:6px 0}#end-gsel button{padding:3px 9px;font-size:12px;opacity:.7}#end-gsel button.on{opacity:1;outline:1px solid #ffd040}#end-graph{display:block;margin:0 auto;border:1px solid #2a2e34;max-width:100%}
 #lb-list{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}#lb-list th{color:#ffd040;text-align:left;font-size:12px;padding:3px 6px}#lb-list td{padding:4px 6px;border-top:1px solid #34485c}#lb-list td.lb-j{text-align:right}#lb-list button{margin:0;padding:4px 16px;font-size:13px}#lb-list .lb-na{color:#9ab;font-size:11px}.lb-choice{display:flex;gap:16px;justify-content:center;margin-top:14px}.lb-choice button{min-width:250px;font-size:19px;padding:16px 26px}.lb-vis{margin:6px 0}
 #escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
-</style><script src="config.js"><\/script>
-<script src="discord-sdk.js"><\/script>
-<script src="discord-init.js"><\/script>
+</style><script src="config.js"></script>
+<script src="discord-sdk.js"></script>
+<script src="discord-init.js"></script>
 </head><body>
 <canvas id="view"></canvas>
 <div id="side">
@@ -328,6 +328,8 @@ body.fac-men #selinfo{color:#e8dcc0}
 <script>
 (()=>{
 "use strict";
+const STYLE_DEFAULT="dark";
+const SKIN_DEFAULT="pop3d";
 // ===== Determinismus 0.7: gleiche Mathematik in jedem Browser (Lockstep-Mehrspieler) =====
 // sin/cos/atan2/hypot sind in JS-Engines nicht bitgleich spezifiziert. Für die Simulation werden sie hier
 // aus reinen IEEE-Grundrechenarten (+ − × ÷ √) gebaut (fdlibm-Polynome) – damit rechnen Firefox, Chromium
@@ -2672,7 +2674,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2724,7 +2726,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev39",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev40",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2732,7 +2734,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev39",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev40",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3111,7 +3113,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev39",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev40",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3180,7 +3182,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev39",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev40",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3572,7 +3574,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3624,7 +3626,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev39",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev40",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3632,7 +3634,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev39",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev40",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4011,7 +4013,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev39",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev40",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4080,7 +4082,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev39",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev40",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4472,7 +4474,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4524,7 +4526,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev39",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev40",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4532,7 +4534,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev39",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev40",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4911,7 +4913,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev39",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev40",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4980,7 +4982,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev39",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev40",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5372,7 +5374,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5424,7 +5426,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev39",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev40",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5432,7 +5434,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev39",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev40",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5811,7 +5813,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev39",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev40",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5880,7 +5882,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev39",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev40",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -12682,7 +12684,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=22,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev39',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=22,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev40',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -13273,10 +13275,14 @@ function mmLoadClose(){ESC.open=false;ESC.menu=false;$('#escmenu').classList.add
 onLang(()=>{const b=document.getElementById(MMLOAD.btnId);if(b)b.textContent=TX('esc.load');});
 
 // ===== Art layer "Neon Pop" (art pass 1, test scene) =====
-// Purely visual skin. Never touches sim state, RNG or data tables. Toggle: F8, ?skin=pop|classic, localStorage 'kf.skin'.
+// Purely visual skin. Never touches sim state, RNG or data tables.
+// dev40 (user request 13.12.2026): the 3D look ('pop3d') is the only art mode. The old 2D styles Classic and Neon Pop
+// can no longer be selected: no skin button, no F8 hotkey, ?skin= and localStorage 'kf.skin' are ignored (a stored
+// old value is removed). The Neon Pop terrain / effects / HUD styling stays as the base layer under the 3D sprites,
+// and the procedural voxel sprites stay as the internal fallback for anything without a 3D sheet.
 // Technique: the existing voxel models are re-baked with a stylized cel-shading pass (warm palette, 3 light bands,
 // warm key light / cool shadow tint, rim light, chunky dark outline), plus restyled terrain, effects, bars and HUD CSS.
-const SKIN={id:'classic',ids:['classic','pop'],orig:{},label:{classic:'ART: CLASSIC (F8)',pop:'ART: NEON POP (F8)'}};
+const SKIN={id:'pop3d',ids:['pop3d'],orig:{}};
 let POP_DECALS_ONLY=false;// set by the 3D pilot layer: the pop terrain bake then only draws roads, foam and decals
 const POP={
  // Per-faction stylized palettes (voxel colour codes are the same as PAL). Neon codes: E B Y G o (emissive).
@@ -13493,8 +13499,6 @@ body.skin-pop #tip b{color:#ffd66a!important;font-family:'Arial Black',Verdana,s
 body.skin-pop #selinfo{color:#fff3e0!important}
 body.skin-pop #grpbar .gb{border:2px solid #1a0c20;border-radius:8px;background:#3a2442;box-shadow:0 3px 0 #1a0c20}
 body.skin-pop #grpbar .gb.on{border-color:#ffd66a;box-shadow:0 0 10px rgba(255,210,100,.8)}
-#skinbtn{position:fixed;left:8px;top:8px;z-index:40;font:900 11px 'Arial Black',Verdana,sans-serif;padding:5px 10px;border-radius:9px;border:2px solid #1a0c20;background:linear-gradient(#ffd66a,#ff9a3c);color:#2a1030;box-shadow:0 3px 0 #a8501a;cursor:pointer;opacity:.9}
-#skinbtn.classic{background:linear-gradient(#3a4656,#222a34);color:#cde;box-shadow:0 3px 0 #000}
 `;
 // ---------- install & toggle ----------
 {const O=SKIN.orig;O.bakeVB=bakeVB;O.bakeTerrain=bakeTerrain;O.drawFx=drawFx;O.hpBar=hpBar;O.groundCol=groundCol;O.drawEm=drawEm;O.drawAmbient=drawAmbient;
@@ -13512,20 +13516,15 @@ body.skin-pop #grpbar .gb.on{border-color:#ffd66a;box-shadow:0 0 10px rgba(255,2
  const _do=drawOrders;drawOrders=function(c){_do(c);if(on())drawTSPop(c);};
  const _r=render;render=function(){_r();if(on()&&G&&ctx)popGrade(ctx);};
 }
-function skinNext(){const L=SKIN.ids;return L[(L.indexOf(SKIN.id)+1)%L.length];}
-function setSkin(id,save){if(!SKIN.ids.includes(id))id='classic';SKIN.id=id;
+function setSkin(id,save){id='pop3d';SKIN.id=id;// dev40: 3D only, any other requested art mode is ignored
  ART.u.clear();ART.b.clear();DARK.clear();GLINT.clear();_mixC.clear();_bgPat={k:'',p:null};
- if(typeof document!=='undefined'&&document.body){document.body.classList.toggle('skin-pop',id!=='classic');const b=document.getElementById('skinbtn');if(b){b.textContent=SKIN.label[id]||id;b.classList.toggle('classic',id==='classic');}}
- POP_DECALS_ONLY=id==='pop3d';if(typeof SKIN.onSet==='function')SKIN.onSet(id);
- if(save)try{localStorage.setItem('kf.skin',id);}catch(_){}
+ if(typeof document!=='undefined'&&document.body)document.body.classList.add('skin-pop');
+ POP_DECALS_ONLY=true;if(typeof SKIN.onSet==='function')SKIN.onSet(id);
  if(typeof G!=='undefined'&&G&&G.ter&&typeof bakeTerrain==='function')bakeTerrain();}
 if(typeof document!=='undefined'){
  const st=document.createElement('style');st.textContent=POP_CSS;document.head.appendChild(st);
- const init=()=>{const b=document.createElement('button');b.id='skinbtn';b.onclick=()=>setSkin(skinNext(),true);document.body.appendChild(b);
-  let id=typeof SKIN_DEFAULT!=='undefined'?SKIN_DEFAULT:'classic';try{const s=localStorage.getItem('kf.skin');if(s)id=s;}catch(_){}
-  const m=/[?&]skin=(\w+)/.exec(location.search);if(m)id=m[1];setSkin(id,false);};
- if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
- addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();setSkin(skinNext(),true);}});}
+ const init=()=>{try{localStorage.removeItem('kf.skin');}catch(_){}setSkin('pop3d',false);};
+ if(document.body)init();else document.addEventListener('DOMContentLoaded',init);}
 if(typeof window!=='undefined')window.__SKIN={set:setSkin,get:()=>SKIN.id};
 
 // GENERATED by /workspace/kaltfront-models/scripts/pack_stage2.py – do not edit. Metadata only; the WebP sheets are
@@ -13609,7 +13608,7 @@ const A3D_ICONS={
 "wacht|mas":"data:image/webp;base64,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",
 "wacht|men":"data:image/webp;base64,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"};
 
-// ===== Kaltfront 3D art layer (Stage 2: all units + buildings, team-colour masks): swappable pre-rendered sprites (art mode 'pop3d', F8 cycles classic → pop → pop3d) =====
+// ===== Kaltfront 3D art layer (Stage 2: all units + buildings, team-colour masks): swappable pre-rendered sprites (art mode 'pop3d', the only art mode since dev40) =====
 // Purely visual. Never touches sim state, RNG or data tables; any missing asset falls back to the procedural voxel sprite.
 // Sources: Blender models + generator scripts in /workspace/kaltfront-models (A3D_DATA is generated by scripts/pack.py).
 // Model data (what is replaced and how frames map) is the A3D_MAP table below; graphics live in A3D_DATA.
@@ -13630,7 +13629,6 @@ const A3D_MAP={
 };
 const A3D={img:{},cache:new Map(),cur:null,pal0:null,ground:null,g1:null,chunks:new Map(),stats:{built:0}};
 const a3dOn=()=>typeof SKIN!=='undefined'&&SKIN.id==='pop3d'&&typeof A3D_DATA!=='undefined';
-SKIN.ids.push('pop3d');SKIN.label.pop3d='ART: 3D (F8)';
 if(typeof A3D_DATA!=='undefined'&&A3D_DATA.units)A3D_MAP.units=Object.assign({},A3D_DATA.units);
 if(typeof A3D_DATA!=='undefined'&&A3D_DATA.blds)A3D_MAP.blds=Object.assign({},A3D_DATA.blds);
 function a3dSheet(name){let im=A3D.img[name];if(im)return im.complete&&im.naturalWidth?im:null;
@@ -13774,9 +13772,8 @@ function a3dGround(c){const Z=G.zoom,g1=A3D.g1;
 SKIN.onSet=function(id){A3D.cache.clear();try{sideSig='';}catch(_){}// icons depend on the art mode: rebuild the build bar
  A3D.ground=null;A3D.g1=null;A3D.chunks=new Map();
  if(id==='pop3d'&&typeof A3D_DATA!=='undefined')for(const k in A3D_DATA.ground)a3dSheet('__g_'+k);};
-// skin-pop picks the start mode before this file registers 'pop3d': re-check the request here
-if(typeof document!=='undefined'){const pick=()=>{let id=typeof SKIN_DEFAULT!=='undefined'?SKIN_DEFAULT:'classic';try{const s=localStorage.getItem('kf.skin');if(s)id=s;}catch(_){}
- const m=/[?&]skin=(\w+)/.exec(location.search);if(m)id=m[1];if(id==='pop3d'&&SKIN.id!=='pop3d')setSkin('pop3d',false);};
+// dev40: skin-pop starts in 'pop3d' before this file registers SKIN.onSet; apply it once here so the 3D caches/sheets are set up
+if(typeof document!=='undefined'){const pick=()=>setSkin('pop3d',false);
  if(document.body)pick();else document.addEventListener('DOMContentLoaded',pick);}
 if(typeof window!=='undefined')window.__A3D={stats:A3D.stats,on:a3dOn,cache:A3D.cache};
 // v3: Machines buildings under construction in 3D mode: skip the procedural grow sprite, so the engine's bottom-up
@@ -15303,7 +15300,7 @@ html body.ui-dark.ui-dark.ui-dark .mm-s,html body.ui-dark.ui-dark.ui-dark .mm-ve
 html body.ui-dark.ui-dark.ui-dark .mm-in button{background:linear-gradient(#2a2e33,#16181b);color:var(--tx);border:1px solid #000;clip-path:none;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px #30343a;font:700 15px var(--f);letter-spacing:.14em;text-transform:uppercase}
 html body.ui-dark.ui-dark.ui-dark .mm-in button:hover{background:linear-gradient(#34383e,#1e2125);color:#fff;box-shadow:inset 0 -2px 0 var(--acc),inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--ivd)}
 html body.ui-dark.ui-dark.ui-dark .mm-in button small{color:var(--txd);text-transform:none;letter-spacing:.02em;font-weight:400}
-html body.ui-dark.ui-dark.ui-dark #skinbtn,html body.ui-dark.ui-dark.ui-dark #sndbtn{font-family:var(--f)}
+html body.ui-dark.ui-dark.ui-dark #sndbtn{font-family:var(--f)}
 `;
 if(typeof document!=='undefined'){const st=document.createElement('style');st.id='kf-ui-dark';st.textContent=UIDARK_CSS;document.head.appendChild(st);}
 
