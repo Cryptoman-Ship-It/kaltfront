@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev40</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev41</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
 #view{position:fixed;left:0;top:0;display:block;cursor:default}
-#side{position:fixed;right:0;top:0;bottom:0;width:232px;background:linear-gradient(90deg,#141416,#22201e);border-left:3px solid #4a4440;display:flex;flex-direction:column;padding:6px 8px;gap:5px;font-size:12px}
+#side{position:fixed;right:0;top:0;bottom:0;width:290px;background:linear-gradient(90deg,#141416,#22201e);border-left:3px solid #4a4440;display:flex;flex-direction:column;padding:6px 8px;gap:5px;font-size:12px}
 #fname{text-align:center;font-weight:bold;letter-spacing:1px;color:#ffd040;font-size:13px}
 #top{display:flex;justify-content:space-between;align-items:center}#cred{font-size:18px;font-weight:bold;color:#7dff7d;font-family:monospace}#clock{font-family:monospace;color:#9ab}
 /* dev9 (user request): the power bar is shown once, as the vertical bar beside the sidebar (#pwv); the horizontal
@@ -12,7 +12,8 @@
 #powbar{display:none!important}
 #pow{font-size:11px}#pow.low{color:#ff6a4a;font-weight:bold}
 #powbar{position:relative;height:9px;background:#111;border:1px solid #456}#powbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#5f5,#2a2)}#powbar.low i{background:linear-gradient(#f85,#a22)}#powbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#ffd040}
-#mini{width:210px;height:110px;border:1px solid #456;background:#000;cursor:pointer;display:block;margin:0 auto}
+/* dev41: the minimap sits at the bottom of the (wider) sidebar = bottom right, ~1.7x the old area; width follows the sidebar, aspect stays 210:110 */
+#mini{width:100%;height:auto;aspect-ratio:210/110;flex:none;border:1px solid #456;background:#000;cursor:pointer;display:block;margin:auto auto 0}
 #btns{display:flex;gap:4px}#btns button,#swbtn{flex:1;background:#2c3846;color:#cde;border:1px solid #5a6e84;border-radius:3px;font:11px Verdana;padding:4px;cursor:pointer}#btns button:hover{background:#3a4a5c}
 #swbtn{flex:none;width:100%}#swbtn.ready{background:#6a2a14;color:#ffd040;border-color:#ffb040;animation:bl 1s infinite}@keyframes bl{50%{background:#a04020}}
 #tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}#tabs button{background:#222a34;color:#9ab;border:1px solid #456;border-radius:3px;font:10px Verdana;padding:5px 0;cursor:pointer}#tabs button.on{background:#3d5068;color:#fff;border-color:#8ac}#tabs button.dim{opacity:.45}
@@ -37,13 +38,13 @@
 .card button{background:#2c4a68;color:#fff;border:2px solid #8ac;border-radius:5px;padding:9px 26px;font:bold 16px Verdana;cursor:pointer;margin:12px 4px 0}.card button:hover{background:#3a6088}
 .card label{margin-right:14px;cursor:pointer}.card select{background:#0e1218;color:#dde;border:1px solid #6a8aa8;font:12px Verdana;padding:2px}
 #help .card{font-size:13px;line-height:1.5}#help kbd{background:#000;color:#ffd040;padding:0 4px;border:1px solid #567;border-radius:3px;font-family:monospace}
-#netbar{position:fixed;left:calc(50% - 116px);top:6px;transform:translateX(-50%);background:rgba(0,0,0,.65);border:1px solid #4a6a88;color:#bfe0ff;font:12px Verdana;padding:3px 10px;border-radius:4px;z-index:15;pointer-events:none;white-space:nowrap}#netbar.warn{color:#ffb070;border-color:#c87030}
+#netbar{position:fixed;left:calc(50% - 145px);top:6px;transform:translateX(-50%);background:rgba(0,0,0,.65);border:1px solid #4a6a88;color:#bfe0ff;font:12px Verdana;padding:3px 10px;border-radius:4px;z-index:15;pointer-events:none;white-space:nowrap}#netbar.warn{color:#ffb070;border-color:#c87030}
 .lb-slots{border-collapse:collapse;margin:8px 0;width:100%;font-size:13px}.lb-slots td,.lb-slots th{border-bottom:1px solid #345;padding:4px 8px;text-align:left}.lb-slots th{color:#9ab;font-weight:normal}.lb-slots tr.me td{background:rgba(255,208,64,.12)}
 /* 0.13 Lobby */.lb-set{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0;justify-content:center}.lb-set select{font-size:12px}.lb-slots td select{font-size:12px;padding:1px 2px}.lb-sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid #000}.lb-off td{opacity:.55}.lb-ok{color:#6f6}.lb-kick{padding:0 6px!important;margin:0 0 0 4px!important;font-size:11px!important}
 #lb-chat{margin:6px 0;border-top:1px solid #345;padding-top:6px}#lb-chatlog{height:92px;overflow-y:auto;font-size:12px;background:rgba(0,0,0,.35);border:1px solid #345;padding:4px 6px;text-align:left}#lb-chatlog .lb-sys{color:#8aa;font-style:italic}
 .lb-slots .f-mas{color:#ff6a60}.lb-slots .f-men{color:#ffb060}.lb-code{text-align:center;font-size:18px;margin:6px 0}.lb-code b{font:bold 30px monospace;letter-spacing:6px;color:#ffd040;background:#0b0f14;padding:2px 12px;border:1px solid #6a8aa8;border-radius:4px;user-select:text}
 .lb-code button{font-size:13px!important;padding:4px 12px!important;margin:0 0 0 8px!important}.lb-row{margin:6px 0}#lobby input{background:#0e1218;color:#dde;border:1px solid #6a8aa8;font:14px Verdana;padding:4px}
-#pause{position:fixed;left:calc(50% - 116px);top:40%;transform:translate(-50%,-50%);font-size:44px;letter-spacing:6px;color:#ffd040;text-shadow:0 0 10px #000;pointer-events:none;z-index:10}
+#pause{position:fixed;left:calc(50% - 145px);top:40%;transform:translate(-50%,-50%);font-size:44px;letter-spacing:6px;color:#ffd040;text-shadow:0 0 10px #000;pointer-events:none;z-index:10}
 
 /* ===== 0.3: Bauzeiten, Tooltips, Technik-Karten ===== */
 .it .tm{position:absolute;top:1px;left:2px;font-size:9.5px;color:#cfe;text-shadow:0 0 2px #000,0 0 2px #000}
@@ -128,7 +129,7 @@ body.fac-men #selinfo{color:#e8dcc0}
 .bw-it .bi:hover{border-color:#ffd040}.bw-it .st-lock{opacity:.4;filter:grayscale(1)}.bw-it .st-cash .co{color:#ff8a70}
 .uw-up .uc{position:relative}.uw-up .uc .tp{position:absolute;left:0;bottom:0;height:2px;background:#7dff7d}.uw-up .st-lock{opacity:.45;cursor:not-allowed;filter:grayscale(1)}.uw-up .st-lock .uk{color:#aaa}
 .bw-b{margin-left:6px;font-size:8px;font-weight:normal;padding:0 3px;border:1px solid currentColor;color:#9ab}.bw-b.b-ok{color:#7dff7d}.bw-b.b-done{color:#7dd0ff}.bw-b.b-run{color:#ffd040}.bw-b.b-cash{color:#ff8a70}.bw-b.b-lock{color:#888}
-#grpbar{position:fixed;top:6px;left:calc((100vw - 258px)/2);transform:translateX(-50%);display:flex;gap:4px;align-items:center;z-index:11;padding:3px;background:rgba(6,8,12,.75);border:1px solid #4a5560}
+#grpbar{position:fixed;top:6px;left:calc((100vw - 316px)/2);transform:translateX(-50%);display:flex;gap:4px;align-items:center;z-index:11;padding:3px;background:rgba(6,8,12,.75);border:1px solid #4a5560}
 #grpbar .gb{position:relative;width:46px;height:34px;border:1px solid #6a7a88;background:#14181d;cursor:pointer}#grpbar .gb img{width:46px;height:32px;object-fit:cover;object-position:center 28%}
 #grpbar .gb b{position:absolute;left:2px;top:1px;font:bold 12px Consolas,monospace;color:#ffd040;text-shadow:0 0 3px #000}#grpbar .gb span{position:absolute;right:2px;bottom:1px;font:bold 10px Consolas,monospace;color:#fff;text-shadow:0 0 3px #000}
 #grpbar .gb.on{border-color:#ffd040;box-shadow:0 0 6px rgba(255,208,64,.6)}#grpbar .gb:hover{border-color:#fff}
@@ -194,20 +195,19 @@ body.fac-men #selinfo{color:#e8dcc0}
 #escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
 </style><script src="config.js"></script>
 <script src="discord-sdk.js"></script>
-<script src="discord-init.js"></script>
-</head><body>
+<script src="discord-init.js"></script></head><body>
 <canvas id="view"></canvas>
 <div id="side">
  <div id="fname">–</div>
  <div id="top"><span id="cred">$ 0</span><span id="clock">0:00</span></div>
  <div id="pow" data-i18n="sh.strom_0_0"></div><div id="powbar"><i></i><b></b></div>
- <canvas id="mini" width="210" height="110"></canvas>
  <div id="btns"><button id="b-rep" data-i18n-title="sh.instandsetzung_r" data-i18n-html="sh.instand"></button><button id="b-sell" data-i18n-title="sh.ausschlachten_v" data-i18n-html="sh.schrott"></button><button id="b-help" data-i18n-title="sh.hilfe_f1">? F1</button><button id="b-ctl" data-i18n-title="ui9.btn.ctl">⌨ F2</button></div>
  <button id="swbtn" class="hidden"></button>
  <div id="tabs"><button data-c="bld" class="on" data-i18n="sh.gebaeude"></button><button data-c="def" data-i18n="sh.abwehr"></button><button data-c="inf" data-i18n="sh.infant"></button><button data-c="veh" data-i18n="sh.fahrz"></button><button data-c="tech" data-i18n-title="sh.forschung_anbauten" data-i18n="sh.technik"></button></div>
  <div id="resbar" class="hidden"><b></b><span></span></div>
  <div id="items"></div>
  <div id="selinfo"></div>
+ <canvas id="mini" width="210" height="110"></canvas>
 </div>
 <div id="tip" class="hidden"></div>
 <div id="pause" class="hidden" data-i18n="sh.pause"></div>
@@ -328,8 +328,6 @@ body.fac-men #selinfo{color:#e8dcc0}
 <script>
 (()=>{
 "use strict";
-const STYLE_DEFAULT="dark";
-const SKIN_DEFAULT="pop3d";
 // ===== Determinismus 0.7: gleiche Mathematik in jedem Browser (Lockstep-Mehrspieler) =====
 // sin/cos/atan2/hypot sind in JS-Engines nicht bitgleich spezifiziert. Für die Simulation werden sie hier
 // aus reinen IEEE-Grundrechenarten (+ − × ÷ √) gebaut (fdlibm-Polynome) – damit rechnen Firefox, Chromium
@@ -647,11 +645,11 @@ const BW_KEYS=['Q','W','E','T','Z','U','I','O','B','N','C','Y','J'];
 // Einzelzeichen, F-Tasten und '1-9' werden direkt gezeigt, längere Namen über i18n 'key.<NAME>'. Texte: i18n 'ctl.<abschnitt>.<zeile>'.
 // Alle Belegungen entsprechen dem Code (ui.js initInput/keydown, ui08b.js grpKey/bwKey/Gruppenleiste).
 const CONTROLS=[
- {id:'sel',rows:[['LMB','click'],['DRAG','box'],['Shift+LMB/Shift+DRAG','add'],['DBL','dbl'],['Shift+DBL','dbladd']]},
+ {id:'sel',rows:[['LMB','click'],['DRAG','box'],['Shift+LMB/Shift+DRAG','add'],['DBL','dbl'],['Shift+DBL','dbladd'],['Tab/Shift+Tab','sub'],['UWICON','subclick']]},
  {id:'cmd',rows:[['RMB','ctx'],['Shift+RMB','chain'],['A>LMB','amove'],['S','stop'],['D/RMBSELF','deploy'],['Q','q'],['W','w'],['G','g'],['X','x'],['ESC/RMB','cancel']]},
  {id:'bld',rows:[['BTN>LMB','place'],['BTN>R','rot'],['BTN>DRAG','wall'],['RMB','rally'],['BWKEYS','prod'],['Shift+KEY/RMBICON','cancel'],['K/F/L','wallup'],['V>LMB','sell'],['R>LMB','rep'],['Tab','tab']]},
  {id:'grp',rows:[['Ctrl+1-9','save'],['1-9','select'],['1-9>1-9','jump'],['Shift+1-9','add'],['GBAR','bar']]},
- {id:'cam',rows:[['ARROWS/EDGE','scroll'],['MMB','drag'],['WHEEL/PLUS/MINUS','zoom'],['H','home'],['MINIL','mini'],['MINIR','minicmd']]},
+ {id:'cam',rows:[['ARROWS/EDGE','scroll'],['MMB','drag'],['WHEEL/PLUS/MINUS','zoom'],['H','home'],['MINIL','mini'],['MINIR','minicmd'],['Alt+LMB/G+LMB','ping']]},
  {id:'game',rows:[['P/PAUSE','pause'],['[/]','speed'],['M','sound'],['F1','help'],['F2','ctl']]}];
 
 // ===== Daten 0.13: Mehrspieler-Lobby (bis 8 Plätze, AoE-artig) – reine Daten, keine Logik =====
@@ -1601,7 +1599,7 @@ const SND14_MASTER=.9,SND14_MINGAP=70; // ms zwischen gleichen Klängen
 // Alarme: Abklingzeit je Art (s), Markierungsdauer auf der Minikarte (s), höchstens n Marker
 const ALERT14={cool:{bld:14,unit:18,capt:4,sw:0},mark:6,max:6,minDmg:8};
 // Pings (Alt+Klick auf Karte oder Minikarte; nur lokal, keine Netz-Übertragung)
-const PING14={life:5,max:4,col:'#ffe040'};
+const PING14={life:3,max:8,col:'#ffe040'};// dev41: team pings live ~3 s (was 5), up to 8 markers (own + allies)
 // Spielstatistik-Zeitleiste: Abtastung alle dt Sekunden
 const STATS14={dt:15,series:['armyV','inc','bld','kills']};
 
@@ -2073,8 +2071,8 @@ const ESCMENU={
 
 // ===== 0.16.0-dev12: data for the dark scalable UI (numbers only, no logic). Palette stays in style-dark.js (--dk*, --iv, --acc …) =====
 const UIDARK={
- refH:1080,        // window height at which the dark UI has its design size (sidebar 232 px, --u 1.12 px)
- sideW:232,        // sidebar width in CSS px at the design size (the engine layout constant of the base UI)
+ refH:1080,        // window height at which the dark UI has its design size (sidebar 290 px, --u 1.12 px)
+ sideW:290,        // sidebar width in CSS px at the design size (the engine layout constant of the base UI)
  maxK:1.6,         // largest UI scale (sidebar, panels, menus) – reached at about 1730 px window height
  minPanelK:.86,    // info panels / tooltips shrink down to this scale on small windows (720 px height)
  smallH:720,       // window height at which minPanelK applies
@@ -2278,6 +2276,17 @@ const BLADE37={
 Object.assign(DEATH34.slash,{t:.88,dx:13,fall:9,rot:.68,dots:9,hold:.05});
 DEATH34.slash.tear={edge:'#5a0b10',edgeRob:'255,170,60',acid:'125,255,58',spray:10,sprayR:1.7};
 
+
+// ===== 0.16.0-dev41: numbers for the HUD pass (subgroups need none) – minimap markers, team pings, positional sound gate =====
+// Render / UI / sound only. The only protocol change is the ping message (k:'pg' / 'pgr'), which is why NET_V is 23.
+const HUD41={
+ mini:{ // capturable map buildings on the minimap (drawn only where the tile is explored)
+  special:{fill:'#ffd23a',edge:'#5a3d00',r:4.6},   // Secret Technology Lab, Crystallite Refinery: gold diamond
+  neutral:{fill:'#b9bfc4',edge:'#2a2e32',s:5},      // Workshop, Residential Block, Factory Hall, Depot, Radio Tower: muted grey square
+  ownerLw:1.6},                                     // once captured: outline in the owner's colour
+ ping:{max:3,winMs:5000},                           // rate limit: 3 pings per 5 s per player (sender and host both enforce it)
+ snd:{cull:1.7,fall:.85,min:.03}                    // world sounds: silent beyond cull x half the view (same shape as the sound pack), gain falls with distance from the view centre
+};
 
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
@@ -2674,7 +2683,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev41 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2726,7 +2735,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev40",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev41",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2734,7 +2743,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev40",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev41",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3113,7 +3122,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev40",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev41",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3182,7 +3191,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev40",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev41",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3574,7 +3583,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev41 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3626,7 +3635,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev40",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev41",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3634,7 +3643,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev40",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev41",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4013,7 +4022,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev40",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev41",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4082,7 +4091,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev40",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev41",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4474,7 +4483,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev41 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4526,7 +4535,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev40",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev41",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4534,7 +4543,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev40",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev41",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4913,7 +4922,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev40",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev41",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4982,7 +4991,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev40",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev41",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5374,7 +5383,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev40 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev41 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5426,7 +5435,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev40",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev41",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5434,7 +5443,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev40",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev41",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5813,7 +5822,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev40",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev41",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5882,7 +5891,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev40",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev41",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6599,6 +6608,25 @@ const DE={"ed.view_iso":"3D-Ansicht [Tab]","ed.view_top":"Draufsicht [Tab]","ed.
 "ed.help_iso":"<b>3D-Ansicht (Tab):</b> zeigt die Karte mit der echten Spielgrafik, damit du Details einzeln setzen kannst. Tab wechselt sofort hin und her; die Kamera bleibt an derselben Stelle und nichts geht verloren. Werkzeuge: <b>Wählen / verschieben</b> (Q: anklicken, ziehen zum Verschieben, R drehen, M Modus, Entf löschen), <b>Gebäude</b> und <b>Objekt</b> (8 / 9: ein Geist zeigt das echte Sprite, grün = frei, rot = blockiert; Klick setzt; R dreht), <b>Löschen</b> (E: anklicken zum Entfernen). WASD / Pfeile oder Rechtsklick-Ziehen bewegen die Kamera, das Mausrad zoomt. Rückgängig / Wiederholen (Strg+Z / Strg+Y) gilt für beide Ansichten. Gelände, Höhen, Felder, Brücken und Startpunkte malst du in der Draufsicht; danach braucht die 3D-Ansicht einen Moment zum Neuaufbau."};
 Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
 
+// ===== dev41 HUD pass: subgroups, team pings (EN / DE / IT / FR) =====
+{const EN={"sub41.tip":"click: make active subgroup · Ctrl+click: select only this type · Shift+click: remove from selection","sub41.hint":"Active subgroup: {0} – Tab / Shift+Tab switches it. Abilities act on it only.",
+"ping41.from":"{0} pings the map.",
+"ctl.sel.sub":"Switch the active subgroup of a mixed selection (abilities Q / W / D / G then act on that type only; orders still go to everyone)","ctl.sel.subclick":"Type icon in the unit panel: make it the active subgroup · Ctrl: select only that type · Shift: remove that type",
+"key.UWICON":"Click a type icon","key.Alt":"Alt","ctl.cam.ping":"Ping the map or minimap for your team (allies only, max 3 per 5 s)"};
+const DE={"sub41.tip":"Klick: Untergruppe aktiv schalten · Strg+Klick: nur diesen Typ auswählen · Umschalt+Klick: aus der Auswahl entfernen","sub41.hint":"Aktive Untergruppe: {0} – Tab / Umschalt+Tab wechselt. Fähigkeiten wirken nur auf sie.",
+"ping41.from":"{0} markiert die Karte.",
+"ctl.sel.sub":"Aktive Untergruppe einer gemischten Auswahl wechseln (Fähigkeiten Q / W / D / G wirken dann nur auf diesen Typ; Befehle gehen weiter an alle)","ctl.sel.subclick":"Typ-Symbol im Einheitenfenster: aktive Untergruppe · Strg: nur diesen Typ wählen · Umschalt: diesen Typ entfernen",
+"key.UWICON":"Typ-Symbol anklicken","key.Alt":"Alt","ctl.cam.ping":"Karte oder Minimap für dein Team markieren (nur Verbündete, höchstens 3 pro 5 s)"};
+const IT={"sub41.tip":"clic: rendi attivo il sottogruppo · Ctrl+clic: seleziona solo questo tipo · Maiusc+clic: rimuovi dalla selezione","sub41.hint":"Sottogruppo attivo: {0} – Tab / Maiusc+Tab per cambiare. Le abilità agiscono solo su di esso.",
+"ping41.from":"{0} segnala la mappa.",
+"ctl.sel.sub":"Cambia il sottogruppo attivo di una selezione mista (le abilità Q / W / D / G agiscono solo su quel tipo; gli ordini vanno a tutti)","ctl.sel.subclick":"Icona del tipo nel pannello unità: sottogruppo attivo · Ctrl: solo questo tipo · Maiusc: rimuovi questo tipo",
+"key.UWICON":"Clic sull'icona del tipo","key.Alt":"Alt","ctl.cam.ping":"Segnala la mappa o la minimappa alla squadra (solo alleati, max 3 ogni 5 s)"};
+const FR={"sub41.tip":"clic : rendre actif le sous-groupe · Ctrl+clic : ne sélectionner que ce type · Maj+clic : retirer de la sélection","sub41.hint":"Sous-groupe actif : {0} – Tab / Maj+Tab pour changer. Les capacités ne s'appliquent qu'à lui.",
+"ping41.from":"{0} signale la carte.",
+"ctl.sel.sub":"Changer le sous-groupe actif d'une sélection mixte (les capacités Q / W / D / G ne visent alors que ce type ; les ordres vont à tous)","ctl.sel.subclick":"Icône de type dans le panneau d'unités : sous-groupe actif · Ctrl : ce type seulement · Maj : retirer ce type",
+"key.UWICON":"Cliquer une icône de type","key.Alt":"Alt","ctl.cam.ping":"Signaler la carte ou la minicarte à l'équipe (alliés seulement, 3 max. par 5 s)"};
+Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);if(I18N.it)Object.assign(I18N.it,IT);if(I18N.fr)Object.assign(I18N.fr,FR);}
+
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
 // TX(schlüssel,[werte]) – {0},{1} … werden ersetzt; fehlt ein Text, gilt Deutsch, sonst der Schlüssel selbst
@@ -6942,11 +6970,11 @@ function tickProd(dt){
    i++;}
   for(let j=Math.min(slots,Q.q.length);j<Q.ps.length;j++)Q.ps[j]=0;
   Q.prog=Q.ps[0]||0;Q.prog2=Q.ps[1]||0;}
-  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
+  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);if(o===ME)sfx('ready');}}}
 }
 function parSlots(o,cat){let n=0;for(const b of G.blds)if(b.owner===o&&b.built>=1&&!b.dead&&!b.emp&&canSpawnAt(b,cat))n+=(b.type==='kern'&&b.style==='men')?YARD.slots:b.annex>=1?2:1;return n;}
 function buildAnnex(b){if(!b||b.dead||b.style!=='mas'||!ANNEX.at.includes(b.type)||b.annex||b.built<1)return false;if(G.cred[b.owner]<ANNEX.cost){msg(TX('sim.nicht_genug')+RES_NAME+'.',b.owner);return false;}
- G.cred[b.owner]-=ANNEX.cost;b.annex=.01;if(b.owner===ME)msg(ANNEX.name+TX('sim.wird_angebaut'));sfx('place');return true;}
+ G.cred[b.owner]-=ANNEX.cost;b.annex=.01;if(b.owner===ME)msg(ANNEX.name+TX('sim.wird_angebaut'));sfx('place',b.x,b.y);return true;}
 function startResearch(o,id){const R=RESEARCH[id];if(G.res[o][id]||G.resq[o]||R.fac!==fOf(o)||!hasBuilt(o,R.at))return false;if(!resLabOk(o,id)){if(o===ME)msg(TX('v14.labor_noetig'));return false;}if(G.cred[o]<R.cost){msg(TX('sim.nicht_genug')+RES_NAME+'.',o);return false;}G.cred[o]-=R.cost;G.resq[o]={id,prog:0};msg(TX('sim.forschung_gestartet')+R.name,o);return true;}
 function sellBuilding(b){if(b.dead||BT[b.type].ruin)return;G.cred[b.owner]+=Math.round(bcost(b.type,b.style||fOf(b.owner))*.5*b.hp/b.maxhp);boom(b.x,b.y,.6);ejectGar(b);removeBuilding(b);if(b.owner===ME)msg(TX('sim.gebaeude_ausgeschlachtet'));}
 function upgradeWall(b,type){const B=BT[type];if(!b||b.dead||!BT[b.type].wall||BT[b.type].gate||b.style!=='mas'||b.built<1)return false;if(G.cred[b.owner]<B.cost){msg(TX('sim.nicht_genug')+RES_NAME+'.',b.owner);return false;}
@@ -7052,7 +7080,7 @@ function fire(src,w,t,owner,from,sec){
   P.dur=['bul','bite','fire'].includes(w.fx)?.06:['laser','en','zap'].includes(w.fx)?.07:w.fx==='plas'?d/12+k*.1:w.fx==='shell'?d/16+k*.1:w.fx==='rail'||w.fx==='gauss'?.15:w.fx==='sing'?.35:w.fx==='art'?.8+d/7:.1;
   P.dur/=(w.pspd||1);// Geschossgeschwindigkeit (Bollwerk 0.3: +40 %)
   G.fx.push(P);}
- sfx(w.fx);}
+ sfx(w.fx,mx,my);}
 function damage(t,amt,wh,owner){if(!t||t.dead||t.kind==='w')return;if(t.kind==='b'&&t.owner===2&&!t.gar)return;let k=VS[wh][armorOf(t)];if(ENERGY[wh]&&isRobo(t))k*=1.5;if(!k)return;
  if(t.kind==='u'&&t.dep===1&&UT[t.type].deploy.armor)k/=UT[t.type].deploy.armor;
  if(t.kind==='u'&&t.vet)k*=VET.arm[t.vet];
@@ -7075,7 +7103,7 @@ function kill(t,by){if(isCapturable(t)){captFall(t,by);return;}// 0.14: Kartenge
   else{puff(t.x,t.y);G.corpses.push({x:t.x,y:t.y,face:t.face,model:D.model,fac:D.fac,owner:t.owner,t:G.t,chip:D.model==='sklave'||D.robo});}
   G.sel=G.sel.filter(i=>i!==t.id);}}
 function gainXP(u,v){u.xp=(u.xp||0)+v;const base=Math.max(300,UT[u.type].cost);let r=0;for(let i=0;i<3;i++)if(u.xp>=VET.need[i]*base)r=i+1;
- if(r>(u.vet||0)){u.vet=r;u.hp=Math.min(u.maxhp,u.hp+u.maxhp*.25);G.parts.push({k:'promo',x:u.x,y:u.y,z:24,vz:10,t:0,life:1.2});if(u.owner===ME)msg(UT[u.type].name+TX('sim.befoerdert')+VET[UT[u.type].fac][r]+'!');sfx('ready');}}
+ if(r>(u.vet||0)){u.vet=r;u.hp=Math.min(u.maxhp,u.hp+u.maxhp*.25);G.parts.push({k:'promo',x:u.x,y:u.y,z:24,vz:10,t:0,life:1.2});if(u.owner===ME)msg(UT[u.type].name+TX('sim.befoerdert')+VET[UT[u.type].fac][r]+'!');if(u.owner===ME)sfx('ready',u.x,u.y);}}
 const later=[];function setTimeoutSim(dl,f){later.push({at:G.t+dl,f});}
 function laterFx(d){const f=()=>{if(d.k==='bboom')boom(d.tx+rnd()*d.w,d.ty+rnd()*d.h,.7);};f.d=d;return f;}// dev11: rebuilt from f.d when a save is loaded
 function boom(x,y,s){G.parts.push({k:'boom',x,y,z:6,t:0,life:.7*s,s});for(let i=0;i<6*s;i++)G.parts.push({k:'smoke',x:x+(rnd()-.5)*s*.6,y:y+(rnd()-.5)*s*.6,z:8,vz:12+rnd()*16,t:0,life:1.5+rnd()*1.5,s:.6+rnd()*s});for(let i=0;i<8*s;i++)G.parts.push({k:'spark',x,y,z:8,vx:(rnd()-.5)*3,vy:(rnd()-.5)*3,vz:20+rnd()*40,t:0,life:.6+rnd()*.4});sfx('boom');}
@@ -7084,7 +7112,7 @@ function puff(x,y){G.parts.push({k:'puff',x,y,z:4,t:0,life:.5,s:.5});}
 function empBlast(x,y,r,dur,dmg,owner,big){G.parts.push({k:'emp',x,y,z:4,t:0,life:big?1.6:.9,s:r});let n=0;
  for(const u of G.units){if(u.dead||u.inside||!UT[u.type].robo)continue;if(Math.hypot(u.x-x,u.y-y)<r){u.emp=Math.max(u.emp,dur);u.path=[];damage(u,dmg,'sw',owner);n++;}}
  for(const b of G.blds){if(b.dead||b.style!=='mas')continue;if(distTo({x,y},b)<r){b.emp=Math.max(b.emp,dur);damage(b,dmg*.6,'sw',owner);n++;}}
- sfx('zap');return n;}
+ sfx('zap',x,y);return n;}
 function throwEMP(u,x,y){if(!UT[u.type].emp||u.abil>0||u.emp>0)return false;u.abil=22;u.face=Math.atan2(y-u.y,x-u.x);G.fx.push({x:u.x,y:u.y,z:14,sx:u.x,sy:u.y,tx:x,ty:y,owner:u.owner,t:0,dur:.8,kind:'gren',w:{splash:0,dmg:0,wh:'bul'}});return true;}
 // ---- Projektile ----
 function tickFx(dt){
@@ -7165,7 +7193,7 @@ function aimFire(u,w,t,dt){const D=UT[u.type],a=Math.atan2(t.y-u.y,t.x-u.x);
 // ---- Auf-/Abbauen (Belagerungs-/Festungsmodus) ----
 function toggleDeploy(u){const D=UT[u.type];if(!D.deploy||u.emp>0||u.inside)return false;if(u.depDir)return false;
  if(D.deploy.yard&&!u.dep&&!yardSpot(u)){if(u.owner===ME){msg(TX('v10.kein_platz_bauhof'));sfx('err');}return false;}
- if(!u.dep){u.depDir=1;u.depT=u.depT||0;u.path=[];u.o={t:'idle'};}else{u.depDir=-1;}sfx('place');return true;}
+ if(!u.dep){u.depDir=1;u.depT=u.depT||0;u.path=[];u.o={t:'idle'};}else{u.depDir=-1;}sfx('place',u.x,u.y);return true;}
 function tickDeploy(u,dt){const D=UT[u.type];if(!u.depDir)return;u.depT=Math.max(0,Math.min(1,(u.depT||0)+u.depDir*dt/D.deploy.time));
  if(rnd()<dt*8)G.parts.push({k:'dust',x:u.x+(rnd()-.5),y:u.y+(rnd()-.5),z:2,vz:5,t:0,life:.7,s:.5});
  if(D.deploy.yard&&u.depDir>0)u.face=u.tface=turnTo(u.face,Math.PI,dt*4);
@@ -7181,12 +7209,12 @@ function aiDeploy(u,dt){const D=UT[u.type];if(!D.deploy||u.depDir)return;u.dscan
 function swapId(a,b){const i=G.sel.indexOf(a);if(i>=0)G.sel[i]=b;if(G.groups)for(const k in G.groups){const g=G.groups[k];if(!Array.isArray(g))continue;const j=g.indexOf(a);if(j>=0)g[j]=b;}}
 function yardSpot(u){const bx=Math.round(u.x-1.5),by=Math.round(u.y-1.5);for(const [ox,oy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(canPlace('kern',bx+ox,by+oy,u.owner,{free:true,ignore:u}))return [bx+ox,by+oy];return null;}
 function yardDeploy(u){const D=UT[u.type],sp=yardSpot(u);if(!sp){u.depDir=-1;u.dep=2;if(u.owner===ME)msg(TX('v10.kein_platz_bauhof'));return null;}
- u.dead=true;const b=addBuilding('kern',sp[0],sp[1],u.owner,true);b.armed=D.deploy.armed?1:0;if(b.armed){b.maxhp=YARD.armed.hp;}b.hp=Math.max(1,b.maxhp*u.hp/u.maxhp);b.unf=G.t;swapId(u.id,b.id);sfx('place');
+ u.dead=true;const b=addBuilding('kern',sp[0],sp[1],u.owner,true);b.armed=D.deploy.armed?1:0;if(b.armed){b.maxhp=YARD.armed.hp;}b.hp=Math.max(1,b.maxhp*u.hp/u.maxhp);b.unf=G.t;swapId(u.id,b.id);sfx('place',b.x,b.y);
  for(let k=0;k<26;k++)G.parts.push({k:k%2?'spark':'dust',x:b.x+(rnd()-.5)*3,y:b.y+(rnd()-.5)*3,z:2+rnd()*6,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:12+rnd()*20,t:0,life:.6+rnd()*.4,s:.6});
  if(u.owner===ME)msg(TX('v10.bauhof_aufgebaut',[bRadius(b)]));return b;}
 function yardPack(b){if(!b||b.dead||b.type!=='kern'||b.style!=='men'||b.built<1||b.emp>0)return null;
  const u=addUnit(b.armed?'bauhofP':'bauhof',b.owner,b.x,b.y);u.hp=Math.max(1,u.maxhp*b.hp/b.maxhp);u.dep=2;u.depT=1;u.depDir=-1;u.face=u.tface=Math.PI*.25;
- ejectGar(b);removeBuilding(b);swapId(b.id,u.id);sfx('place');
+ ejectGar(b);removeBuilding(b);swapId(b.id,u.id);sfx('place',u.x,u.y);
  for(let k=0;k<20;k++)G.parts.push({k:'dust',x:b.x+(rnd()-.5)*3,y:b.y+(rnd()-.5)*3,z:2,vz:8+rnd()*10,t:0,life:.8,s:.6});
  if(b.owner===ME)msg(TX('v10.bauhof_mobil'));return u;}
 // ---- Helden ----
@@ -7210,7 +7238,7 @@ function useAbility(u,x,y,n){const D=UT[u.type],A=n===2?D.abil2:D.abil;if(!A||u.
   for(const e of G.units){if(!hostile(u.owner,e.owner)||e.inside||e.dead||UT[e.type].noMas)continue;if(Math.hypot(e.x-x,e.y-y)>R)continue;
    const dur=(UT[e.type].hero?1.5:3);const k=kinds[(rnd()*kinds.length)|0];applyQfx(e,k,dur);n++;}
   G.parts.push({k:'loch',x,y,z:2,t:0,life:1.6,s:R});if(u.owner===ME)msg(TX('sim.primus_reisst_ein_quantenloch')+n+TX('sim.erfasst'));else if(hostile(u.owner,ME))msg(TX('sim.warnung_ein_quantenloch_reisst'));}
- sfx('zap');return true;}
+ sfx('zap',u.x,u.y);return true;}
 // ---- 0.8: allgemeine Einheiten-Fähigkeiten (ABIL) und Fahrzeug-Aufrüstungen (TANK_UPG) ----
 function bfOf(u,k){const b=u.bf;return b&&G.t<b.until&&b[k]?b[k]:1;}
 function abReady(u){const A=ABIL[UT[u.type].ab];return !!A&&!(u.abc>0)&&!(u.emp>0)&&!u.inside;}
@@ -7221,7 +7249,7 @@ function useAb(u,x,y){const D=UT[u.type],A=ABIL[D.ab];if(!A||u.emp>0||u.inside||
  else if(A.kind==='heal'){let n=0;for(const e of G.units){if(e.owner!==u.owner||e.inside||e.dead||Math.hypot(e.x-u.x,e.y-u.y)>A.r)continue;e.hp=Math.min(e.maxhp,e.hp+e.maxhp*A.pct);n++;}G.parts.push({k:'ring',x:u.x,y:u.y,z:6,t:0,life:.9,s:A.r});if(u.owner===ME)msg(A.name+': '+n+TX('sim.einheiten_repariert'));}
  else if(A.kind==='blast'){const w=A._w||(A._w={dmg:A.dmg,rng:A.rng,rof:1,wh:A.wh,fx:A.fx,splash:A.r,pspd:1.4});fire(u,w,{x,y,id:0},u.owner);}
  else if(A.kind==='scan'){G.reveals.push({x,y,r:A.r,t:0,life:A.dur,owner:u.owner});}
- if(u.owner===ME&&A.kind!=='heal')msg(UT[u.type].name+': '+A.name+'.');sfx('zap');return true;}
+ if(u.owner===ME&&A.kind!=='heal')msg(UT[u.type].name+': '+A.name+'.');sfx('zap',u.x,u.y);return true;}
 function tankUpgOk(u,k){return !!(u&&u.kind==='u'&&!u.dead&&TANK_UPG[k]&&TANK_UPG_UNITS.includes(u.type)&&fOf(u.owner)==='men'&&!(u.tu&&u.tu[k])&&!(TANK_UPG[k].wpn&&!UT[u.type].wpn)&&tankUpgN(u)<TANK_UPG_MAX);}
 function tankUpgN(u){return u&&u.tu?Object.keys(u.tu).filter(k=>u.tu[k]).length:0;}
 function tankUpg(u,k){if(!tankUpgOk(u,k))return false;const U=TANK_UPG[k];if(G.cred[u.owner]<U.cost){if(u.owner===ME){msg(TX('sim.nicht_genug')+RES_NAME+'.');sfx('err');}return false;}
@@ -7264,7 +7292,7 @@ function doMerge(u,t){const D=UT[u.type],type=D.merge;let tx,ty;
  let rt=null;if(t.kind==='b'){if(!BT[t.type].ruin||(t.rt&&!RUINS[t.rt].conv)||t.owner!==2&&t.owner!==u.owner){if(u.owner===ME)msg(TX('sim.dieses_gebaeude_kann_nicht'));u.o={t:'idle'};return;}rt=t.rt;ejectGar(t);tx=t.tx;ty=t.ty;removeBuilding(t);}
  else if(t.kind==='w'&&type==='assimk'){tx=Math.floor(t.x)-1;ty=Math.floor(t.y)-1;let ok=false;for(const [ox,oy] of [[0,0],[1,0],[0,1],[1,1]])if(canPlace(type,tx+ox,ty+oy,u.owner,{free:true,ignore:u})){tx+=ox;ty+=oy;ok=true;break;}if(!ok){if(u.owner===ME)msg(TX('sim.kein_platz_am_wrack'));u.o={t:'idle'};return;}t.dead=true;}
  else{u.o={t:'idle'};return;}
- u.dead=true;const b=addBuilding(type,tx,ty,u.owner,false);b.selfBuild=3;b.merged=1;b.rt=rt||'wrack';if(u.owner===ME)msg(bname(type,fOf(u.owner))+TX('sim.entsteht'));sfx('place');
+ u.dead=true;const b=addBuilding(type,tx,ty,u.owner,false);b.selfBuild=3;b.merged=1;b.rt=rt||'wrack';if(u.owner===ME)msg(bname(type,fOf(u.owner))+TX('sim.entsteht'));sfx('place',b.x,b.y);
  for(let i=0;i<20;i++)G.parts.push({k:'spark',x:b.x+(rnd()-.5)*2,y:b.y+(rnd()-.5)*2,z:6,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:30,t:0,life:.6});}
 // ---- Rohstoffe ----
 function nearestOre(x,y,u){let best=-1,bd=1e9;for(let i=0;i<NT;i++){if(G.ore[i]<30||G.occ[i]||G.ter[i])continue;if(G.oreSkip&&G.t-(G.oreSkip.get(i)??-99)<20)continue;const tx=i%MW,ty=(i/MW)|0;const d=Math.hypot(tx+.5-x,ty+.5-y)+(G.units.some(h=>h!==u&&h.o.st==='mine'&&h.o.tile===i)?3:0)-(G.rich&&G.rich[i]?8:0);if(d<bd){bd=d;best=i;}}return[best,bd];}
@@ -7798,7 +7826,7 @@ function nanoOk16(b){const N=b&&nanoDef(b.style);return !!(N&&N.costAt[b.type]!=
 function nanoK16(b){return b.annex>=1&&nanoOk16(b)?nanoDef(b.style).speed:1;}
 buildAnnex=function(b){if(!b||b.dead||!nanoOk16(b)||b.annex||b.built<1)return false;const c=annexCost(b.type,b.style);
  if(G.cred[b.owner]<c){msg(TX('sim.nicht_genug')+RES_NAME+'.',b.owner);return false;}
- G.cred[b.owner]-=c;b.annex=.01;if(b.owner===ME)msg(annexName(b.style)+TX('sim.wird_angebaut'));sfx('place');return true;};
+ G.cred[b.owner]-=c;b.annex=.01;if(b.owner===ME)msg(annexName(b.style)+TX('sim.wird_angebaut'));sfx('place',b.x,b.y);return true;};
 // one production slot per building again (the infusion no longer adds a second slot)
 parSlots=function(o,cat){let n=0;for(const b of G.blds)if(b.owner===o&&b.built>=1&&!b.dead&&!b.emp&&canSpawnAt(b,cat))n+=(b.type==='kern'&&b.style==='men')?YARD.slots:1;return n;};
 // dev4: Drill Training (Resistance): units produced by a trained building start at veteran rank 1 (same start values as the
@@ -7819,7 +7847,7 @@ tickProd=function(dt){
    i++;}
   for(let j=Math.min(slots,Q.q.length);j<Q.ps.length;j++)Q.ps[j]=0;
   Q.prog=Q.ps[0]||0;Q.prog2=Q.ps[1]||0;}
-  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);sfx('ready');}}}
+  const R=G.resq[o];if(R){if(!hasBuilt(o,RESEARCH[R.id].at)){continue;}R.prog+=dt*(lowPower(o)?.45:1)*G.diffK[o]*(captCount(o,'techlab')?NEUTRAL.eff.techlab.resK:1)/RESEARCH[R.id].time;if(R.prog>=1){G.res[o][R.id]=true;G.resq[o]=null;msg(TX('sim.forschung_abgeschlossen')+RESEARCH[R.id].name+'!',o);if(o===ME)sfx('ready');}}}
 };
 // --- Item 1: harvesters (values in HARV16, data-0.16.js)
 function droneOf16(b,skip){for(const u of G.units)if(u!==skip&&!u.dead&&u.type==='drohne'&&u.home===b.id&&u.owner===b.owner)return u;return null;}
@@ -7869,7 +7897,7 @@ function convFit16(type,t,u){const B=BT[type];for(const [ox,oy] of [[0,0],[-1,0]
  const gar=(t.gar||[]).slice(),rt=t.rt;t.gar=[];removeBuilding(t);
  u.dead=true;const b=addBuilding(to,sp[0],sp[1],u.owner,false);b.selfBuild=SIZE16.buildT;b.merged=1;b.rt=rt;
  t.gar=gar;ejectGar(t);                                          // garrison leaves after the factory is placed (exits outside it)
- if(u.owner===ME)msg(bname(to,f)+TX('sim.entsteht'));sfx('place');
+ if(u.owner===ME)msg(bname(to,f)+TX('sim.entsteht'));sfx('place',b.x,b.y);
  for(let i=0;i<20;i++)G.parts.push({k:'spark',x:b.x+(rnd()-.5)*3,y:b.y+(rnd()-.5)*3,z:6,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:30,t:0,life:.6});};}
 // --- Item 5: garrison leaves a destroyed neutral building wounded (GAR16.woundK, data-0.16.js)
 {const _k=kill;kill=function(t,by){
@@ -11642,9 +11670,10 @@ function exitVisPos(u){if(u.exitT==null)return null;const k=(G.t-u.exitT)/EXIT_A
 // ===== Oberfläche, Eingabe, Ton, Hauptschleife (0.4) =====
 const $=s=>document.querySelector(s);
 const mouse={x:0,y:0,in:false};let drag=null,tab='bld',actx=null,muted=false,lastPick={t:0,type:null,x:0,y:0};
+let SFXG41=1;// dev41: gain 0..1 set by the positional-sound gate (snd-gate41) while a world sound is played
 function sfx(k){if(muted||!actx)return;try{const t=actx.currentTime;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
  const P={bul:[900,120,.02,.04],shell:[160,60,.06,.15],rkt:[400,200,.05,.2],laser:[1400,500,.03,.18],plas:[500,180,.04,.2],en:[1100,700,.03,.15],zap:[300,1400,.05,.2],art:[120,60,.06,.3],sing:[80,40,.08,.5],fire:[200,90,.03,.1],rail:[2000,300,.04,.2],boom:[90,30,.12,.5],click:[700,700,.04,.05],ready:[660,990,.06,.25],place:[300,500,.06,.15],err:[200,150,.06,.15],alarm:[500,900,.08,.8]}[k];if(!P)return;
- o.type=k==='boom'||k==='shell'||k==='art'?'sawtooth':k==='bul'?'square':'triangle';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[3]);g.gain.setValueAtTime(P[2],t);g.gain.exponentialRampToValueAtTime(.0001,t+P[3]);o.start(t);o.stop(t+P[3]+.02);}catch(e){}}
+ o.type=k==='boom'||k==='shell'||k==='art'?'sawtooth':k==='bul'?'square':'triangle';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[3]);g.gain.setValueAtTime(P[2]*SFXG41,t);g.gain.exponentialRampToValueAtTime(.0001,t+P[3]);o.start(t);o.stop(t+P[3]+.02);}catch(e){}}
 let lastSfx={};const _sfx=sfx;sfx=function(k){const n=performance.now();if(lastSfx[k]&&n-lastSfx[k]<70)return;lastSfx[k]=n;_sfx(k);};
 // opts.players=[{o,ctl:'human'|'ai',diff}] (Besitzer 0/3 = Team A mit opts.faction, 1/4 = Team B), opts.me = lokaler Spieler.
 // Ohne players: klassisch Spieler 0 gegen KI 1. Die Simulation ist vollständig aus opts.seed bestimmt (Lockstep).
@@ -11913,10 +11942,10 @@ function initInput(){
    if(M.t==='place'){const B=BT[M.type],[tx,ty]=placeTile(M.type,wx,wy,ME);const bl=G.sel.filter(id=>{const u=ent(id);return u&&u.kind==='u'&&UT[u.type].builder;});if(G.cred[ME]>=costOf(M.type)&&canProduce(ME,M.type)&&canPlace(M.type,tx,ty,ME)&&cmd('place',{t:M.type,x:tx,y:ty,bl,r:placeRot})){if(!e.shiftKey)G.mode=null;}else{msg(TX('ui.hier_kann_nicht_gebaut'));sfx('err');}return;}
    if(M.t==='sell'||M.t==='repair'){const t=pick(mouse.x,mouse.y);if(M.t==='repair'&&t&&t.bridge&&!t.alive){cmd('brg',{b:t.id});if(!e.shiftKey)G.mode=null;return;}if(t&&t.kind==='b'&&t.owner===ME)cmd(M.t==='sell'?'sell':'rep',{b:t.id});if(!e.shiftKey)G.mode=null;return;}
    if(M.t==='sw'){if(G.sw[ME].ready&&cmd('sw',{x:wx,y:wy}))G.mode=null;return;}
-   if(M.t==='hack'){const t=pick(mouse.x,mouse.y);if(t&&t.kind==='u'&&hostile(ME,t.owner))cmd('hack',{ids:G.sel.slice(),t:t.id});if(!e.shiftKey)G.mode=null;return;}
-   if(M.t==='emp'){cmd('emp',{ids:G.sel.slice(),x:wx,y:wy});G.mode=null;return;}
+   if(M.t==='hack'){const t=pick(mouse.x,mouse.y);if(t&&t.kind==='u'&&hostile(ME,t.owner))cmd('hack',{ids:(M.sub||G.sel).slice(),t:t.id});if(!e.shiftKey)G.mode=null;return;}
+   if(M.t==='emp'){cmd('emp',{ids:(M.sub||G.sel).slice(),x:wx,y:wy});G.mode=null;return;}
    if(M.t==='uab'){if(M.ids&&M.ids.length)cmd('uab',{ids:M.ids,x:wx,y:wy});if(M.hero&&M.hero.length)cmd('abil',{ids:M.hero,x:wx,y:wy,n:1});G.mode=null;return;}
-   if(M.t==='ab1'||M.t==='ab2'){cmd('abil',{ids:G.sel.slice(),x:wx,y:wy,n:M.t==='ab2'?2:1});G.mode=null;return;}
+   if(M.t==='ab1'||M.t==='ab2'){cmd('abil',{ids:(M.sub||G.sel).slice(),x:wx,y:wy,n:M.t==='ab2'?2:1});G.mode=null;return;}
    if(M.t==='amove'){issue(mouse.x,mouse.y,e.shiftKey);if(!e.shiftKey)G.mode=null;return;}}
   drag={x0:mouse.x,y0:mouse.y,on:false,shift:e.shiftKey};});
  addEventListener('mouseup',e=>{if(G&&G.mode&&G.mode.t==='place'&&G.mode.line&&e.button===0){const M=G.mode,[wx,wy]=s2w(mouse.x,mouse.y);const a={t:M.type,x0:M.line.x0,y0:M.line.y0,x1:Math.floor(wx),y1:Math.floor(wy),bl:G.sel.filter(id=>{const u=ent(id);return u&&u.kind==='u'&&UT[u.type].builder;})};const ok=wallPlan(ME,a.t,a.x0,a.y0,a.x1,a.y1).n>0;if(ok)cmd('wall',a);M.line=null;if(ok){sfx('click');if(!e.shiftKey)G.mode=null;}else{msg(TX('ui.hier_kann_keine_mauer'));sfx('err');}return;}
@@ -11929,8 +11958,14 @@ function initInput(){
    else if(d.shift&&t.owner===ME&&(t.kind==='u'||t.kind==='b')){G.sel.includes(t.id)?G.sel=G.sel.filter(i=>i!==t.id):G.sel.push(t.id);lastPick={t:now,type:t.type,x:d.x0,y:d.y0};}
    else{selectIds([t.id]);lastPick={t:now,type:t.owner===ME?t.type:null,x:d.x0,y:d.y0};}
    sfx('click');}else if(!d.shift){G.sel=[];lastPick={t:0,type:null,x:0,y:0};}}});
- $('#mini').addEventListener('mousedown',e=>{if(!G||!hasBuilt(ME,'radar')||lowPower(ME))return;const r=e.target.getBoundingClientRect();const kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);const px=(e.clientX-r.left)/kx,py=(e.clientY-r.top)/ky;
-  if(e.button===2&&G.sel.length){issue((px-G.cam.x)*G.zoom,(py-G.cam.y)*G.zoom,e.shiftKey);return;}G.cam.x=px-VW/2/G.zoom;G.cam.y=py-VH/2/G.zoom;clampCam();});
+ // dev41: minimap click/drag. Coordinates are normalised by the displayed size (the canvas is shown larger than its logical 210x110 and scales with the window).
+ const miniXY=e=>miniPt41(mm,e);
+ let miniDrag=false;
+ const miniGo=e=>{const [px,py]=miniXY(e);G.cam.x=px-VW/2/G.zoom;G.cam.y=py-VH/2/G.zoom;clampCam();};
+ $('#mini').addEventListener('mousedown',e=>{if(!G||!hasBuilt(ME,'radar')||lowPower(ME))return;
+  if(e.button===2&&G.sel.length){const [px,py]=miniXY(e);issue((px-G.cam.x)*G.zoom,(py-G.cam.y)*G.zoom,e.shiftKey);return;}
+  if(e.button!==0)return;miniDrag=true;miniGo(e);});
+ addEventListener('mousemove',e=>{if(miniDrag&&G)miniGo(e);});addEventListener('mouseup',()=>{miniDrag=false;});
  $('#mini').addEventListener('contextmenu',e=>e.preventDefault());
  const keys={};
  addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();toggleHelp();return;}if(e.key==='F2'){e.preventDefault();ctlToggle();return;}if(e.key==='Escape'&&ctlIsOpen()){ctlClose();return;}if(!G||inMenu())return;keys[e.key]=1;const k=e.key.toLowerCase();
@@ -11979,7 +12014,7 @@ function updateCursor(){if(!G)return;hoverE=mouse.in&&!drag?pick(mouse.x,mouse.y
 function toggleHelp(){$('#help').classList.toggle('hidden');}
 // ---- Hauptschleife ----
 let keysDown={},lastT=0,acc=0,mmTick=0;
-function resize(){VW=innerWidth-232-POWERBAR_W;// 0.14: Platz für die senkrechte Energieleiste
+function resize(){VW=innerWidth-290-POWERBAR_W;// 0.14: Platz für die senkrechte Energieleiste
  VH=innerHeight;cv.width=VW;cv.height=VH;if(G)clampCam();}
 function loop(t){const dt=Math.min(.1,(t-lastT)/1000||0);lastT=t;
  if(G&&G.net)G.net.pump(dt);
@@ -12015,6 +12050,9 @@ function initMenu(){
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.c;buildSide(true);});
  $('#b-sell').onclick=()=>G&&(G.mode={t:'sell'});$('#b-rep').onclick=()=>G&&(G.mode={t:'repair'});$('#b-help').onclick=toggleHelp;$('#h-close').onclick=toggleHelp;
  $('#swbtn').onclick=()=>{if(G&&G.sw[ME].ready)G.mode={t:'sw'};};}
+// dev41: client point -> minimap pixel (logical 210x110) through the canvas CONTENT box (fractional: scaled size, a frame border does not count)
+function miniPt41(el,e){const r=el.getBoundingClientRect(),cs=getComputedStyle(el),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,br=parseFloat(cs.borderRightWidth)||0,bb=parseFloat(cs.borderBottomWidth)||0;
+ const w=Math.max(1,r.width-bl-br),h=Math.max(1,r.height-bt-bb),kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);return [(e.clientX-r.left-bl)*(MMW/w)/kx,(e.clientY-r.top-bt)*(MMH/h)/ky];}
 function boot(){cv=$('#view');ctx=cv.getContext('2d');hoverT={e:null,t:0};mm=$('#mini');mmc=mm.getContext('2d');resize();addEventListener('resize',resize);
  applyLang(LANG);initMenu();initI18nUi();initLobby();keysDown=initInput();requestAnimationFrame(loop);
  window.__RTS={get G(){return G;},start,step:n=>{for(let i=0;i<n;i++)step();},render:()=>{render();renderMini();updateSide();},
@@ -12110,7 +12148,7 @@ function cursorKind14(us,tgt){
 
 // ===== 0.14: Senkrechte Energieleiste rechts neben dem Baumenü (Logik; Grafik in art-powerbar-0.14.js) =====
 let PWV=null,PWVsig='';
-function pwvEl(){if(PWV)return PWV;PWV=document.createElement('canvas');PWV.id='pwv';PWV.style.cssText='position:fixed;top:0;bottom:0;right:232px;width:'+POWERBAR_W+'px;z-index:9;display:none;pointer-events:auto';document.body.appendChild(PWV);return PWV;}
+function pwvEl(){if(PWV)return PWV;PWV=document.createElement('canvas');PWV.id='pwv';PWV.style.cssText='position:fixed;top:0;bottom:0;right:290px;width:'+POWERBAR_W+'px;z-index:9;display:none;pointer-events:auto';document.body.appendChild(PWV);return PWV;}
 // Skala: rundet auf 250er-Schritte, mindestens 1000 – Füllung und Marke bleiben bei großen Basen lesbar
 function pwvScale(p,u){return Math.max(1000,Math.ceil(Math.max(p,u)*1.15/250)*250);}
 function pwvState(o,tSec){const p=G.pw[o]||{p:0,u:0};const S=pwvScale(p.p,p.u);return {fill:Math.min(1,p.p/S),use:Math.min(1,p.u/S),low:p.u>p.p,blink:(tSec*1.6)%1,t:tSec,p:p.p,u:p.u};}
@@ -12126,7 +12164,7 @@ let snd14=null,noise14=null;
 function snd14Init(){if(!actx||snd14)return;try{const comp=actx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;const m=actx.createGain();m.gain.value=SND14_MASTER;m.connect(comp);comp.connect(actx.destination);snd14=m;
  const n=actx.sampleRate*1.2|0,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);let s=12345;for(let i=0;i<n;i++){s=(s*1103515245+12345)&0x7fffffff;d[i]=s/0x3fffffff-1;}noise14=buf;}catch(e){snd14=null;}}
 function snd14Play(k){const L=SND14[k];if(!L)return false;snd14Init();if(!snd14)return false;const t0=actx.currentTime;
- for(const s of L){const t=t0+(s.dl||0),d=s.d,g=actx.createGain();g.connect(snd14);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(s.v,t+(s.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ for(const s of L){const t=t0+(s.dl||0),d=s.d,g=actx.createGain();g.connect(snd14);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,s.v*SFXG41),t+(s.a||.004));g.gain.exponentialRampToValueAtTime(.0001,t+d);
   if(s.n){const src=actx.createBufferSource();src.buffer=noise14;const f=actx.createBiquadFilter();f.type=s.n==='lp'?'lowpass':s.n==='hp'?'highpass':'bandpass';f.Q.value=s.q||.7;f.frequency.setValueAtTime(s.f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,s.f1),t+d);src.connect(f);f.connect(g);src.start(t,(k.length*.07)%0.6);src.stop(t+d+.02);}
   else{const o=actx.createOscillator();o.type=s.o;o.frequency.setValueAtTime(s.f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,s.f1),t+d);o.connect(g);o.start(t);o.stop(t+d+.02);}}
  return true;}
@@ -12140,21 +12178,26 @@ function alertEv(kind,x,y,o){if(!G||(o!==undefined&&o!==ME))return;const now=G.t
  try{if(!t||t.owner!==ME||!G||G.over||!hostile(owner,ME)||pre-t.hp<ALERT14.minDmg)return;const[sx,sy]=w2s(t.kind==='b'?t.x:t.x,t.kind==='b'?t.y:t.y);if(onScr(sx,sy,-40))return;alertEv(t.kind==='b'?'bld':'unit',t.x,t.y);}catch(e){}};}
 // ---- Pings (lokal) ----
 const PINGS14=[];
-function ping14(x,y){if(!G)return;PINGS14.push({x,y,t:G.t,rt:performance.now()});if(PINGS14.length>PING14.max)PINGS14.shift();sfx('ping');msg(TX('v14c.ping'));}
-function mini2w14(e){const r=e.target.getBoundingClientRect();const kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);const px=(e.clientX-r.left)/kx,py=(e.clientY-r.top)/ky;return s2wAbs14(px,py);}
+// dev41: ping14(x,y[,from]) – own ping (rate-limited, sent to allies in online games) or an ally's ping received over the net (from = owner). Sender colour, ~3 s.
+function ping14(x,y,from){if(!G)return;const o=from===undefined?ME:from;if(o===ME&&!ping41Ok(ME,performance.now()))return;
+ PINGS14.push({x,y,t:G.t,rt:performance.now(),o,col:ping41Col(o)});if(PINGS14.length>PING14.max)PINGS14.shift();sfx('ping');
+ if(o===ME){msg(TX('v14c.ping'));if(G.net)ping41Send(x,y);}else msg(TX('ping41.from',[slotName(o)]));}
+let KEYG41=false;// G held = alternative ping modifier (G alone still arms the EMP target mode)
+addEventListener('keydown',e=>{if(e.key==='g'||e.key==='G')KEYG41=true;},true);addEventListener('keyup',e=>{if(e.key==='g'||e.key==='G')KEYG41=false;},true);addEventListener('blur',()=>{KEYG41=false;});
+function mini2w14(e){const[px,py]=miniPt41(e.target,e);return s2wAbs14(px,py);}// dev41: rect-normalised (the canvas is shown larger than 210x110)
 // isometrische Weltpixel → Feld (Umkehr von isoX/isoY)
 function s2wAbs14(px,py){const a=(px-OX)/32,b=py/16;return[(a+b)/2,(b-a)/2];}// Umkehr von isoX/isoY
-addEventListener('mousedown',e=>{if(!G||!e.altKey||e.button!==0)return;const mini=e.target&&e.target.id==='mini';if(!mini&&e.target!==cv)return;e.preventDefault();e.stopImmediatePropagation();
+addEventListener('mousedown',e=>{if(!G||!(e.altKey||KEYG41)||e.button!==0)return;const mini=e.target&&e.target.id==='mini';if(!mini&&e.target!==cv)return;e.preventDefault();e.stopImmediatePropagation();if(KEYG41&&G.mode&&G.mode.t==='emp')G.mode=null;
  const[x,y]=mini?mini2w14(e):s2w(mouse.x,mouse.y);if(inb(Math.floor(x),Math.floor(y)))ping14(x,y);},true);
 addEventListener('keydown',e=>{if(!G||G.over||e.code!=='Space'||e.ctrlKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const j=ALR14.jump;if(!j)return;e.preventDefault();center(j.x,j.y);},true);
 function drawPing14(c,x,y,k,col,r0){c.save();c.strokeStyle=col;c.globalAlpha=Math.max(0,1-k);c.lineWidth=2;c.beginPath();c.ellipse(x,y,r0*(.4+k),r0*.5*(.4+k),0,0,7);c.stroke();c.restore();}
 {const _r=render;render=function(){_r();if(!G)return;const c=ctx,now=G.t,Z=G.zoom;
- for(let i=PINGS14.length-1;i>=0;i--){const p=PINGS14[i],a=(performance.now()-p.rt)/1000;if(a>PING14.life){PINGS14.splice(i,1);continue;}const[sx,sy]=w2s(p.x,p.y,0);for(let j=0;j<2;j++)drawPing14(c,sx,sy,((a*1.2+j*.5)%1),PING14.col,34*Z);
-  c.save();c.fillStyle=PING14.col;c.beginPath();c.moveTo(sx,sy-4);c.lineTo(sx-6*Z,sy-22*Z);c.lineTo(sx+6*Z,sy-22*Z);c.closePath();c.fill();c.restore();}
+ for(let i=PINGS14.length-1;i>=0;i--){const p=PINGS14[i],a=(performance.now()-p.rt)/1000;if(a>PING14.life){PINGS14.splice(i,1);continue;}const[sx,sy]=w2s(p.x,p.y,0);for(let j=0;j<2;j++)drawPing14(c,sx,sy,((a*1.2+j*.5)%1),p.col||PING14.col,34*Z);
+  c.save();c.fillStyle=p.col||PING14.col;c.beginPath();c.moveTo(sx,sy-4);c.lineTo(sx-6*Z,sy-22*Z);c.lineTo(sx+6*Z,sy-22*Z);c.closePath();c.fill();c.restore();}
  for(let i=ALR14.marks.length-1;i>=0;i--)if(now-ALR14.marks[i].t>ALERT14.mark)ALR14.marks.splice(i,1);};}
 {const _m=renderMini;renderMini=function(){_m();if(!G||!mmc)return;const c=mmc,kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);const P=(x,y)=>[isoX(x,y)*kx,isoY(x,y)*ky];
  for(const m of ALR14.marks){const a=(G.t-m.t)%1.2/1.2;const[x,y]=P(m.x,m.y);drawPing14(c,x,y,a,m.k==='capt'?'#60ff90':WARN.hex,22);}
- for(const p of PINGS14){const a=((performance.now()-p.rt)/800)%1;const[x,y]=P(p.x,p.y);drawPing14(c,x,y,a,PING14.col,22);}};}
+ for(const p of PINGS14){const a=((performance.now()-p.rt)/800)%1;const[x,y]=P(p.x,p.y);drawPing14(c,x,y,a,p.col||PING14.col,22);}};}
 // ---- Reparatur-Schraubenschlüssel über reparierenden Gebäuden ----
 function drawWrench14(c,x,y,s,t){c.save();c.translate(x,y);c.rotate(Math.sin(t*5)*.35);c.scale(s,s);c.fillStyle='#ffd23a';c.strokeStyle='#3a2a00';c.lineWidth=1.2/s;
  c.beginPath();c.rect(-1.6,-1,3.2,9);c.fill();c.stroke();c.beginPath();c.arc(0,-3.2,3.6,0,7);c.fill();c.stroke();c.fillStyle='#3a2a00';c.fillRect(-1.2,-7.2,2.4,4);c.restore();}
@@ -12376,7 +12419,7 @@ function sym15Btn(el,k,f,title,key,w,h){if(!el)return;for(const a of ['data-i18n
 {const st=document.createElement('style');st.textContent=`#tabs button.sym15,#btns button.sym15{position:relative;display:flex;align-items:center;justify-content:center;padding:2px 0!important;font-size:0!important;min-height:28px}
 #tabs button.sym15.on img{filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}#btns button.sym15 img{width:26px!important;height:20px!important;image-rendering:auto!important}
 .k15{position:absolute;right:2px;bottom:0;font:bold 8px Verdana;font-style:normal;color:#ffd040;opacity:.85}
-#give15{position:fixed;z-index:60;right:232px;top:150px;background:rgba(10,12,16,.95);border:1px solid #8a9098;padding:8px 10px;font:12px Verdana;color:#dde;min-width:220px}#give15 h4{margin:0 0 6px;color:#ffd040}#give15 button{margin:2px;font:11px Verdana;background:#2c3846;color:#dde;border:1px solid #5a6e84;cursor:pointer;padding:3px 6px}#give15 select{background:#0e1218;color:#dde;border:1px solid #6a8aa8}`;document.head.appendChild(st);}
+#give15{position:fixed;z-index:60;right:290px;top:150px;background:rgba(10,12,16,.95);border:1px solid #8a9098;padding:8px 10px;font:12px Verdana;color:#dde;min-width:220px}#give15 h4{margin:0 0 6px;color:#ffd040}#give15 button{margin:2px;font:11px Verdana;background:#2c3846;color:#dde;border:1px solid #5a6e84;cursor:pointer;padding:3px 6px}#give15 select{background:#0e1218;color:#dde;border:1px solid #6a8aa8}`;document.head.appendChild(st);}
 // ---- Verbündeten-Transfer (Credits / ausgewählte Einheiten) ----
 function allies15(){const L=[];if(!G)return L;for(let o=0;o<8;o++)if(o!==ME&&o!==2&&isP(o)&&allied(ME,o)&&G.cred[o]!==undefined&&G.blds.some(b=>b.owner===o&&!b.dead))L.push(o);return L;}
 function giveBtn15(f){let b=$('#b-give');const show=allies15().length>0;if(!show){if(b)b.remove();return;}if(!b){b=document.createElement('button');b.id='b-give';$('#btns').appendChild(b);b.onclick=()=>toggleGive15();}sym15Btn(b,'give',f,TX('v15.btn.give'),'',26,20);}
@@ -12684,7 +12727,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=22,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev40',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=23,/* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev41',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -15139,7 +15182,7 @@ html body.ui-dark.ui-dark.ui-dark #pow{color:var(--txd)!important;font:max(9px,c
 html body.ui-dark.ui-dark.ui-dark #powbar{background:#08090a!important;border:1px solid #000!important;box-shadow:0 0 0 1px #2c3036!important;border-radius:2px!important;height:max(5px,calc(7*var(--u)))!important}
 /* minimap frame: layered chrome bezel with a thin ivory accent */
 html body.ui-dark.ui-dark.ui-dark #mini{border:0!important;border-radius:2px!important;box-shadow:0 0 0 1px #000,0 0 0 3px #2b2f35,0 0 0 4px #4a4f57,0 0 0 5px rgba(217,207,184,.35),0 0 0 7px #101113,0 0 0 8px #000,0 calc(6*var(--u)) calc(14*var(--u)) rgba(0,0,0,.7)!important;
-  margin:calc(9*var(--u)) auto calc(8*var(--u))!important;width:calc(100% - 18px)!important;height:auto!important;aspect-ratio:210/110}
+  margin:auto auto calc(8*var(--u))!important;width:calc(100% - 12px)!important;height:auto!important;aspect-ratio:210/110}
 /* buttons + tabs */
 html body.ui-dark.ui-dark.ui-dark #tabs{gap:2px!important}
 html body.ui-dark.ui-dark.ui-dark #tabs button,html body.ui-dark.ui-dark.ui-dark #btns button,html body.ui-dark.ui-dark.ui-dark #swbtn,html body.ui-dark.ui-dark.ui-dark #abil button{background:linear-gradient(#2a2e33,#16181b)!important;color:var(--tx)!important;border:1px solid #000!important;border-radius:2px!important;clip-path:none!important;
@@ -15169,7 +15212,7 @@ html body.ui-dark.ui-dark.ui-dark #resbar{background:#0d0e10!important;border:1p
 html body.ui-dark.ui-dark.ui-dark #grpbar{background:rgba(10,11,13,.85)!important;border:1px solid #000!important;box-shadow:0 0 0 1px #33373e,0 4px 12px rgba(0,0,0,.5)!important;border-radius:3px}
 html body.ui-dark.ui-dark.ui-dark #grpbar .gb{background:#121417!important;border:1px solid #000!important;box-shadow:0 0 0 1px #30343a}
 html body.ui-dark.ui-dark.ui-dark #grpbar .gb.on{box-shadow:0 0 0 1px var(--acc),0 0 6px rgba(var(--accg),.5)!important}
-@media (max-height:640px){html body.ui-dark.ui-dark.ui-dark #mini{margin:calc(6*var(--u)) auto!important}html body.ui-dark.ui-dark.ui-dark #fname{display:none}}
+@media (max-height:640px){html body.ui-dark.ui-dark.ui-dark #mini{margin:auto auto calc(6*var(--u))!important}html body.ui-dark.ui-dark.ui-dark #fname{display:none}}
 `;
 if(typeof document!=='undefined'){
  const st=document.createElement('style');st.id='kf-style-dark';st.textContent=KSTYLE_CSS;document.head.appendChild(st);
@@ -15186,11 +15229,11 @@ if(typeof document!=='undefined'){
 // Scale variables (set by uiScaleApply in ui-dark-0.16.js): --ks sidebar/menus (>=1), --kp info panels + tooltips, --sw sidebar width, --uu unit.
 const UIDARK_CSS=`
 html body.ui-dark.ui-dark.ui-dark{--u:var(--uu,1.12px);--f:Bahnschrift,'DIN Alternate','Arial Narrow',Verdana,sans-serif;--m:Consolas,'Courier New',monospace;--ring:0 0 0 1px #000,0 0 0 3px #2b2f35,0 0 0 4px #4a4f57,0 0 0 5px rgba(217,207,184,.3),0 0 0 7px #101113,0 0 0 8px #000}
-/* ---- sidebar (width scales; design size 232 px at 1080 px window height) ---- */
-html body.ui-dark.ui-dark.ui-dark #side{width:var(--sw,232px)!important}
-html body.ui-dark.ui-dark.ui-dark #netbar,html body.ui-dark.ui-dark.ui-dark #pause{left:calc(50% - var(--sw,232px)/2)!important}
-html body.ui-dark.ui-dark.ui-dark #grpbar{left:calc((100vw - var(--sw,232px) - 26px)/2)!important}
-html body.ui-dark.ui-dark.ui-dark #give15{right:var(--sw,232px)!important}
+/* ---- sidebar (width scales; design size 290 px at 1080 px window height) ---- */
+html body.ui-dark.ui-dark.ui-dark #side{width:var(--sw,290px)!important}
+html body.ui-dark.ui-dark.ui-dark #netbar,html body.ui-dark.ui-dark.ui-dark #pause{left:calc(50% - var(--sw,290px)/2)!important}
+html body.ui-dark.ui-dark.ui-dark #grpbar{left:calc((100vw - var(--sw,290px) - 26px)/2)!important}
+html body.ui-dark.ui-dark.ui-dark #give15{right:var(--sw,290px)!important}
 html body.ui-dark.ui-dark.ui-dark #pause{font:700 calc(40px*var(--kp,1))/1 var(--f)!important;letter-spacing:.3em;color:var(--iv)!important;text-shadow:0 0 14px rgba(var(--accg),.5),0 2px 0 #000!important}
 html body.ui-dark.ui-dark.ui-dark #netbar{background:rgba(11,12,14,.85)!important;border:1px solid #000!important;box-shadow:0 0 0 1px #33373e!important;border-radius:2px!important;color:var(--tx)!important;font:calc(11px*var(--kp,1)) var(--f)!important;letter-spacing:.06em;text-transform:uppercase}
 html body.ui-dark.ui-dark.ui-dark #netbar.warn{color:#e0a040!important;box-shadow:0 0 0 1px #6a4a1a!important}
@@ -15306,7 +15349,7 @@ if(typeof document!=='undefined'){const st=document.createElement('style');st.id
 
 // ===== 0.16.0-dev12: dark scalable in-game UI (Phase 2 step 3) – logic. CSS: ui-dark-0.16.css.js, numbers: data-ui-dark-0.16.js =====
 // Scales the dark UI (sidebar width, panels, tooltips, menus) with the window height and keeps the minimap sharp on HiDPI.
-// Base style: nothing changes (232 px sidebar, no scaling). Resources stay in the sidebar (#top); there is no top resource bar.
+// Base style: nothing changes (290 px sidebar, no scaling). Resources stay in the sidebar (#top); there is no top resource bar.
 const UIS={k:1,kp:1,u:1,sw:UIDARK.sideW,s:1};
 function uiDarkOn(){return typeof KSTYLE!=='undefined'&&KSTYLE.id==='dark';}
 function uiScaleApply(){const h=window.innerHeight||UIDARK.refH,dark=uiDarkOn();let k=1,kp=1;
@@ -15317,7 +15360,7 @@ function uiScaleApply(){const h=window.innerHeight||UIDARK.refH,dark=uiDarkOn();
  const r=document.documentElement.style;r.setProperty('--ks',UIS.k);r.setProperty('--kp',UIS.kp);r.setProperty('--uu',UIS.u+'px');r.setProperty('--sw',UIS.sw+'px');}
 // minimap: backing store follows its displayed size x devicePixelRatio (drawing code keeps using the logical 210x110 through a transform)
 function uiMiniRes(){if(typeof mm==='undefined'||!mm||!mmc)return;const w=mm.getBoundingClientRect().width||MMW,dpr=window.devicePixelRatio||1;
- const S=Math.max(1,Math.min(UIDARK.miniMaxS,Math.round(w*dpr/MMW)));if(mm.width!==MMW*S||mm.height!==MMH*S){mm.width=MMW*S;mm.height=MMH*S;}mmc.setTransform(S,0,0,S,0,0);UIS.s=S;}
+ const S=Math.max(1,Math.min(UIDARK.miniMaxS,Math.ceil(w*dpr/MMW-.02)));if(mm.width!==MMW*S||mm.height!==MMH*S){mm.width=MMW*S;mm.height=MMH*S;}mmc.setTransform(S,0,0,S,0,0);UIS.s=S;}
 resize=function(){uiScaleApply();if(typeof cv==='undefined'||!cv)return;VW=innerWidth-UIS.sw-POWERBAR_W;VH=innerHeight;cv.width=VW;cv.height=VH;if(G)clampCam();uiMiniRes();const pe=document.getElementById('pwv');if(pe)pe.style.right=UIS.sw+'px';};
 {const _p=pwvEl;pwvEl=function(){const e=_p();if(e)e.style.right=UIS.sw+'px';return e;};}
 {const _k=window.kfStyle;if(typeof _k==='function')window.kfStyle=(id,save)=>{const r=_k(id,save);try{resize();}catch(_){}return r;};}
@@ -15431,7 +15474,7 @@ function sndpSpatial(wx,wy){if(wx==null)return{g:1,pan:0};const[sx,sy]=w2s(wx,wy
 function sndpPlay(key,wx,wy){const T=SNDPOP_TABLE[key];if(!T||!SNDP.on||!SNDP.ctx||SNDP.cfg.mute)return false;const C=SNDP.ctx;if(C.state!=='running')return false;
  const now=performance.now();if(SNDP.last[key]&&now-SNDP.last[key]<(T.gap||0))return false;
  const act=SNDP.voices[key]||(SNDP.voices[key]=[]);const tnow=C.currentTime;for(let i=act.length-1;i>=0;i--)if(act[i]<tnow)act.splice(i,1);if(act.length>=(T.max||4))return false;
- const sp=T.flat?{g:1,pan:0}:sndpSpatial(wx,wy);if(!sp||sp.g<.03)return false;if(!T.flat&&G&&G.opts&&G.opts.fog&&wx!=null&&G.vis&&!G.vis[idx(wx|0,wy|0)])return false;
+ const sp=T.flat?{g:1,pan:0}:sndpSpatial(wx,wy);if(!sp||sp.g<.03)return false;if(!T.flat&&G&&G.opts&&G.opts.fog&&wx!=null&&G.vis&&G.vis[idx(wx|0,wy|0)]!==1)return false;
  SNDP.last[key]=now;const out=C.createGain();out.gain.value=T.v*sp.g;let tail=out;
  if(sp.pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=sp.pan;out.connect(p);tail=p;}tail.connect(SNDP.bus[T.bus]||SNDP.bus.sfx);
  const r=1+(Math.random()*2-1)*(T.p||0);let dur=0;
@@ -16597,6 +16640,82 @@ function edIsoLeave(quiet){if(ED.view!=='iso')return;let cx=ED.E?ED.E.n/2:0,cy=c
 {const _o=edOpen;edOpen=function(){ED.view='top';const r=_o();edViewUi();return r;};}
 {const _t=edTop;edTop=function(){_t();edViewUi();};}
 window.addEventListener('resize',()=>{if(ED.view==='iso'&&edOpenNow()&&G)edIsoSize();});
+
+// ===== 0.16.0-dev41: StarCraft-style subgroups in a multi-type selection =====
+// The unit panel lists the selected own units grouped by type. One type is the ACTIVE subgroup (highlighted). Tab / Shift+Tab cycles it, a click on a type icon
+// makes it active (Ctrl+click: select only that type, Shift+click: remove that type). Ability buttons and the hotkeys Q / W / D / G (+ unload/hack/detonate)
+// act on the active subgroup only; move / attack / stop / attack-move orders still go to everything selected.
+// UI only: the commands that go over the net already carry explicit unit ids (cmd 'abil' / 'uab' / 'emp' / 'deploy' ...), so the protocol is unchanged by this part.
+const SUB41={t:null,sig:''};
+const SUB41_KEYS=['deploy','pack','hack','unlink','emp','ab1','ab2','q','det'];
+function sub41Types(){if(!G)return [];const s=new Set();for(const id of G.sel){const e=ent(id);if(e&&e.kind==='u'&&e.owner===ME&&!e.dead)s.add(e.type);}const ks=Object.keys(UT);return [...s].sort((a,b)=>ks.indexOf(a)-ks.indexOf(b));}
+function sub41Active(){const T=sub41Types();if(T.length<2)return null;return T.includes(SUB41.t)?SUB41.t:T[0];}
+// G.sel restricted to the active subgroup (own units of other types dropped, buildings / foreign entities kept); null = no subgroups (single type)
+function sub41Sel(){const a=sub41Active();if(!a)return null;return G.sel.filter(id=>{const e=ent(id);return !(e&&e.kind==='u'&&e.owner===ME&&e.type!==a);});}
+function sub41Cycle(d){const T=sub41Types();if(T.length<2)return false;const a=sub41Active(),i=T.indexOf(a);SUB41.t=T[(i+d+T.length)%T.length];uwSig='';sfx('click');return true;}
+{const _d=doAbility;doAbility=function(k){const r=sub41Sel();if(!r||!SUB41_KEYS.includes(k))return _d(k);
+  const keep=G.sel;G.sel=r;try{_d(k);}finally{G.sel=keep;}
+  if(G.mode&&(G.mode.t==='emp'||G.mode.t==='hack'||G.mode.t==='ab1'||G.mode.t==='ab2'))G.mode.sub=r.slice();};}
+{const _u=uwAbils;uwAbils=function(us){const a=sub41Active();if(!a)return _u(us);return _u(us.filter(u=>u.owner!==ME||u.type===a));};}
+{const _w=updateUnitWin;updateUnitWin=function(us){
+  const a=us&&us.length>1?sub41Active():null,sig=a?a+'|'+sub41Types().join(','):'';if(sig!==SUB41.sig){SUB41.sig=sig;uwSig='';}
+  const r=_w(us);if(!a)return r;
+  const W=$('#unitwin'),grp=W&&W.querySelector('.uw-grp');if(!grp||grp.dataset.s41)return r;grp.dataset.s41='1';
+  const T=sub41Types();
+  for(const sp of grp.querySelectorAll(':scope > span')){const t=T.find(k=>UT[k].name===sp.title);if(!t)continue;
+   sp.dataset.t=t;sp.classList.toggle('on',t===a);sp.title=UT[t].name+' – '+TX('sub41.tip');
+   sp.onmousedown=ev=>{ev.preventDefault();ev.stopPropagation();
+    if(ev.shiftKey)G.sel=G.sel.filter(id=>{const e=ent(id);return !(e&&e.kind==='u'&&e.owner===ME&&e.type===t);});
+    else if(ev.ctrlKey||ev.metaKey)G.sel=G.sel.filter(id=>{const e=ent(id);return e&&e.kind==='u'&&e.owner===ME&&e.type===t;});
+    else SUB41.t=t;uwSig='';sfx('click');};}
+  const h=document.createElement('div');h.className='uw-sub41';h.textContent=TX('sub41.hint',[UT[a].name]);grp.parentNode.appendChild(h);return r;};}
+// Tab / Shift+Tab: next / previous subgroup while a mixed selection exists (otherwise Tab keeps switching the build tab)
+addEventListener('keydown',e=>{if(e.key!=='Tab'||!G||inMenu()||e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;
+ if(typeof edOpenNow==='function'&&edOpenNow())return;if(sub41Types().length<2)return;e.preventDefault();e.stopImmediatePropagation();sub41Cycle(e.shiftKey?-1:1);},true);
+{const st=document.createElement('style');st.textContent='#unitwin .uw-grp span{cursor:pointer;opacity:.72}#unitwin .uw-grp span.on{opacity:1;outline:2px solid var(--acc,#ffd040);outline-offset:1px;background:rgba(255,208,64,.2)}#unitwin .uw-sub41{margin-top:3px;color:#9ab;font-size:10px;line-height:1.3}';document.head.appendChild(st);}
+
+// ===== 0.16.0-dev41: minimap markers for capturable map buildings + team pings over the net =====
+// Markers: special buildings (Secret Technology Lab, Crystallite Refinery) = gold diamond, neutral capturable buildings (workshop, residential block, factory hall,
+// depot, radio tower) = muted grey square; once captured the marker keeps its shape and gets an outline in the owner's colour. Only where the tile is explored.
+// Pings: Alt+click / G+click on the map or minimap. Allies only (never enemies); ~3 s pulse on map + minimap in the sender's colour; max 3 per 5 s per player.
+// Net: new message {k:'pg',x,y} (guest -> host) and {k:'pgr',o,x,y} (host -> allied guests only). NET_V 23. Not part of the lockstep state.
+function mini41Col(o){return G.pcol?pColor(o):FAC[fOf(o)].col;}
+function mini41Explored(b){if(!G.opts.fog)return true;const x=Math.max(0,Math.min(MW-1,(b.x+(b.w||1)/2)|0)),y=Math.max(0,Math.min(MH-1,(b.y+(b.h||1)/2)|0));return !!G.exp[idx(x,y)];}
+{const _m=renderMini;renderMini=function(){_m();if(!G||!mmc)return;const RO=G.pl.includes(ME)?ME:0;if(!(hasBuilt(RO,'radar')&&!lowPower(RO)))return;
+ const c=mmc,kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16),H=HUD41.mini;
+ for(const b of G.blds){if(b.dead||!isCapturable(b)||!mini41Explored(b))continue;
+  const cx=isoX(b.x+(b.w||1)/2,b.y+(b.h||1)/2)*kx,cy=isoY(b.x+(b.w||1)/2,b.y+(b.h||1)/2)*ky,sp=isSpecial(b);
+  const o=b.owner,mine=o!==NEU&&isP(o)&&(o===ME||allied(o,ME)||seenBy0(b));// an enemy owner is only shown while the building is in sight
+  c.save();c.lineJoin='miter';
+  if(sp){const r=H.special.r;c.beginPath();c.moveTo(cx,cy-r*.85);c.lineTo(cx+r,cy);c.lineTo(cx,cy+r*.85);c.lineTo(cx-r,cy);c.closePath();c.fillStyle=H.special.fill;c.fill();c.lineWidth=mine?H.ownerLw:1;c.strokeStyle=mine?mini41Col(o):H.special.edge;c.stroke();}
+  else{const s=H.neutral.s;c.fillStyle=H.neutral.fill;c.fillRect(cx-s/2,cy-s/2,s,s);c.lineWidth=mine?H.ownerLw:1;c.strokeStyle=mine?mini41Col(o):H.neutral.edge;c.strokeRect(cx-s/2,cy-s/2,s,s);}
+  c.restore();}};}
+// ---- pings over the net ----
+const PING41_LOG=new WeakMap();// G -> {owner:[timestamps]}
+function ping41Ok(o,now){if(!G)return false;let M=PING41_LOG.get(G);if(!M){M={};PING41_LOG.set(G,M);}const L=(M[o]||[]).filter(t=>now-t<HUD41.ping.winMs);if(L.length>=HUD41.ping.max){M[o]=L;return false;}L.push(now);M[o]=L;return true;}
+function ping41Col(o){try{return G&&isP(o)?mini41Col(o):PING14.col;}catch(_){return PING14.col;}}
+function ping41Send(x,y){const N=G&&G.net;if(!N||N.lost)return;x=Math.round(x*100)/100;y=Math.round(y*100)/100;
+ if(N.role==='host')N.relayPing41(N.me,x,y,null);else N.tr.send({v:NET_V,k:'pg',x,y});}
+NetSession.prototype.relayPing41=function(o,x,y,except){for(const [id,g] of this.guests){if(g.gone||id===except||g.o===o)continue;if(allied(g.o,o))this.tr.send({v:NET_V,k:'pgr',o,x,y},id);}};
+{const _om=NetSession.prototype.onMsg;NetSession.prototype.onMsg=function(m,from){
+  if(m&&m.v===NET_V&&(m.k==='pg'||m.k==='pgr')){const x=+m.x,y=+m.y;if(!G||!isFinite(x)||!isFinite(y)||x<0||y<0||x>MW||y>MH)return;
+   if(m.k==='pg'){if(this.role!=='host')return;const g=this.guests.get(from);if(!g||g.gone)return;g.seen=performance.now();
+    if(!ping41Ok(g.o,performance.now()))return;this.relayPing41(g.o,x,y,from);if(allied(ME,g.o)&&g.o!==ME)ping14(x,y,g.o);return;}
+   if(this.role==='host')return;this.lastHost=performance.now();const o=m.o|0;if(o===ME||!allied(ME,o))return;ping14(x,y,o);return;}
+  return _om.call(this,m,from);};}
+
+// ===== 0.16.0-dev41: world sounds are positional – audible only where the local player can see AND hear =====
+// sfx(k,x,y): with a world position (tile coordinates) the sound plays only if the tile is currently visible to the local team (fog) and lies within the camera view
+// (gain falls with the distance from the view centre, silent beyond HUD41.snd.cull view half-sizes). sfx(k) without a position = UI / own notification: global (callers only
+// raise those for the local player's own events). Works for the legacy synth (SFXG41 scales its gain) and the sound pack (its own observer applies the same fog/distance rules).
+// Render / sound only: no sim state, no NET_V.
+const SND41={played:0,dropped:0,log:[]};
+function snd41Gain(x,y){if(!G)return 0;const S=HUD41.snd;if(!(isFinite(x)&&isFinite(y)))return 0;
+ const tx=Math.max(0,Math.min(MW-1,x|0)),ty=Math.max(0,Math.min(MH-1,y|0));if(G.opts.fog&&G.vis&&G.vis[idx(tx,ty)]!==1)return 0;
+ const[sx,sy]=w2s(x,y),d=Math.hypot((sx-VW/2)/(VW/2),(sy-VH/2)/(VH/2));if(d>S.cull)return 0;return Math.max(0,1-Math.max(0,d-.35)*S.fall)**1.4;}
+{const _s=sfx;sfx=function(k,x,y){if(x===undefined||x===null)return _s(k);const g=snd41Gain(x,y);
+  if(g<HUD41.snd.min){SND41.dropped++;return;}SND41.played++;SND41.log.push(k+'@'+(x|0)+','+(y|0));if(SND41.log.length>40)SND41.log.shift();
+  SFXG41=g;try{_s(k);}finally{SFXG41=1;}};}
 
 })();
 </script></body></html>
