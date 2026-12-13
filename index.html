@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev33</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev34</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -325,7 +325,6 @@ body.fac-men #selinfo{color:#e8dcc0}
 <script>
 (()=>{
 "use strict";
-const SKIN_DEFAULT="pop3d";
 // ===== Determinismus 0.7: gleiche Mathematik in jedem Browser (Lockstep-Mehrspieler) =====
 // sin/cos/atan2/hypot sind in JS-Engines nicht bitgleich spezifiziert. Für die Simulation werden sie hier
 // aus reinen IEEE-Grundrechenarten (+ − × ÷ √) gebaut (fdlibm-Polynome) – damit rechnen Firefox, Chromium
@@ -2075,6 +2074,46 @@ const AIMIX30={fac:'men',
  emp:{type:'empgren',mul:.5,cap:.12,capVsRobo:.2,capMul:.05,roboMin:3,vehShare:.38}, // EMP Grenadier: weight x0.5; x0.05 once it is >= cap of the AI's combat units (>= capVsRobo vs robots / many vehicles)
  other:{minArmy:6,share:.3,mul:.25}};                                          // any other type above 'share' of the combat units (army >= minArmy): weight x0.25
 
+// ===== 0.16.0-dev34: data for human ("bio") infantry sounds / death treatment and the Reaper slash death. Values only, no logic. =====
+// Owner request 2026-12-12: (1) the Enslaved Humans made machine hit noises and exploded on death like machines -> they get human hit and death sounds and the
+// normal infantry death (blood or none, no explosion), the same as the Resistance infantry. (2) A kill by the Reaper (Melee Endoskeleton) cuts the victim,
+// randomly vertically or horizontally; halves slide apart and fade (~0.8 s), a little blood (sparks / oil for robots). Infantry victims only.
+// Everything here is render / sound only: nothing is read by the simulation, nothing is in G or the saves, NET_V unchanged.
+// 'bio' units: human infantry (flag UT[type].bio). Machines infantry with robo:1 and the Combat Android are NOT bio.
+const BIO34=['sklave','bautrupp','kaempfer','plasma','empgren','hacker','mara'];
+for(const k of BIO34)if(UT[k])UT[k].bio=1;
+const DEATH34={
+ seed:0x5a17c3d9,                 // own PRNG for the slash orientation (never rnd() of the simulation)
+ // ---- sound ids (rows of SNDPOP_TABLE, see fx-deaths-dev34-0.16.js) for hit / death of 'bio' units ----
+ sfx:{hit:{key:'hitH',cd:.7},die:{key:'dieH'}},   // cd: min. game seconds between two hit sounds of the same unit
+ // table rows (same fields as the other rows in snd-pop.js: v volume, p pitch jitter, max concurrent voices, gap ms between starts)
+ table:{hitH:{y:'hitH',bus:'sfx',v:.5,p:.12,max:3,gap:110},dieH:{y:'dieH',bus:'sfx',v:.62,p:.1,max:3,gap:90}},
+ // self-made voices (WebAudio, no samples): sawtooth glottis (f0 Hz start->end) through parallel band-pass formants [Hz,Q,gain], optional second set
+ // fm1 the formants glide to, breath noise (gain), vibrato, short body thud on death. One variant is picked at random per sound.
+ voice:{
+  hit:[{f0:[135,92],dur:.17,atk:.012,fm:[[650,8,1],[1080,9,.6]],breath:.3,vib:0},
+       {f0:[160,105],dur:.15,atk:.01,fm:[[520,8,1],[920,9,.55]],breath:.35,vib:0},
+       {f0:[118,80],dur:.2,atk:.014,fm:[[740,8,1],[1250,9,.5]],breath:.25,vib:0}],
+  die:[{f0:[150,52],dur:.62,atk:.03,fm:[[800,7,1],[1200,8,.6]],fm1:[[420,7,1],[700,8,.5]],breath:.18,vib:[5.5,6],thud:{f:[80,38],t:.3,v:.5,at:.36}},
+       {f0:[185,66],dur:.55,atk:.025,fm:[[700,7,1],[1150,8,.55]],fm1:[[380,7,1],[760,8,.45]],breath:.15,vib:[6,7],thud:{f:[90,40],t:.28,v:.45,at:.32}},
+       {f0:[125,48],dur:.7,atk:.035,fm:[[850,7,1],[1300,8,.6]],fm1:[[450,7,1],[640,8,.5]],breath:.2,vib:[5,5],thud:{f:[75,36],t:.32,v:.5,at:.4}}]},
+ // ---- Reaper slash death ----
+ slash:{
+  killers:['schnitter'],            // killing unit types (the Reaper = Melee Endoskeleton)
+  wh:['blade'],                     // killing warhead (an acid DoT kill after a blade hit stays the acid death)
+  t:.8,                             // total animation time (s of game time); owner: ~0.6-0.9 s
+  hold:.06,                         // the cut shows first, then the halves part
+  flash:.16,                        // length of the bright cut line (s)
+  fadeAt:.5,                        // fraction of t after which the halves fade out
+  dx:9,                             // sideways slide of the halves (screen px at zoom 1)
+  fall:7,                           // how far the halves drop (px)
+  rot:.5,                           // max. tilt of a half (rad)
+  jit:.1,                           // random cut offset (fraction of sprite width / height)
+  dots:5,                           // blood drops (humans, gore on) / sparks (robots) per slash
+  col:{flash:'255,244,214',spark:'255,206,96',blood:'#9c1217',oil:'#1a1410'}
+ }
+};
+
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
 const LANGS=[{id:'de',name:'Deutsch'},{id:'en',name:'English'},{id:'it',name:'Italiano'},{id:'fr',name:'Français'}];
@@ -2470,7 +2509,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2522,7 +2561,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev33",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev34",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2530,7 +2569,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev33",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev34",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2909,7 +2948,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev33",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev34",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -2978,7 +3017,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev33",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev34",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3370,7 +3409,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3422,7 +3461,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev33",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev34",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3430,7 +3469,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev33",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev34",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3809,7 +3848,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev33",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev34",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3878,7 +3917,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev33",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev34",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4270,7 +4309,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4322,7 +4361,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev33",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev34",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4330,7 +4369,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev33",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev34",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4709,7 +4748,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev33",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev34",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4778,7 +4817,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev33",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev34",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5170,7 +5209,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev33 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5222,7 +5261,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev33",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev34",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5230,7 +5269,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev33",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev34",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5609,7 +5648,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev33",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev34",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5678,7 +5717,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev33",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev34",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -12447,7 +12486,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=21,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev33',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=21,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev34',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -14020,8 +14059,8 @@ function a3eSmoke(x,y,z,n,s){for(let i=0;i<n;i++)a3ePush({k:'smoke',x:x+(a3eR()-
  try{if(t.kind==='b'){if(BT[t.type].ruin||!isP(t.owner))return;a3eDecal('scorch',t.tx+t.w/2,t.ty+t.h/2,Math.max(t.w,t.h)*.62,A3E.scorchLife);return;}
   if(t.kind!=='u'||!a3eSeen(t))return;const D=UT[t.type];
   if(D.cat==='veh'){a3eSparks(t.x,t.y,10,14,4);a3eDecal('scorch',t.x,t.y,.55*(D.sz||1),A3E.scorchLife);return;}
-  const robo=D.robo||D.model==='sklave'||D.fac==='mas';
-  if(robo){a3eSparks(t.x,t.y,8,12,3);a3eSmoke(t.x,t.y,6,3,.45);a3ePush({k:'boom',x:t.x,y:t.y,z:6,t:0,life:.35,s:.45});}
+  const robo=!D.bio&&(D.robo||D.model==='sklave'||D.fac==='mas');// dev34: human ('bio') infantry never explode like machines
+  if(robo){const sl=typeof d34Slash==='function'&&d34Slash(t);/* dev34: a robot cut by a Reaper only sparks (no explosion) */a3eSparks(t.x,t.y,8,sl?5:12,3);if(!sl){a3eSmoke(t.x,t.y,6,3,.45);a3ePush({k:'boom',x:t.x,y:t.y,z:6,t:0,life:.35,s:.45});}}
   else if(!(typeof goreHandles==='function'&&goreHandles(t))){/* dev27: with gore on, fx-gore-dev27-0.16.js draws the blood instead of this mild splash */for(let i=0;i<9;i++)A3E.drops.push({x:t.x,y:t.y,z:6+a3eR()*4,vx:(a3eR()-.5)*1.2,vy:(a3eR()-.5)*1.2,vz:18+a3eR()*22,t:0,life:.55});
    a3eDecal('pool',t.x+(a3eR()-.5)*.15,t.y+(a3eR()-.5)*.15,.16+a3eR()*.06,A3E.poolLife);}}catch(_){}};}
 // ---------- ground layer: scorch craters, blood pools, track marks (before the entities) ----------
@@ -15331,6 +15370,95 @@ hgDrawOverlay=function(c){if(!G||!G.hgt)return;if(HGR.key!==G.hgt||HGR.sig!==hga
   const L=hgVisLift(x+.5,y+.5)*HGT.liftPx*Z,p=G.exp[i]?pE:pU;if(G.exp[i])nE++;else nU++;
   p.moveTo(sx,sy-h);p.lineTo(sx+w,sy);if(L>0)p.lineTo(sx+w,sy+L);p.lineTo(sx,sy+h+L);if(L>0)p.lineTo(sx-w,sy+L);p.lineTo(sx-w,sy);p.closePath();}
  if(nE){c.fillStyle=dim;c.fill(pE);}if(nU){c.fillStyle='#08080a';c.fill(pU);}};}
+
+// ===== 0.16.0-dev34: human voices for 'bio' units + Reaper slash death (render / sound only) =====
+// Data: data-dev34-0.16.js (BIO34, DEATH34). Owner request 2026-12-12.
+// 1) Human infantry (UT[type].bio) get a human hit sound (rate-limited per unit) and a human death sound. The voices are self-made WebAudio synths
+//    (formant grunt / groan, no samples); they are rows of the Neon Pop sound table (SNDPOP_TABLE) so panning, distance, fog and voice limits work as for every
+//    other sound. The machine explosion on death is removed for them in assets-3d-fx-0.16.js (bio units take the normal infantry death).
+// 2) Slash death: an infantry unit killed by a blade hit of a Reaper (killer type DEATH34.slash.killers, warhead DEATH34.slash.wh) gets the death type
+//    'slash' (d29Pick wrapper): its stand sprite is cut vertically or horizontally (random, own PRNG), the halves part and fade, short spark / blood touch.
+// HARD RULES (same as dev27 / dev29): never writes to sim state, never calls the sim rnd(), nothing goes over the net, nothing is saved; nothing is drawn under fog.
+const D34={forceO:null,g:null,r:null,hitT:new WeakMap(),n:{hit:0,die:0,slash:0,or:[0,0],err:0,sfx:{}},ret:null};
+function d34Err(e){if(!D34.n.err++)console.error('deaths34',e&&e.stack||e);}
+function d34Reset(){if(D34.g===G)return;D34.g=G;D34.r=gr27Rng(DEATH34.seed);}
+const d34Bio=t=>!!(t&&t.kind==='u'&&!t.inside&&UT[t.type]&&UT[t.type].bio&&UT[t.type].cat==='inf');
+// ---------- sound: table rows + synth voices ----------
+if(typeof SNDPOP_TABLE!=='undefined')Object.assign(SNDPOP_TABLE,DEATH34.table);
+function d34Voice(C,o,V,r){const t=C.currentTime+.005,dur=V.dur;
+ const src=C.createOscillator();src.type='sawtooth';src.frequency.setValueAtTime(V.f0[0]*r,t);src.frequency.exponentialRampToValueAtTime(Math.max(20,V.f0[1]*r),t+dur);
+ const env=C.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(1,t+V.atk);env.gain.exponentialRampToValueAtTime(.001,t+dur);env.connect(o);
+ if(V.vib){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=V.vib[0];lg.gain.value=V.f0[0]*r*.03*V.vib[1]/6;l.connect(lg);lg.connect(src.frequency);l.start(t);l.stop(t+dur+.02);}
+ V.fm.forEach((f,i)=>{const bp=C.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(f[0]*r,t);if(V.fm1&&V.fm1[i])bp.frequency.exponentialRampToValueAtTime(V.fm1[i][0]*r,t+dur);bp.Q.value=f[1];
+  const g=C.createGain();g.gain.value=f[2]*(i?1.1:1.4);src.connect(bp);bp.connect(g);g.connect(env);});
+ if(V.breath&&typeof sndpNoise==='function'){const n=sndpNoise(C),f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=1800*r;f.Q.value=.8;const g=C.createGain();g.gain.setValueAtTime(V.breath,t);g.gain.exponentialRampToValueAtTime(.001,t+Math.min(dur,.22));n.connect(f);f.connect(g);g.connect(o);n.start(t);n.stop(t+Math.min(dur,.22)+.02);}
+ if(V.thud){const T=V.thud,k=C.createOscillator();k.type='sine';k.frequency.setValueAtTime(T.f[0]*r,t+T.at);k.frequency.exponentialRampToValueAtTime(T.f[1],t+T.at+T.t);const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.setValueAtTime(.0001,t+T.at);g.gain.exponentialRampToValueAtTime(T.v,t+T.at+.012);g.gain.exponentialRampToValueAtTime(.001,t+T.at+T.t);k.connect(g);g.connect(o);k.start(t);k.stop(t+T.at+T.t+.02);return Math.max(dur,T.at+T.t)+.05;}
+ src.start(t);src.stop(t+dur+.02);return dur+.05;}
+if(typeof SNDPOP_SYN!=='undefined'){
+ SNDPOP_SYN.hitH=(C,o,r)=>{const L=DEATH34.voice.hit;const V=L[Math.random()*L.length|0];const d=d34Voice(C,o,V,r);return d;};
+ SNDPOP_SYN.dieH=(C,o,r)=>{const L=DEATH34.voice.die;const V=L[Math.random()*L.length|0];return d34Voice(C,o,V,r);};}
+function d34Snd(kind,t){const key=DEATH34.sfx[kind].key;D34.n[kind]++;D34.n.sfx[key]=(D34.n.sfx[key]||0)+1;
+ try{if(typeof sndpPlay==='function')sndpPlay(key,t.x,t.y);}catch(e){d34Err(e);}}
+{const _d=damage;damage=function(t,amt,wh,owner){if(!d34Bio(t)||t.dead||!(amt>0))return _d(t,amt,wh,owner);const pre=t.hp,r=_d(t,amt,wh,owner);
+  try{if(!t.dead&&t.hp<pre&&G){const last=D34.hitT.get(t);if(last===undefined||G.t<last||G.t-last>=DEATH34.sfx.hit.cd){D34.hitT.set(t,G.t);d34Snd('hit',t);}}}catch(e){d34Err(e);}return r;};}
+{const _k=kill;kill=function(t,by){const was=t&&t.dead;_k(t,by);if(!t||was||!t.dead||!G||!d34Bio(t))return;try{d34Snd('die',t);}catch(e){d34Err(e);}};}
+// ---------- slash death type ----------
+{const _p=d29Pick;d29Pick=function(t,I){const ty=_p(t,I);if(!ty||ty==='veh'||ty==='gib'||ty==='acid')return ty;const X=DEATH34.slash,D=UT[t.type];
+  if(D&&D.cat==='inf'&&I&&X.wh.includes(I.wh)&&X.killers.includes(I.st))return 'slash';return ty;};}
+const d34Slash=t=>{try{return d29Type(t)==='slash';}catch(e){return false;}};
+{const _a=d29Anim;d29Anim=function(t,ty){const a=_a(t,ty);if(a&&ty==='slash'){d34Reset();const g=D34.r;a.sl={o:D34.forceO!=null?D34.forceO:g()<.5?0:1,j:(g()-.5)*2*DEATH34.slash.jit,dir:g()<.5?-1:1,sd:g()*1000|0};D34.n.slash++;D34.n.or[a.sl.o]++;}return a;};}
+{const _du=d29Dur;d29Dur=function(a){return a.ty==='slash'?DEATH34.slash.t:_du(a);};}
+// remains: nothing lies there (the halves fade); gore on: a small blood spot (human) or oil spot (robot)
+{const _f=d29Finish;d29Finish=function(a){const was=a.done;_f(a);if(was||a.ty!=='slash'||!GORE27.on)return;try{d34Reset();const x=a.x,y=a.y,hum=a.cls==='hum'||a.cls==='hyb';
+  if(hum)gr27Dec('pl',x,y,.26,D34.r()*3|0,2.5,'');if(a.cls==='rob'||a.cls==='hyb')gr27Dec('op',x,y,.22,D34.r()*3|0,2,'');}catch(e){d34Err(e);}};}
+// gore on: blood / oil at the moment of death (visible only), a little
+{const _g=d29GoreKill;d29GoreKill=function(t,ty){_g(t,ty);if(ty!=='slash'||!goreHandles(t))return;try{const vis=gr27Vis(t.x,t.y);if(!vis)return;const cl=gr27Cls(t),g=GS27.r,hum=cl==='hum'||cl==='hyb',rob=cl==='rob'||cl==='hyb',I=DS29.info.get(t)||{},
+   a0=isFinite(I.sx)?Math.atan2(t.y-I.sy,t.x-I.sx):null;
+  if(hum)for(let i=0;i<4;i++){const p=gr27Fly('d',t.x,t.y,gr27Rg(8,14),a0,[1,2.4],[18,50],'',i%3,0,gr27Rg(.5,.8));if(p)p.s=gr27Rg(.8,1.2);}
+  if(rob){for(let i=0;i<4;i++)gr27Fly('s',t.x,t.y,gr27Rg(6,14),null,[.8,2.4],[25,60],'',0,0,gr27Rg(.3,.6));for(let i=0;i<2;i++)gr27Fly('o',t.x,t.y,gr27Rg(8,14),a0,[1,2.2],[20,55],'',0,0,gr27Rg(.5,.8));}}catch(e){d34Err(e);}};}
+// ---------- drawing ----------
+function d34Half(c,s,x0,y0,w,h,sx,sy,clip,tx,ty,rot,px,py,al,scY){if(al<=.01)return;c.save();c.globalAlpha=al;c.translate(sx+tx,sy+ty);c.translate(px,py);if(rot)c.rotate(rot);if(scY!==1)c.scale(1,scY);c.translate(-px,-py);
+ c.beginPath();c.rect(clip[0],clip[1],clip[2],clip[3]);c.clip();c.drawImage(s.cv,x0,y0,w,h);c.restore();}
+function d34DrawSlash(c,a,Z,t){const S=DEATH34.slash,age=t-a.t;if(age<0)return 0;
+ if(age>=S.t)d29Settle(a);if(a.done)return 0;
+ if(!gr27Vis(a.x,a.y))return 0;const[sx,sy]=w2s(a.x,a.y);if(!onScr(sx,sy,90))return 0;
+ const Sp=d29Spr(a,'stand',0);if(!Sp||!Sp.s||!Sp.s.cv)return 0;const s=Sp.s,w=s.cv.width/RS*Z,h=s.cv.height/RS*Z,x0=-s.ox*Z,y0=-s.oy*Z,L=a.sl||{o:0,j:0,dir:1,sd:1};
+ const u=Math.max(0,Math.min(1,(age-S.hold)/(S.t-S.hold))),e=1-(1-u)*(1-u),f0=S.fadeAt*S.t,al=age<f0?1:Math.max(0,1-(age-f0)/(S.t-f0)),pad=3*Z;
+ const cx=x0+w*(.5+L.j),cy=y0*(.52+L.j*.6),top=y0-pad,bot=Math.max(0,y0+h)+pad,left=x0-pad,wd=w+2*pad;
+ c.save();c.globalAlpha=.35*al;c.fillStyle='#000';c.beginPath();c.ellipse(sx,sy,7*Z,3*Z,0,0,7);c.fill();c.restore();
+ const dx=S.dx*Z*e,fl=S.fall*Z*e*e;
+ if(L.o===0){// vertical cut: left / right half part, tilt outwards and drop
+  const k1=1+.3*L.dir,k2=1-.3*L.dir;
+  d34Half(c,s,x0,y0,w,h,sx,sy,[left,top,cx-left,bot-top],-dx*k1,fl*k1,-S.rot*e*k1,cx,0,al,1);
+  d34Half(c,s,x0,y0,w,h,sx,sy,[cx,top,left+wd-cx,bot-top],dx*k2,fl*k2,S.rot*e*k2,cx,0,al,1);}
+ else{// horizontal cut: the upper half slides off along the cut and drops, the lower half sags
+  d34Half(c,s,x0,y0,w,h,sx,sy,[left,cy,wd,bot-cy],-L.dir*dx*.3,0,-L.dir*S.rot*.12*e,cx,0,al,1-.16*e);
+  d34Half(c,s,x0,y0,w,h,sx,sy,[left,top,wd,cy-top],L.dir*dx*1.15,fl*1.1,L.dir*S.rot*e,cx,cy,al,1);}
+ // cut line flash + touch: sparks (robots) / blood drops (humans, gore on)
+ c.save();c.globalCompositeOperation='lighter';
+ if(age<S.flash){const k=1-age/S.flash;c.globalAlpha=k;c.strokeStyle='rgb('+S.col.flash+')';c.lineWidth=Math.max(1.5,2.2*Z);c.lineCap='round';c.beginPath();
+  if(L.o===0){c.moveTo(sx+cx,sy+y0);c.lineTo(sx+cx,sy);}else{c.moveTo(sx+x0+w*.12,sy+cy);c.lineTo(sx+x0+w*.88,sy+cy);}c.stroke();
+  glow(c,sx+(L.o===0?cx:0),sy+(L.o===0?y0*.5:cy),12*Z,S.col.flash,.7*k);}
+ c.restore();
+ const hum=a.cls==='hum'||a.cls==='hyb',rob=a.cls==='rob'||a.cls==='hyb';
+ if(rob&&age<.45){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgb('+S.col.spark+')';c.lineWidth=Math.max(1,1.2*Z);c.lineCap='round';
+  for(let i=0;i<S.dots;i++){const ph=age/.45,an=(a.sl&&a.sl.sd||0)*.01+i*1.26,v=(7+i%3*4)*Z*ph,px=sx+(L.o===0?cx:Math.cos(an)*3*Z)+Math.cos(an)*v,py=(L.o===0?sy+y0*(.25+.12*i):sy+cy)-Math.abs(Math.sin(an))*v*.8+ph*ph*6*Z;
+   c.globalAlpha=1-ph;c.beginPath();c.moveTo(px,py);c.lineTo(px+Math.cos(an)*3*Z,py+Math.sin(an)*2*Z);c.stroke();}c.restore();}
+ if(hum&&GORE27.on&&age<.5){c.save();c.fillStyle=S.col.blood;for(let i=0;i<S.dots;i++){const ph=Math.min(1,age/.5),an=(a.sl&&a.sl.sd||0)*.01+i*1.9,bx=sx+(L.o===0?cx:x0+w*(.25+.12*i))+Math.cos(an)*(3+4*ph)*Z,by=(L.o===0?sy+y0*(.7-.1*i):sy+cy)+ph*ph*9*Z+Math.sin(an)*2*Z;
+   c.globalAlpha=(1-ph)*.9;c.beginPath();c.arc(bx,by,(1+.5*(i%2))*Z,0,7);c.fill();}c.restore();}
+ return 1;}
+{const _da=d29DrawAnim;d29DrawAnim=function(c,a,Z,t){return a.ty==='slash'?d34DrawSlash(c,a,Z,t):_da(c,a,Z,t);};}
+// test / debug window (read-only counters)
+if(typeof window!=='undefined')window.__D34={force:o=>{D34.forceO=o==null?null:+o;},stats:()=>JSON.parse(JSON.stringify(D34.n)),bio:t=>d34Bio(t),voices:()=>({hit:DEATH34.voice.hit.length,die:DEATH34.voice.die.length}),synth:(k,C)=>{const o=C.createGain();o.connect(C.destination);return SNDPOP_SYN[k](C,o,1);}};
+
+// ===== 0.16.0-dev34: main menu texts at once, not at window 'load' =====
+// boot() (ui.js) runs on 'load', which waits for every image; on a slow itch.io load the menu showed empty button labels and an empty language list
+// meanwhile. The page scripts sit at the end of <body>, so the menu DOM already exists when this file runs: fill the texts (applyLang, idempotent),
+// the language lists and the menu emblems right away. boot() still does everything else on 'load' (it calls applyLang / langSelects again, which is harmless).
+function earlyMenu34(){try{applyLang(LANG);}catch(e){console.error(e);}
+ try{langSelects();}catch(e){console.error(e);}
+ try{for(const f of ['men','mas']){const c=document.getElementById('mme-'+f);if(c&&typeof drawMenuEmblem==='function')drawMenuEmblem(c,f);}}catch(e){console.error(e);}}
+if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',earlyMenu34);else earlyMenu34();}
 
 })();
 </script></body></html>
