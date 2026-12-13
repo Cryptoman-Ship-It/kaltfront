@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev34</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev35</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -1434,6 +1434,103 @@ MAPS.kreuz.hand.lay[4].heights={"plateaus":[[38,24.5,3.4,1],[26.5,13.5,3.4,1]],"
 MAPS.kreuz.hand.lay[6].heights={"plateaus":[[27,25,3.4,1],[8.5,26.5,3.4,1]],"ramps":[[27.9,21.7,1.7],[29.7,27.1,1.7],[9.8,23.4,1.7],[11.4,28.2,1.7]]};
 MAPS.kreuz.hand.lay[8].heights={"plateaus":[[7,7,3.4,1]],"ramps":[[10.4,7.5,1.7],[5.4,10,1.7]]};
 
+// ===== 0.16.0-dev35: map editor + custom maps – pure data (logic: cmap-ed.js, sim-custommap-ed.js; UI: ui-editor-ed.js, ui-custommap-ed.js) =====
+//
+// ASSET REGISTRY FORMAT (stable contract – other branches add content through it; see CMAP_REG at the end of this file)
+//   entry = [id, [w,h], height, blocksPath, blocksSight, variants, opts]
+//     id          string. Prop: an A3D prop model id (like 'baum', 'pkw'). Building: a RUINS key – the building needs a RUINS entry
+//                 (name .n, and gar/conv/cap like the civil ruins, or .capt for a capturable neutral building) and ruin art 'r_<id>'.
+//     [w,h]       footprint in tiles (props [1,1]; buildings 2..4, w===h for current art; rot 1/3 swaps w and h)
+//     height      look height in tiles (info for previews/future art; no rule uses it)
+//     blocksPath  0|1 – props: 1 = ground units cannot pass the tile; buildings always block their footprint (as all map buildings)
+//     blocksSight 0|1 – stored for future content; the game has no line-of-sight blocking, so it has no effect today
+//     variants    number of looks; a placement's variant is 1..variants or 0 = auto (by position)
+//     opts        props: {tree:1|fire:1|lamp:1} = existing prop flags. buildings: {mode:'cap'|'ruin'|'deco', eff:'<capturable RUINS key>'}
+//                 = default mode/effect in the editor ('ruin' is only valid for civil ruins; 'cap' needs eff unless chosen per placement)
+//   Adding content: append an entry with cmRegAdd('props'|'blds', entry) from a data file loaded after this one (game/src/files.txt),
+//   or add it to the lists below. Buildings without an own entry get a default one from RUINS (2x2, or NEUTRAL.size for capturables).
+//   Map files store placements, not registry data: building [id,x,y,rot,variant,mode(,effect)], prop [id,x,y,rot,variant] (docs/map-editor.md).
+//
+// Owner decisions 12.12.2026: editor in the main menu for everyone; maps are shared as a .kfmap file or a map code; custom maps are played
+// locally in skirmish vs AI only (online/lobby keep the official maps, NET protocol unchanged); five size steps, Huge = largest size that
+// stays playable (measured, see PROGRESS-ED.md). Only existing content can be placed (no new assets).
+const CMAP={
+ fmt:'kfmap',ver:1,                    // schema version written by this build; older versions are upgraded on import, newer ones rejected
+ // size steps: Small/Medium/Large = the official 2-player sizes (MAP_SIZES klein/mittel/gross), Very Large and Huge are editor-only
+ sizes:{s:{n:60,off:'klein'},m:{n:76,off:'mittel'},l:{n:96,off:'gross'},xl:{n:160},h:{n:240}},
+ sizeOrder:['s','m','l','xl','h'],
+ minN:32,maxN:240,                     // any even side length in this range is accepted on import (sizes above are the editor presets)
+ minPlayers:2,maxPlayers:8,
+ // tile layers (one byte per tile, run-length encoded in the file)
+ ter:{ground:0,rock:1,water:3},        // = G.ter codes (rock variants 1/2 are picked by position at build time)
+ maxLevel:3,                           // height levels 0..3 (HGT.maxLevel); ramp mask 0/1 (HGT rule: a raised edge tile inside a ramp becomes a ramp)
+ dec:{none:0,crater:1,rubble:2,road:3},// ground decals (= G.deco codes)
+ fieldKinds:['main','nat','exp','rich','mix'],   // crystallite field shapes (= HAND18.fields)
+ modes:['cap','deco','ruin'],         // per-placement building mode: cap = capturable (effect key = an existing neutral effect), deco = scenery only
+                                       // (footprint blocks, no capture/garrison/conversion), ruin = civil ruin rules of RUINS (garrison/convert)
+ bridge:{minLen:3,maxLen:24,minW:2,maxW:4},
+ // validation
+ startEdge:4,                          // a start needs this many tiles to the map edge
+ startClearR:2,                        // ... and a free, flat, dry 5x5 area around it
+ resR:16,                              // a crystallite field must lie within this many tiles of every start
+ // import limits (reject malformed / oversized input safely)
+ lim:{codeChars:1500000,jsonBytes:3000000,title:40,author:32,desc:300,fields:400,bridges:200,blds:600,props:20000,wrecks:2000,campB:2000,campU:4000},
+ store:'kaltfront.cmaps',              // localStorage key: index of saved maps; each map under store+'.'+id
+ storeMax:40,
+ // look of the editor's top-down view (tiles are tinted with the biome's cliff/wet colours where available)
+ col:{ground:'#5a5a4c',rock:'#8a8478',water:'#2d5f86',cliff:'#3a3530',ramp:'#b8a070',road:'#4a4a4a',crater:'#3c3228',rubble:'#6a6052',
+      field:'#3fe0ff',rich:'#ff7af0',start:'#ffd23c',neutral:'#7fd07f',ruin:'#b0a090',deco:'#8c8c94',prop:'#c0c0a0',tree:'#3f7a3a',wreck:'#a06040',bridge:'#c8b090',camp:'#ff6060'},
+ lvShade:[0,.14,.26,.36],
+ undoMax:60
+};
+// biome choices in the editor (keys of BIOMES, data-biomes-dev33.js); names via i18n 'ed.biome.<id>'
+const CMAP_BIOMES=['ash','alpine','meadow','ochre','steppe','forest','earth','urban'];
+// base fields of an official community map entry (MAPS[id]=Object.assign({},CMAP_BASE,{name,desc,tiles})): they only feed the generic generator
+// that runs before the tile build replaces the whole map (sim-custommap-ed.js)
+const CMAP_BASE={start:[12,52],start2:[22,58],lakes:[],rocks:0,ore:[],rich:[],ruins:[],wrecks:0,props:0};
+// ---------- asset registry: the editor palette, file format, validation and in-game build all read these lists ----------
+// Entry: [id, footprint [w,h] in tiles, height (look/info only, tiles), blocksPath 0|1, blocksSight 0|1, variants, opts]
+//  - id: prop model (A3D props) or RUINS key (building art r_<id>); variants: number of looks (placement variant 1..N, 0 = auto by position)
+//  - blocksSight is stored for future content; the game has no line-of-sight blocking, so it has no effect today (no new rules)
+//  - opts: props {tree|fire|lamp:1} = existing prop flags; buildings {mode:'cap'|'ruin'|'deco' default mode, eff: default capture effect}
+// New props / buildings (e.g. dev36 lantern, fence, barricade, container, bush/rock/tree variants, house, shed, petrol, landmarks) are added
+// with one entry here once their art exists (building art is looked up by the id like every RUINS key).
+const CMAP_REG={
+ props:[
+  ['baumtot',[1,1],2,0,0,9],
+  ['baum',[1,1],3,1,0,9,{tree:1}],
+  ['schutt',[1,1],0,0,0,9],
+  ['pkw',[1,1],1,1,0,9],
+  ['bus',[1,1],1,1,0,9],
+  ['fass',[1,1],1,0,0,9,{fire:1}],
+  ['lampe',[1,1],2,0,0,9,{lamp:1}],
+  ['waggon',[1,1],1,1,0,9]],
+ // existing map buildings: capturable neutral buildings (RUINS[k].capt, size NEUTRAL.size) and civil ruins / landmarks (2x2)
+ // (built on first use: RUINS / NEUTRAL.size are completed by later data files)
+ bldsAdd:[],   // explicit building entries (cmRegAdd); override the RUINS defaults by id
+ get blds(){if(!this._b){const ex=Object.create(null);for(const e of this.bldsAdd)ex[e[0]]=e;
+   this._b=Object.keys(RUINS).map(k=>{if(ex[k])return ex[k];const c=!!RUINS[k].capt,s=(c&&NEUTRAL.size&&NEUTRAL.size[k])||2;return[k,[s,s],s>2?3:2,1,0,9,c?{mode:'cap',eff:k}:{mode:'ruin'}];});}
+  return this._b;}
+};
+// add a registry entry (see the format at the top of this file); buildings must be RUINS keys (art + name + rules)
+function cmRegAdd(kind,e){if(!Array.isArray(e)||typeof e[0]!=='string')return false;
+ if(kind==='props'){const i=CMAP_REG.props.findIndex(q=>q[0]===e[0]);if(i>=0)CMAP_REG.props[i]=e;else CMAP_REG.props.push(e);}
+ else if(kind==='blds'){if(typeof RUINS==='undefined'||!RUINS[e[0]])return false;CMAP_REG.bldsAdd.push(e);CMAP_REG._b=null;}else return false;
+ delete CMAP_REGIX[kind];return true;}
+// capture effects a 'cap' placement may use = the existing capturable neutral buildings (effect key = RUINS key with .capt)
+let CMAP_EFFECTS_=null;function cmEffects(){return CMAP_EFFECTS_||(CMAP_EFFECTS_=Object.keys(RUINS).filter(k=>RUINS[k].capt));}
+// lookup: cmReg('props'|'blds', id) -> {id,fp,h,path,sight,vars,o} or null
+const CMAP_REGIX={};
+function cmReg(kind,id){let M=CMAP_REGIX[kind];if(!M){M=CMAP_REGIX[kind]=Object.create(null);
+ for(const e of CMAP_REG[kind])M[e[0]]={id:e[0],fp:e[1],h:e[2],path:e[3],sight:e[4],vars:e[5],o:e[6]||{}};}
+ return typeof id==='string'&&Object.prototype.hasOwnProperty.call(M,id)?M[id]:null;}
+
+// ===== 0.16.0-dev35: official community maps – pure data, written by tools/import-community-map.cjs (do not edit by hand unless needed) =====
+// Each entry is an official map backed by tile data from the map editor (MAPS[id].tiles = the .kfmap JSON, built by sim-custommap-ed.js).
+// The map size is fixed by the tile data (the size option is ignored for these maps). Names/descriptions: i18n/vcommunity.js.
+// CMAP_BASE (data-editor-ed.js): the base fields (start, lakes, ore, ...) only feed the generic generator that runs first and is then replaced by the tile build.
+// --- community maps (appended by the import tool) ---
+
 // 0.14-dev: Bedien-Daten (getrennt von der Logik)
 const UI14={shiftN:5};
 
@@ -2509,7 +2606,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev35 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2561,7 +2658,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev34",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev35",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2569,7 +2666,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev34",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev35",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -2948,7 +3045,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev34",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev35",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3017,7 +3114,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev34",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev35",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3409,7 +3506,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev35 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3461,7 +3558,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev34",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev35",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3469,7 +3566,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev34",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev35",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3848,7 +3945,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev34",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev35",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -3917,7 +4014,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev34",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev35",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4309,7 +4406,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev35 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4361,7 +4458,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev34",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev35",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4369,7 +4466,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev34",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev35",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4748,7 +4845,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev34",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev35",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4817,7 +4914,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev34",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev35",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5209,7 +5306,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev34 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev35 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5261,7 +5358,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev34",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev35",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5269,7 +5366,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev34",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev35",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5648,7 +5745,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev34",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev35",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5717,7 +5814,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev34",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev35",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6410,6 +6507,16 @@ Object.assign(I18N.fr,{"fx32.opt":"Effets","fx32.low":"Faible","fx32.med":"Moyen
 // ===== H1 prototype: name/description of the heights test map =====
 {const EN={"MAPS.hoehen.name":"Heights (prototype)","MAPS.hoehen.desc":"Prototype test map for terrain heights: raised bases, a contested centre plateau with rich Crystallite and small hills. Higher ground gives more sight and a little more range; ramps connect the levels, cliffs block ground units. 2 players."};
  const DE={"MAPS.hoehen.name":"Höhen (Prototyp)","MAPS.hoehen.desc":"Prototyp-Testkarte für Geländehöhen: erhöhte Basen, ein umkämpftes Plateau in der Mitte mit reichem Kristallit und kleine Hügel. Höhere Lage gibt mehr Sicht und etwas mehr Reichweite; Rampen verbinden die Ebenen, Klippen blockieren Bodeneinheiten. 2 Spieler."};
+ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
+
+// ===== 0.16.0-dev35: map editor + custom maps (EN, DE; IT/FR use English until translated) =====
+{const EN={"ed.unsaved":"unsaved","ed.new_unsaved":"The current map has unsaved changes – save it first if you want to keep it.","ed.new_starter":"Add 2 start positions with crystallite (recommended)","ed.place_keys":"Keys: R rotate · M switch mode","ed.mm":"Map Editor<small>Build maps, share them as a file or code</small>","ed.title":"MAP EDITOR","ed.new":"New","ed.open":"Open","ed.save":"Save","ed.maptitle":"Title","ed.author":"Author","ed.biome":"Ground","ed.import":"Import","ed.export":"Export file","ed.code":"Map code","ed.undo_t":"Undo (Ctrl+Z)","ed.redo_t":"Redo (Ctrl+Y)","ed.validate":"Check map","ed.play":"Test play","ed.help":"Help","ed.back":"Back","ed.drop":"Drop a .kfmap file or map code here","ed.g.terrain":"Terrain","ed.g.decal":"Ground marks","ed.g.height":"Heights","ed.g.objects":"Objects","ed.g.campaign":"Campaign only","ed.g.edit":"Edit","ed.g.brush":"Brush","ed.t.ground":"Ground","ed.t.water":"Water","ed.t.rock":"Rock","ed.t.road":"Road","ed.t.crater":"Craters","ed.t.rubble":"Rubble","ed.t.decal0":"Clear marks","ed.t.height":"Set level","ed.t.ramp":"Ramp","ed.t.rampx":"Remove ramp","ed.t.field":"Crystallite","ed.t.bridge":"Bridge","ed.t.neutral":"Neutral building","ed.t.ruin":"Ruin","ed.t.prop":"Prop","ed.t.bld":"Building","ed.tt.bld":"Place a building or landmark from the palette; choose capturable / decoration per placement (click)","ed.bgrp.cap":"Neutral buildings","ed.bgrp.civil":"Civil ruins & landmarks","ed.mode.cap":"Capturable","ed.mode.deco":"Decoration","ed.mode.ruin":"Ruin","ed.mode_t.cap":"Capturable: can be taken over and gives the effect chosen below (existing neutral building effects)","ed.mode_t.deco":"Decoration: blocks its footprint, cannot be captured, garrisoned or converted","ed.mode_t.ruin":"Ruin: the usual civil ruin rules (garrison, conversion)","ed.effect":"Effect","ed.variant":"Variant","ed.rot":"Rotation","ed.auto":"Auto","ed.t.wreck":"Wreck","ed.t.start":"Start position","ed.t.cbld":"Faction building","ed.t.cunit":"Faction unit","ed.t.erase":"Eraser","ed.tt.ground":"Paint open ground (removes water and rock)","ed.tt.water":"Paint water (blocks ground units; bridges cross it)","ed.tt.rock":"Paint rock (blocked tiles)","ed.tt.road":"Paint road marks","ed.tt.crater":"Paint craters","ed.tt.rubble":"Paint rubble","ed.tt.decal0":"Remove ground marks","ed.tt.height":"Paint the height level (0 = ground, up to 3). Edges become cliffs unless they are ramps","ed.tt.ramp":"Paint ramps on the edge of a raised area (one level step) so ground units can walk up","ed.tt.rampx":"Remove ramp tiles","ed.tt.field":"Place a crystallite field (click)","ed.tt.bridge":"Drag across water to build a bridge","ed.tt.neutral":"Place a capturable neutral building (click)","ed.tt.ruin":"Place a civil ruin (click)","ed.tt.prop":"Place a prop: trees, cars, barrels, lamps … (click)","ed.tt.wreck":"Place a lootable wreck (click)","ed.tt.start":"Place the next player start (2–8)","ed.tt.cbld":"Campaign only: pre-placed faction building (ignored in skirmish)","ed.tt.cunit":"Campaign only: pre-placed faction unit (ignored in skirmish)","ed.tt.erase":"Erase objects and reset terrain and marks under the brush (heights stay)","ed.level":"Level","ed.fieldkind":"Field","ed.fk.main":"Main","ed.fk.nat":"Natural (mixed)","ed.fk.exp":"Expansion","ed.fk.rich":"Rich","ed.fk.mix":"Mixed","ed.prop.baumtot":"Dead tree","ed.prop.baum":"Tree (blocks)","ed.prop.schutt":"Debris","ed.prop.pkw":"Car (blocks)","ed.prop.bus":"Bus (blocks)","ed.prop.fass":"Fire barrel","ed.prop.lampe":"Street lamp","ed.prop.waggon":"Wagon (blocks)","ed.camp_note":"Stored in the map file for future campaign missions. Skirmish ignores it.","ed.slot":"Player","ed.slot_n":"Player {0}","ed.brush":"Brush","ed.fill":"Fill","ed.fill_t":"Fill the connected area of the same kind","ed.size":"Size","ed.sym":"Mirror","ed.sym.off":"Off","ed.sym.p2":"2-way (point)","ed.sym.lr":"2-way (left/right)","ed.sym.tb":"2-way (top/bottom)","ed.sym.m4":"4-way (mirror)","ed.sym.r4":"4-way (rotate)","ed.biome.ash":"Ash","ed.biome.alpine":"Alpine","ed.biome.meadow":"Meadow","ed.biome.ochre":"Ochre dust","ed.biome.steppe":"Steppe","ed.biome.forest":"Forest","ed.biome.earth":"Earth","ed.biome.urban":"Urban","ed.sz.s":"Small","ed.sz.m":"Medium","ed.sz.l":"Large","ed.sz.xl":"Very Large","ed.sz.h":"Huge","ed.sz.ai_only":"skirmish vs AI only","ed.players_n":"{0} starts","ed.mapsize":"Map size","ed.validation":"Map check","ed.v.ok":"No problems found.","ed.v.has_err":"{0} error(s) – fix them before playing","ed.v.has_warn":"{0} warning(s)","ed.v.starts_few":"Place at least {0} start positions.","ed.v.starts_many":"At most {0} start positions.","ed.v.start_edge":"Start {0} is too close to the map edge.","ed.v.start_water":"Start {0} is on water.","ed.v.start_cliff":"Start {0} is on a cliff.","ed.v.start_rock":"Start {0} is on rock.","ed.v.start_obj":"Start {0} is blocked by a building or prop.","ed.v.start_slope":"Start {0} needs a flat area (no ramp or level change).","ed.v.start_close":"Starts {0} and {1} are too close together.","ed.v.start_unreach":"Start {1} cannot be reached by ground from start {0}.","ed.v.start_nores":"No crystallite field within {1} tiles of start {0}.","ed.v.field_bad":"A crystallite field sits on water, rock or a cliff.","ed.v.field_unreach":"A crystallite field cannot be reached by ground.","ed.v.bridge_dry":"A bridge does not cross water.","ed.v.obj_bad":"A building stands on water, rock, a cliff or across a level edge.","ed.v.players_skirm":"{0} starts: skirmish offers up to 4 players; the other starts stay empty.","ed.blocked":"Cannot place here.","ed.bridge_short":"Drag further: a bridge needs at least 3 tiles.","ed.new_note":"Very Large and Huge maps can only be played in skirmish against the AI.","ed.create":"Create","ed.cancel":"Cancel","ed.import_file":"Choose .kfmap file…","ed.import_drop":"or drop a file onto the map","ed.paste":"…or paste a map code:","ed.import_code":"Import code","ed.import_fail":"Import failed:","ed.imported":"Map imported: {0}","ed.exported":"Saved as {0}","ed.err.format":"this is not a valid Kaltfront map.","ed.err.newer":"the map was made with a newer game version.","ed.err.size":"unsupported map size.","ed.err.lists":"the map contains unknown objects or too many of them.","ed.err.coords":"objects lie outside the map.","ed.err.code":"the map code is damaged or incomplete.","ed.err.checksum":"the map code is damaged (checksum mismatch).","ed.err.toolarge":"the file or code is too large.","ed.err.nozip":"this browser cannot unpack compressed map codes.","ed.err.full":"the browser storage is full – delete a saved map first.","ed.code_note":"Copy this code and send it (e.g. as a message). {0} characters.","ed.copy":"Copy","ed.close":"Close","ed.copied":"Map code copied.","ed.copy_manual":"Select the text and copy it manually (Ctrl+C).","ed.play_blocked":"The map has {0} error(s). Use “Check map” to see them.","ed.play_fail":"The map could not be started.","ed.untitled":"Untitled map","ed.saved":"Saved: {0}","ed.load":"Load","ed.delete":"Delete","ed.lib_empty":"No saved maps yet.","ed.library":"Saved maps","ed.del_confirm":"Delete this map from this browser?","ed.custom_map":"Custom map","ed.custom_none":"— none (official map) —","ed.custom_desc":"Custom map {0}×{0}, {1} starts. Skirmish vs AI only.","ed.paste_or_cancel":"Paste a map code (or press Cancel to choose a .kfmap file):","ed.too_many_players":"This map has only {0} start positions.","ed.help_html":"<b>Paint</b> with the left mouse button, <b>pan</b> with the right or middle mouse button, Shift+drag, WASD or the arrow keys, <b>zoom</b> with the mouse wheel, Home fits the map.<br><b>Tools:</b> 1 Ground · 2 Water · 3 Rock · 4 Road · 5 Set level · 6 Ramp · 7 Crystallite · 8 Building · 9 Prop · 0 Start position · G Bridge · K Wreck · E Eraser.<br><b>Brush:</b> B brush, F fill, [ and ] (or - and +) brush size, X mirror mode, L height level.<br><b>Buildings:</b> pick one in the palette and choose its mode per placement: <b>Capturable</b> (with an effect of an existing neutral building), <b>Decoration</b> (blocks, no capture or garrison) or <b>Ruin</b> (usual civil ruin rules). R rotates, M switches the mode. A red outline means the spot is taken.<br><b>Heights:</b> paint levels 1–3; the edge of a raised area is a cliff unless you paint a ramp on it. A ramp climbs one level.<br><b>Mirror</b> copies everything you paint or place – handy for fair maps.<br><b>Check map</b> (C) lists problems; click a message to jump there. <b>Test play</b> (Ctrl+Enter) starts a skirmish against the AI on this map. Ctrl+S saves, Ctrl+Z / Ctrl+Y undo and redo, H or F1 opens this help.<br><b>Share:</b> “Export file” saves a .kfmap file, “Map code” gives a text code. To submit a map, send the .kfmap file or the map code."};
+ const DE={"ed.unsaved":"ungespeichert","ed.new_unsaved":"Die aktuelle Karte hat ungespeicherte Änderungen – vorher speichern, wenn du sie behalten willst.","ed.new_starter":"2 Startpositionen mit Kristallit anlegen (empfohlen)","ed.place_keys":"Tasten: R drehen · M Modus wechseln","ed.mm":"Karteneditor<small>Karten bauen, als Datei oder Code teilen</small>","ed.title":"KARTENEDITOR","ed.new":"Neu","ed.open":"Öffnen","ed.save":"Speichern","ed.maptitle":"Titel","ed.author":"Autor","ed.biome":"Boden","ed.import":"Importieren","ed.export":"Datei exportieren","ed.code":"Kartencode","ed.undo_t":"Rückgängig (Strg+Z)","ed.redo_t":"Wiederholen (Strg+Y)","ed.validate":"Karte prüfen","ed.play":"Testspiel","ed.help":"Hilfe","ed.back":"Zurück","ed.drop":".kfmap-Datei oder Kartencode hier ablegen","ed.g.terrain":"Gelände","ed.g.decal":"Bodenspuren","ed.g.height":"Höhen","ed.g.objects":"Objekte","ed.g.campaign":"Nur Kampagne","ed.g.edit":"Bearbeiten","ed.g.brush":"Pinsel","ed.t.ground":"Boden","ed.t.water":"Wasser","ed.t.rock":"Fels","ed.t.road":"Straße","ed.t.crater":"Krater","ed.t.rubble":"Schutt","ed.t.decal0":"Spuren weg","ed.t.height":"Ebene setzen","ed.t.ramp":"Rampe","ed.t.rampx":"Rampe weg","ed.t.field":"Kristallit","ed.t.bridge":"Brücke","ed.t.neutral":"Neutrales Gebäude","ed.t.ruin":"Ruine","ed.t.prop":"Requisit","ed.t.bld":"Gebäude","ed.tt.bld":"Gebäude oder Wahrzeichen aus der Palette setzen; pro Platzierung einnehmbar / Dekoration wählen (Klick)","ed.bgrp.cap":"Neutrale Gebäude","ed.bgrp.civil":"Zivile Ruinen & Wahrzeichen","ed.mode.cap":"Einnehmbar","ed.mode.deco":"Dekoration","ed.mode.ruin":"Ruine","ed.mode_t.cap":"Einnehmbar: kann übernommen werden und gibt den unten gewählten Effekt (bestehende neutrale Gebäude)","ed.mode_t.deco":"Dekoration: blockiert seine Fläche, kann nicht eingenommen, besetzt oder umgewandelt werden","ed.mode_t.ruin":"Ruine: die üblichen Regeln ziviler Ruinen (Besetzen, Umwandeln)","ed.effect":"Effekt","ed.variant":"Variante","ed.rot":"Drehung","ed.auto":"Auto","ed.t.wreck":"Wrack","ed.t.start":"Startplatz","ed.t.cbld":"Fraktionsgebäude","ed.t.cunit":"Fraktionseinheit","ed.t.erase":"Radierer","ed.tt.ground":"Freien Boden malen (entfernt Wasser und Fels)","ed.tt.water":"Wasser malen (blockiert Bodeneinheiten; Brücken führen darüber)","ed.tt.rock":"Fels malen (gesperrte Felder)","ed.tt.road":"Straßenspuren malen","ed.tt.crater":"Krater malen","ed.tt.rubble":"Schutt malen","ed.tt.decal0":"Bodenspuren entfernen","ed.tt.height":"Höhenebene malen (0 = Boden, bis 3). Kanten werden Klippen, außer sie sind Rampen","ed.tt.ramp":"Rampen an die Kante einer Erhöhung malen (eine Ebene), damit Bodeneinheiten hinauf kommen","ed.tt.rampx":"Rampenfelder entfernen","ed.tt.field":"Kristallitfeld setzen (Klick)","ed.tt.bridge":"Über Wasser ziehen, um eine Brücke zu bauen","ed.tt.neutral":"Einnehmbares neutrales Gebäude setzen (Klick)","ed.tt.ruin":"Zivile Ruine setzen (Klick)","ed.tt.prop":"Requisit setzen: Bäume, Autos, Fässer, Laternen … (Klick)","ed.tt.wreck":"Plünderbares Wrack setzen (Klick)","ed.tt.start":"Nächsten Startplatz setzen (2–8)","ed.tt.cbld":"Nur Kampagne: vorplatziertes Fraktionsgebäude (im Gefecht ignoriert)","ed.tt.cunit":"Nur Kampagne: vorplatzierte Fraktionseinheit (im Gefecht ignoriert)","ed.tt.erase":"Objekte löschen, Gelände und Spuren unter dem Pinsel zurücksetzen (Höhen bleiben)","ed.level":"Ebene","ed.fieldkind":"Feld","ed.fk.main":"Haupt","ed.fk.nat":"Natürlich (gemischt)","ed.fk.exp":"Expansion","ed.fk.rich":"Reich","ed.fk.mix":"Gemischt","ed.prop.baumtot":"Toter Baum","ed.prop.baum":"Baum (blockiert)","ed.prop.schutt":"Schutt","ed.prop.pkw":"Auto (blockiert)","ed.prop.bus":"Bus (blockiert)","ed.prop.fass":"Feuerfass","ed.prop.lampe":"Straßenlaterne","ed.prop.waggon":"Waggon (blockiert)","ed.camp_note":"Wird in der Kartendatei für künftige Kampagnenmissionen gespeichert. Das Gefecht ignoriert es.","ed.slot":"Spieler","ed.slot_n":"Spieler {0}","ed.brush":"Pinsel","ed.fill":"Füllen","ed.fill_t":"Zusammenhängende Fläche gleicher Art füllen","ed.size":"Größe","ed.sym":"Spiegeln","ed.sym.off":"Aus","ed.sym.p2":"2-fach (Punkt)","ed.sym.lr":"2-fach (links/rechts)","ed.sym.tb":"2-fach (oben/unten)","ed.sym.m4":"4-fach (gespiegelt)","ed.sym.r4":"4-fach (gedreht)","ed.biome.ash":"Asche","ed.biome.alpine":"Alpin","ed.biome.meadow":"Wiese","ed.biome.ochre":"Ockerstaub","ed.biome.steppe":"Steppe","ed.biome.forest":"Wald","ed.biome.earth":"Erde","ed.biome.urban":"Stadt","ed.sz.s":"Klein","ed.sz.m":"Mittel","ed.sz.l":"Groß","ed.sz.xl":"Sehr groß","ed.sz.h":"Riesig","ed.sz.ai_only":"nur Gefecht gegen KI","ed.players_n":"{0} Startplätze","ed.mapsize":"Kartengröße","ed.validation":"Kartenprüfung","ed.v.ok":"Keine Probleme gefunden.","ed.v.has_err":"{0} Fehler – vor dem Spielen beheben","ed.v.has_warn":"{0} Warnung(en)","ed.v.starts_few":"Mindestens {0} Startplätze setzen.","ed.v.starts_many":"Höchstens {0} Startplätze.","ed.v.start_edge":"Start {0} liegt zu nah am Kartenrand.","ed.v.start_water":"Start {0} liegt im Wasser.","ed.v.start_cliff":"Start {0} liegt auf einer Klippe.","ed.v.start_rock":"Start {0} liegt auf Fels.","ed.v.start_obj":"Start {0} ist von einem Gebäude oder Requisit blockiert.","ed.v.start_slope":"Start {0} braucht eine ebene Fläche (keine Rampe, kein Höhenwechsel).","ed.v.start_close":"Start {0} und {1} liegen zu dicht beieinander.","ed.v.start_unreach":"Start {1} ist von Start {0} aus nicht auf dem Landweg erreichbar.","ed.v.start_nores":"Kein Kristallitfeld im Umkreis von {1} Feldern um Start {0}.","ed.v.field_bad":"Ein Kristallitfeld liegt auf Wasser, Fels oder einer Klippe.","ed.v.field_unreach":"Ein Kristallitfeld ist auf dem Landweg nicht erreichbar.","ed.v.bridge_dry":"Eine Brücke führt nicht über Wasser.","ed.v.obj_bad":"Ein Gebäude steht auf Wasser, Fels, einer Klippe oder über einer Höhenkante.","ed.v.players_skirm":"{0} Startplätze: Das Gefecht bietet bis zu 4 Spieler, die übrigen bleiben leer.","ed.blocked":"Hier nicht möglich.","ed.bridge_short":"Weiter ziehen: Eine Brücke braucht mindestens 3 Felder.","ed.new_note":"Sehr große und riesige Karten sind nur im Gefecht gegen die KI spielbar.","ed.create":"Erstellen","ed.cancel":"Abbrechen","ed.import_file":".kfmap-Datei wählen…","ed.import_drop":"oder Datei auf die Karte ziehen","ed.paste":"…oder Kartencode einfügen:","ed.import_code":"Code importieren","ed.import_fail":"Import fehlgeschlagen:","ed.imported":"Karte importiert: {0}","ed.exported":"Gespeichert als {0}","ed.err.format":"das ist keine gültige Kaltfront-Karte.","ed.err.newer":"die Karte stammt aus einer neueren Spielversion.","ed.err.size":"Kartengröße wird nicht unterstützt.","ed.err.lists":"die Karte enthält unbekannte oder zu viele Objekte.","ed.err.coords":"Objekte liegen außerhalb der Karte.","ed.err.code":"der Kartencode ist beschädigt oder unvollständig.","ed.err.checksum":"der Kartencode ist beschädigt (Prüfsumme stimmt nicht).","ed.err.toolarge":"Datei oder Code ist zu groß.","ed.err.nozip":"dieser Browser kann gepackte Kartencodes nicht entpacken.","ed.err.full":"der Browserspeicher ist voll – zuerst eine gespeicherte Karte löschen.","ed.code_note":"Code kopieren und verschicken (z. B. als Nachricht). {0} Zeichen.","ed.copy":"Kopieren","ed.close":"Schließen","ed.copied":"Kartencode kopiert.","ed.copy_manual":"Text markieren und von Hand kopieren (Strg+C).","ed.play_blocked":"Die Karte hat {0} Fehler. „Karte prüfen“ zeigt sie an.","ed.play_fail":"Die Karte konnte nicht gestartet werden.","ed.untitled":"Unbenannte Karte","ed.saved":"Gespeichert: {0}","ed.load":"Laden","ed.delete":"Löschen","ed.lib_empty":"Noch keine gespeicherten Karten.","ed.library":"Gespeicherte Karten","ed.del_confirm":"Diese Karte aus diesem Browser löschen?","ed.custom_map":"Eigene Karte","ed.custom_none":"— keine (offizielle Karte) —","ed.custom_desc":"Eigene Karte {0}×{0}, {1} Startplätze. Nur Gefecht gegen KI.","ed.paste_or_cancel":"Kartencode einfügen (oder Abbrechen, um eine .kfmap-Datei zu wählen):","ed.too_many_players":"Diese Karte hat nur {0} Startplätze.","ed.help_html":"<b>Malen</b> mit der linken Maustaste, <b>verschieben</b> mit rechter oder mittlerer Maustaste, Umschalt+Ziehen, WASD oder Pfeiltasten, <b>zoomen</b> mit dem Mausrad, Pos1 zeigt die ganze Karte.<br><b>Werkzeuge:</b> 1 Boden · 2 Wasser · 3 Fels · 4 Straße · 5 Höhe setzen · 6 Rampe · 7 Kristallit · 8 Gebäude · 9 Requisit · 0 Startposition · G Brücke · K Wrack · E Radierer.<br><b>Pinsel:</b> B Pinsel, F Füllen, [ und ] (oder - und +) Pinselgröße, X Spiegelung, L Höhenstufe.<br><b>Gebäude:</b> in der Palette wählen und pro Platzierung den Modus festlegen: <b>Einnehmbar</b> (mit dem Effekt eines bestehenden neutralen Gebäudes), <b>Dekoration</b> (blockiert, nicht einnehmbar oder besetzbar) oder <b>Ruine</b> (übliche Regeln ziviler Ruinen). R dreht, M wechselt den Modus. Ein roter Rahmen heißt: Platz belegt.<br><b>Höhen:</b> Stufen 1–3 malen; der Rand einer erhöhten Fläche wird zur Klippe, außer du malst dort eine Rampe. Eine Rampe überwindet eine Stufe.<br><b>Spiegelung</b> kopiert alles, was du malst oder setzt – praktisch für faire Karten.<br><b>Karte prüfen</b> (C) listet Probleme; Klick auf eine Meldung springt hin. <b>Testspiel</b> (Strg+Enter) startet ein Gefecht gegen die KI auf dieser Karte. Strg+S speichert, Strg+Z / Strg+Y rückgängig und wiederholen, H oder F1 öffnet diese Hilfe.<br><b>Teilen:</b> „Datei exportieren“ speichert eine .kfmap-Datei, „Kartencode“ liefert einen Text-Code. Zum Einreichen die .kfmap-Datei oder den Kartencode schicken."};
+ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
+
+// ===== 0.16.0-dev35: names/descriptions of official community maps (written by tools/import-community-map.cjs) =====
+{const EN={};
+ const DE={};
  Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
@@ -12486,7 +12593,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=21,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev34',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=21,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev35',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -15459,6 +15566,511 @@ function earlyMenu34(){try{applyLang(LANG);}catch(e){console.error(e);}
  try{langSelects();}catch(e){console.error(e);}
  try{for(const f of ['men','mas']){const c=document.getElementById('mme-'+f);if(c&&typeof drawMenuEmblem==='function')drawMenuEmblem(c,f);}}catch(e){console.error(e);}}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',earlyMenu34);else earlyMenu34();}
+
+// ===== 0.16.0-dev35: custom maps – schema, codec (.kfmap file + map code) and validation. Pure logic, no game state (data: data-editor-ed.js;
+// in-game build: sim-custommap-ed.js). Also loaded by tools/import-community-map.cjs in Node.
+// A custom map is a plain tile map (no symmetry, no scaling): terrain / height / ramp / decal layers + object lists in tile coordinates.
+// Skirmish only: start({cmap}) builds the map deterministically from the data (seeded crystallite amounts), online/lobby never sees it.
+// Campaign data (pre-placed faction buildings/units) is stored and round-tripped but ignored by skirmish (campaign-only).
+// ---------- editor/game state <-> JSON ----------
+function cmNew(sizeKey,players){const n=(CMAP.sizes[sizeKey]||CMAP.sizes.m).n,NN=n*n;
+ return{n,size:CMAP.sizes[sizeKey]?sizeKey:'m',meta:{title:'',author:'',biome:'ash',desc:''},ter:new Uint8Array(NN),hgt:new Uint8Array(NN),ramp:new Uint8Array(NN),dec:new Uint8Array(NN),
+  starts:[],fields:[],bridges:[],blds:[],props:[],wrecks:[],camp:{blds:[],units:[]}};}
+// placements: building [id,x,y,rot,variant,mode,effect] (mode cap|deco|ruin, effect = cmEffects() key for cap, '' otherwise), prop [id,x,y,rot,variant]
+// rot = 0..3 quarter turns (swaps a non-square footprint; current art has one view, so it is stored for future art), variant 0 = auto
+function cmFp(fp,rot){return rot&1?[fp[1],fp[0]]:[fp[0],fp[1]];}
+function cmBldOut(b){const o=[b[0],b[1],b[2],b[3]|0,b[4]|0,b[5]];if(b[5]==='cap')o.push(b[6]);return o;}
+function cmSizeKey(n){for(const k of CMAP.sizeOrder)if(CMAP.sizes[k].n===n)return k;return 'c';}
+function cmRle(A){const out=[];let i=0;const L=A.length;while(i<L){const v=A[i];let j=i+1;while(j<L&&A[j]===v)j++;const c=j-i;out.push(v.toString(36)+(c>1?'*'+c.toString(36):''));i=j;}return out.join(',');}
+function cmUnRle(s,NN,maxV){if(typeof s!=='string')throw new Error('layer');if(s.length>NN*6+16)throw new Error('layer size');const A=new Uint8Array(NN);if(!s.length)return A;let p=0;
+ for(const tok of s.split(',')){const k=tok.indexOf('*'),v=parseInt(k<0?tok:tok.slice(0,k),36),c=k<0?1:parseInt(tok.slice(k+1),36);
+  if(!(v>=0&&v<=maxV)||!(c>=1)||!Number.isFinite(c)||p+c>NN)throw new Error('layer data');A.fill(v,p,p+c);p+=c;}
+ if(p!==NN)throw new Error('layer length');return A;}
+function cmToJSON(E){const r=v=>Math.round(v*10)/10;
+ return{fmt:CMAP.fmt,v:CMAP.ver,meta:{title:E.meta.title||'',author:E.meta.author||'',players:E.starts.length,size:cmSizeKey(E.n),n:E.n,biome:E.meta.biome||'ash',desc:E.meta.desc||''},
+  ter:cmRle(E.ter),hgt:cmRle(E.hgt),ramp:cmRle(E.ramp),dec:cmRle(E.dec),
+  starts:E.starts.map(s=>[s[0],s[1]]),fields:E.fields.map(f=>[f[0],f[1],f[2]]),bridges:E.bridges.map(b=>b.slice(0,4)),
+  blds:E.blds.map(cmBldOut),props:E.props.map(p=>[p[0],r(p[1]),r(p[2]),p[3]|0,p[4]|0]),wrecks:E.wrecks.map(w=>[r(w[0]),r(w[1])]),
+  campaign:{note:'campaign-only data: ignored in skirmish',blds:E.camp.blds.map(b=>b.slice(0,4)),units:E.camp.units.map(u=>u.slice(0,4))}};}
+// strict parser: anything malformed throws Error(<message key suffix>) -> 'ed.err.<key>'
+function cmFromJSON(o){const L=CMAP.lim,fail=k=>{throw new Error(k);};
+ if(!o||typeof o!=='object'||Array.isArray(o))fail('format');if(o.fmt!==CMAP.fmt)fail('format');
+ const v=o.v;if(!Number.isInteger(v)||v<1)fail('format');if(v>CMAP.ver)fail('newer');
+ const m=o.meta&&typeof o.meta==='object'?o.meta:fail('format');const n=m.n;
+ if(!Number.isInteger(n)||n<CMAP.minN||n>CMAP.maxN||n%2)fail('size');const NN=n*n;
+ const str=(s,max)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f<>]/g,'').trim().slice(0,max):'';
+ const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+ const E=cmNew('m');E.n=n;E.size=cmSizeKey(n);E.meta={title:str(m.title,L.title),author:str(m.author,L.author),biome:CMAP_BIOMES.includes(m.biome)?m.biome:'ash',desc:str(m.desc,L.desc)};
+ E.ter=cmUnRle(o.ter,NN,3);for(let i=0;i<NN;i++)if(E.ter[i]===2)E.ter[i]=1;
+ E.hgt=cmUnRle(o.hgt,NN,CMAP.maxLevel);E.ramp=cmUnRle(o.ramp,NN,1);E.dec=cmUnRle(o.dec,NN,3);
+ const arr=(a,max)=>{if(a==null)return[];if(!Array.isArray(a)||a.length>max)fail('lists');return a;};
+ const I=(x,lo,hi)=>{if(!Number.isInteger(x)||x<lo||x>hi)fail('coords');return x;},F=(x,lo,hi)=>{if(typeof x!=='number'||!Number.isFinite(x)||x<lo||x>hi)fail('coords');return Math.round(x*10)/10;};
+ const st=arr(o.starts,CMAP.maxPlayers);E.starts=st.map(s=>{if(!Array.isArray(s))fail('lists');return[I(s[0],0,n-1),I(s[1],0,n-1)];});
+ E.fields=arr(o.fields,L.fields).map(f=>{if(!Array.isArray(f)||!CMAP.fieldKinds.includes(f[2]))fail('lists');return[I(f[0],0,n-1),I(f[1],0,n-1),f[2]];});
+ E.bridges=arr(o.bridges,L.bridges).map(b=>{if(!Array.isArray(b))fail('lists');const x=I(b[0],0,n-1),y=I(b[1],0,n-1),w=I(b[2],1,CMAP.bridge.maxLen),h=I(b[3],1,CMAP.bridge.maxLen);if(x+w>n||y+h>n)fail('coords');return[x,y,w,h];});
+ // buildings; pre-release drafts used separate neutral [rt,x,y] / ruins [rt,x,y] lists -> converted to placements with their default mode
+ let BL=arr(o.blds,L.blds).slice();const old=(a,m)=>{for(const b of arr(a,L.blds)){if(!Array.isArray(b))fail('lists');BL.push(m==='cap'?[b[0],b[1],b[2],0,0,'cap',b[0]]:[b[0],b[1],b[2],0,0,m]);}};
+ old(o.neutral,'cap');old(o.ruins,'ruin');if(BL.length>L.blds)fail('lists');
+ E.blds=BL.map(b=>{if(!Array.isArray(b)||b.length<3||b.length>7)fail('lists');const R=cmReg('blds',b[0]);if(!R)fail('lists');
+  const rot=b[3]==null?0:I(b[3],0,3),va=b[4]==null?0:I(b[4],0,R.vars),fp=cmFp(R.fp,rot),def=R.o.mode||'deco';
+  const mode=b[5]==null?def:b[5];if(!CMAP.modes.includes(mode)||(mode==='ruin'&&def!=='ruin'))fail('lists');
+  let eff='';if(mode==='cap'){eff=b[6]==null?(R.o.eff||''):b[6];if(!cmEffects().includes(eff))fail('lists');}
+  return[b[0],I(b[1],0,n-fp[0]),I(b[2],0,n-fp[1]),rot,va,mode,eff];});
+ E.props=arr(o.props,L.props).map(p=>{if(!Array.isArray(p)||p.length<3||p.length>5)fail('lists');const R=cmReg('props',p[0]);if(!R)fail('lists');
+  return[p[0],F(p[1],0,n-.01),F(p[2],0,n-.01),p[3]==null?0:I(p[3],0,3),p[4]==null?0:I(p[4],0,R.vars)];});
+ E.wrecks=arr(o.wrecks,L.wrecks).map(w=>{if(!Array.isArray(w))fail('lists');return[F(w[0],0,n-.01),F(w[1],0,n-.01)];});
+ const C=o.campaign&&typeof o.campaign==='object'?o.campaign:{};
+ E.camp={blds:arr(C.blds,L.campB).map(b=>{if(!Array.isArray(b)||!own(BT,b[1])||BT[b[1]].ruin)fail('lists');return[I(b[0],0,7),b[1],I(b[2],0,n-1),I(b[3],0,n-1)];}),
+  units:arr(C.units,L.campU).map(u=>{if(!Array.isArray(u)||!own(UT,u[1]))fail('lists');return[I(u[0],0,7),u[1],F(u[2],0,n-.01),F(u[3],0,n-.01)];})};
+ return E;}
+// ---------- CRC32 + base64url + map code ----------
+const CM_DX=[1,-1,0,0,1,1,-1,-1],CM_DY=[0,0,1,-1,1,-1,1,-1];
+const CM_CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function cmCrc(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CM_CRC[(c^bytes[i])&255]^(c>>>8);return((c^0xFFFFFFFF)>>>0).toString(16).padStart(8,'0');}
+function cmB64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function cmUnB64(s){if(!/^[A-Za-z0-9_-]*$/.test(s))throw new Error('code');let b;try{b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));}catch(_){throw new Error('code');}const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+async function cmPipe(bytes,T,limit){const rs=new Blob([bytes]).stream().pipeThrough(T),rd=rs.getReader(),parts=[];let tot=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;tot+=value.length;if(limit&&tot>limit){try{rd.cancel();}catch(_){}throw new Error('toolarge');}parts.push(value);}
+ const out=new Uint8Array(tot);let p=0;for(const v of parts){out.set(v,p);p+=v.length;}return out;}
+const CM_Z=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+// map code: KF1<mode>.<crc32 of the JSON text>.<base64url>; mode z = deflate-raw, j = plain JSON (browsers without CompressionStream)
+async function cmEncodeCode(E){const txt=JSON.stringify(cmToJSON(E)),raw=new TextEncoder().encode(txt),crc=cmCrc(raw);
+ if(CM_Z){try{const z=await cmPipe(raw,new CompressionStream('deflate-raw'));return 'KF1z.'+crc+'.'+cmB64(z);}catch(_){}}
+ return 'KF1j.'+crc+'.'+cmB64(raw);}
+async function cmDecodeCode(code){if(typeof code!=='string')throw new Error('code');const s=code.replace(/\s+/g,'');if(s.length>CMAP.lim.codeChars)throw new Error('toolarge');
+ const m=/^KF(\d+)([zj])\.([0-9a-f]{8})\.([A-Za-z0-9_-]+)$/.exec(s);if(!m)throw new Error('code');if(+m[1]>CMAP.ver)throw new Error('newer');
+ let raw=cmUnB64(m[4]);if(m[2]==='z'){if(!CM_Z)throw new Error('nozip');try{raw=await cmPipe(raw,new DecompressionStream('deflate-raw'),CMAP.lim.jsonBytes);}catch(e){throw new Error(e.message==='toolarge'?'toolarge':'code');}}
+ if(raw.length>CMAP.lim.jsonBytes)throw new Error('toolarge');if(cmCrc(raw)!==m[3])throw new Error('checksum');
+ let o;try{o=JSON.parse(new TextDecoder().decode(raw));}catch(_){throw new Error('code');}return cmFromJSON(o);}
+function cmFileText(E){return JSON.stringify(cmToJSON(E));}
+function cmParseFileText(t){if(typeof t!=='string'||t.length>CMAP.lim.jsonBytes)throw new Error('toolarge');const s=t.trim();if(/^KF\d/.test(s))return cmDecodeCode(s);
+ let o;try{o=JSON.parse(s);}catch(_){throw new Error('format');}return Promise.resolve(cmFromJSON(o));}
+// ---------- heights: edge rule of sim-heights-h1.js (edge tile = lower 8-neighbour; ramp mask -> ramp, else cliff) ----------
+function cmHeightKinds(n,L,R){const NN=n*n,hk=new Uint8Array(NN),hg=new Uint8Array(NN);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,lv=L[i];hg[i]=lv;if(!lv)continue;let lo=99;
+  for(let d=0;d<8;d++){const nx=x+CM_DX[d],ny=y+CM_DY[d];if(nx<0||ny<0||nx>=n||ny>=n)continue;const v=L[ny*n+nx];if(v<lo)lo=v;}
+  if(lo>=lv)continue;if(R[i]&&lo===lv-1){hk[i]=1;hg[i]=lv-1;}else hk[i]=2;}
+ return{hk,hg};}
+// ---------- object footprints (tile rectangles) ----------
+function cmFoot(kind,o){if(kind==='blds'){const R=cmReg('blds',o[0]),f=cmFp(R?R.fp:[2,2],o[3]|0);return[o[1],o[2],f[0],f[1]];}
+ if(kind==='bridges')return[o[0],o[1],o[2],o[3]];if(kind==='fields')return[o[0]-3,o[1]-3,7,7];if(kind==='starts')return[o[0]-2,o[1]-2,5,5];
+ if(kind==='props'||kind==='wrecks'){const x=kind==='props'?o[1]:o[0],y=kind==='props'?o[2]:o[1];return[Math.floor(x),Math.floor(y),1,1];}
+ if(kind==='cb'){const B=BT[o[1]]||{w:2,h:2};return[o[2],o[3],B.w,B.h];}if(kind==='cu')return[Math.floor(o[2]),Math.floor(o[3]),1,1];return[0,0,1,1];}
+// ---------- validation (editor, test play, import tool) ----------
+// returns {errors:[{k,a,x,y}],warnings:[...]} with i18n keys 'ed.v.<k>' and arguments a
+function cmValidate(E){const n=E.n,NN=n*n,errs=[],warns=[],er=(k,a,x,y)=>errs.push({k,a:a||[],x,y}),wr=(k,a,x,y)=>warns.push({k,a:a||[],x,y});
+ const {hk}=cmHeightKinds(n,E.hgt,E.ramp),lvl=(x,y)=>{const i=y*n+x;return hk[i]===1?E.hgt[i]-1:E.hgt[i];};
+ const blk=new Uint8Array(NN),bridge=new Uint8Array(NN),inb2=(x,y)=>x>=0&&y>=0&&x<n&&y<n;
+ for(const b of E.bridges)for(let y=b[1];y<b[1]+b[3];y++)for(let x=b[0];x<b[0]+b[2];x++)if(inb2(x,y))bridge[y*n+x]=1;
+ for(let i=0;i<NN;i++){const t=E.ter[i];if(hk[i]===2||t===1||(t===3&&!bridge[i]))blk[i]=1;}
+ const objT=new Uint8Array(NN);const mark=(x0,y0,w,h,v)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(inb2(x,y))objT[y*n+x]=v;};
+ for(const b of E.blds){const R=cmReg('blds',b[0]);if(R&&!R.path)continue;const f=cmFoot('blds',b);mark(f[0],f[1],f[2],f[3],1);}
+ for(const p of E.props){const R=cmReg('props',p[0]);if(R&&R.path)mark(Math.floor(p[1]),Math.floor(p[2]),1,1,1);}
+ for(let i=0;i<NN;i++)if(objT[i])blk[i]=1;
+ // player count
+ const ns=E.starts.length;if(ns<CMAP.minPlayers)er('starts_few',[CMAP.minPlayers]);if(ns>CMAP.maxPlayers)er('starts_many',[CMAP.maxPlayers]);
+ // starts: edge distance, free flat dry area
+ E.starts.forEach((s,k)=>{const [x,y]=s;if(x<CMAP.startEdge||y<CMAP.startEdge||x>=n-CMAP.startEdge||y>=n-CMAP.startEdge){er('start_edge',[k+1],x,y);return;}
+  const c0=y*n+x;let bad=E.ter[c0]===3&&!bridge[c0]?'start_water':hk[c0]===2?'start_cliff':E.ter[c0]===1?'start_rock':'',lv0=lvl(x,y);const R=CMAP.startClearR;for(let yy=y-R;yy<=y+R&&!bad;yy++)for(let xx=x-R;xx<=x+R&&!bad;xx++){const i=yy*n+xx;
+   if(E.ter[i]===3&&!bridge[i])bad='start_water';else if(hk[i]===2)bad='start_cliff';else if(E.ter[i]===1)bad='start_rock';else if(objT[i])bad='start_obj';else if(hk[i]===1||lvl(xx,yy)!==lv0)bad='start_slope';}
+  if(bad)er(bad,[k+1],x,y);
+  for(let j=0;j<k;j++){const o=E.starts[j];if(Math.hypot(o[0]-x,o[1]-y)<12)er('start_close',[j+1,k+1],x,y);}});
+ // ground reachability (8-neighbour flood fill like findPath: diagonals need both orthogonal tiles free)
+ const seen=new Uint8Array(NN),walk=(x,y)=>inb2(x,y)&&!blk[y*n+x];
+ if(ns){const s0=E.starts[0],q=[];if(walk(s0[0],s0[1])){q.push(s0[1]*n+s0[0]);seen[q[0]]=1;}
+  for(let h=0;h<q.length;h++){const c=q[h],cx=c%n,cy=(c/n)|0;for(let d=0;d<8;d++){const nx=cx+CM_DX[d],ny=cy+CM_DY[d];if(!walk(nx,ny))continue;if(d>=4&&(!walk(cx+CM_DX[d],cy)||!walk(cx,cy+CM_DY[d])))continue;const ni=ny*n+nx;if(!seen[ni]){seen[ni]=1;q.push(ni);}}}
+  E.starts.forEach((s,k)=>{if(k&&walk(s[0],s[1])&&!seen[s[1]*n+s[0]])er('start_unreach',[1,k+1],s[0],s[1]);});}
+ // crystallite: a field within CMAP.resR of every start; fields on water/rock/cliff, unreachable fields
+ E.starts.forEach((s,k)=>{if(!E.fields.some(f=>Math.hypot(f[0]-s[0],f[1]-s[1])<=CMAP.resR))er('start_nores',[k+1,CMAP.resR],s[0],s[1]);});
+ E.fields.forEach(f=>{const i=f[1]*n+f[0];if(hk[i]===2||E.ter[i]===3||E.ter[i]===1){wr('field_bad',[],f[0],f[1]);return;}
+  if(ns&&seen.length){let ok=0;for(let yy=f[1]-3;yy<=f[1]+3&&!ok;yy++)for(let xx=f[0]-3;xx<=f[0]+3;xx++)if(inb2(xx,yy)&&seen[yy*n+xx]){ok=1;break;}if(!ok)wr('field_unreach',[],f[0],f[1]);}});
+ // bridges must span water, objects must stand on one level and on dry, cliff-free ground
+ E.bridges.forEach(b=>{let w=0;for(let y=b[1];y<b[1]+b[3];y++)for(let x=b[0];x<b[0]+b[2];x++)if(inb2(x,y)&&E.ter[y*n+x]===3)w++;if(!w)wr('bridge_dry',[],b[0],b[1]);});
+ for(const b of E.blds){const f=cmFoot('blds',b);let lo=99,hi=-1,bad=0;
+  for(let y=f[1];y<f[1]+f[3];y++)for(let x=f[0];x<f[0]+f[2];x++){if(!inb2(x,y)){bad=1;continue;}const i=y*n+x;if(E.ter[i]||hk[i])bad=1;const l=E.hgt[i];lo=Math.min(lo,l);hi=Math.max(hi,l);}
+  if(bad||hi>lo)wr('obj_bad',[],f[0],f[1]);}
+ // custom maps are skirmish vs AI only; the skirmish menu offers up to 4 players
+ if(ns>4)wr('players_skirm',[ns]);
+ return{errors:errs,warnings:warns};}
+
+// ===== 0.16.0-dev35: custom maps – in-game build from tile data (schema/validation: cmap-ed.js). Used by local custom maps (start({cmap}),
+// skirmish only) and by official community maps (MAPS[id].tiles, data-maps-community.js; these work online like every official map).
+// ---------- in-game build ----------
+const CM35={forceN:0};
+{const _sm=setMapSize;setMapSize=function(n){if(CM35.forceN){const c=SIZE15.cur,cap=SIZE15.cap;SIZE15.cur=1;SIZE15.cap=1e5;try{return _sm(CM35.forceN);}finally{SIZE15.cur=c;SIZE15.cap=cap;}}return _sm(n);};}
+function cmSpots(E){const L=E.starts.map(s=>({x:s[0],y:s[1]}));G.startPos=[];L.forEach((p,j)=>{if(j<PSLOTS.length)G.startPos[PSLOTS[j]]=p;});const n=(G.pl||[]).length||2;
+ if(G.opts.lobby13){const pool=n<=2?L.slice(0,2):L,ring=pool.map(p=>({p,a:handPa24(p)})).dsort((a,b)=>a.a-b.a).map(r=>r.p),Rn=ring.length,order=G.pl.slice().dsort((a,b)=>TEAM(a)-TEAM(b)||a-b),SP=[];
+  order.forEach((o,k)=>{SP[o]=ring[Math.floor(k*Rn/n)];});G.startPos=SP;}
+ return L;}
+function cmBuild(E){if(E.n!==MW)throw new Error('custom map size mismatch');const T=G.ter,R=mulberry(((G.opts.seed|0)^0xed35)>>>0);
+ for(const b of G.blds.slice()){removeBuilding(b);G.byId.delete(b.id);}G.blds=[];for(const w of G.wrecks)G.byId.delete(w.id);G.wrecks=[];
+ G.props=[];G.doods=[];T.fill(0);G.ore.fill(0);G.rich.fill(0);G.deco.fill(0);G.occ.fill(0);G.wells=[];G.mix=new Uint8Array(NT);G.wv=new Uint8Array(NT);
+ G.hgt=null;G.hk=null;G.hgRev=[];G.hgVisT=null;G.hgFlatT=null;G.hgMax=0;
+ let dv=0;for(let i=0;i<NT;i++){const t=E.ter[i],x=i%MW,y=(i/MW)|0;if(t===1){T[i]=((x+y)%3)?1:2;G.doods.push({x:x+.5,y:y+.5,t:T[i],v:(dv++*37)%1000});}else if(t===3)T[i]=3;if(E.dec[i]&&t!==3)G.deco[i]=E.dec[i];}
+ const spots=cmSpots(E);
+ for(const [x,y,w,h] of E.bridges){const b=addBuilding('bruecke',x,y,2,true);G.occ[idx(x,y)]=0;b.w=w;b.h=h;b.x=x+w/2;b.y=y+h/2;b.bridge=1;b.ori=h>=w?'H':'V';b.alive=1;b.tiles=[];b.maxhp=b.hp=BRIDGE14.hp;
+  for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){if(!inb(xx,yy))continue;const i=idx(xx,yy);if(T[i]===3){b.tiles.push(i);G.wv[i]=1;T[i]=0;}}if(!b.tiles.length){removeBuilding(b);G.byId.delete(b.id);G.blds.splice(G.blds.indexOf(b),1);}}
+ for(const [cx,cy,kind] of E.fields){const F=HAND18.fields[kind]||HAND18.fields.exp,cells=[];
+  for(let yy=cy-3;yy<=cy+3;yy++)for(let xx=cx-3;xx<=cx+3;xx++){const dx=xx-cx,dy=yy-cy,d=Math.sqrt(dx*dx+dy*dy);if(d>=F.r)continue;if(F.rich||d<1.2||R()<.85)cells.push([xx,yy,Math.round(240+R()*300*(1-d/(F.r+.8)))]);}
+  const k=F.mix>0?Math.max(1,Math.round(cells.length*F.mix)):0,mixed=new Set(),Lr=cells.map((c,i)=>i);for(let j=0;j<k&&Lr.length;j++)mixed.add(Lr.splice((R()*Lr.length)|0,1)[0]);
+  cells.forEach(([xx,yy,v],ci)=>{if(!inb(xx,yy))return;const i=idx(xx,yy);if(G.wv[i]||T[i]===3)return;if(T[i]===1||T[i]===2)T[i]=0;G.deco[i]=0;G.ore[i]=v;if(F.rich||mixed.has(ci))G.rich[i]=1;if(!F.rich&&mixed.has(ci))G.mix[i]=1;});
+  const w={x:cx,y:cy,k24:kind};if(F.rich)w.rich=1;else if(F.mix)w.mix=1;G.wells.push(w);}
+  const fpFree=(x,y,w,h)=>{if(h==null)h=w;if(x<0||y<0||x+w>MW||y+h>MH)return false;for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){const i=idx(xx,yy);if(T[i]||G.occ[i]||G.wv[i])return false;}return true;};
+  // buildings [id,x,y,rot,variant,mode,effect]: art = RUINS key (b.rt); cap = capturable with the effect of an existing neutral building
+  // (b.cmEff, read by the isCapturable/captOf wrappers below), deco = scenery (no garrison list, b.cmDeco), ruin = the RUINS rules as on official maps
+  for(const [id,x,y,rot,va,mode,eff] of E.blds){const R=cmReg('blds',id);if(!R)continue;const f=cmFp(R.fp,rot),s=Math.max(f[0],f[1]);if(!fpFree(x,y,f[0],f[1]))continue;
+   const b=addBuilding(s>=4?'ruine4':s===3?'ruine3':'ruine',x,y,2,true);b.seed=va||(x*7+y)%9+1;b.rt=id;if(rot)b.rot=rot;
+   if(mode==='deco')b.cmDeco=1;else b.gar=[];
+   if(mode==='cap'){if(!RUINS[id].capt||eff!==id)b.cmEff=eff;b.maxhp=NEUTRAL.capture.hp;b.hp=b.maxhp;}}
+
+  // props [id,x,y,rot,variant]: registry flags (tree/fire/lamp), blocksPath -> blocked tile (T=4) like the generator's props
+  for(const [m,x,y,rot,va] of E.props){const R=cmReg('props',m);if(!R)continue;const i=idx(x|0,y|0);if(T[i]||G.occ[i]||G.ore[i]||G.wv[i])continue;const sv=va?(va-1)%9:(((x*13+y*7)|0)%9+9)%9;
+   const p=Object.assign({m,x,y,s:sv,ph:((x*3.1+y*1.7)%6.28)},R.o);if(rot)p.rot=rot;G.props.push(p);if(R.path)T[i]=4;}
+ for(const [x,y] of E.wrecks){const i=idx(x|0,y|0);if(T[i]||G.occ[i]||G.ore[i])continue;addWreck(x,y,.6+((x*7+y*3)%6),'wrack','neu',400);}
+ // heights (sim-heights-h1 rules; cliffs block, ramps walkable)
+ let any=0;for(let i=0;i<NT;i++)if(E.hgt[i]){any=1;break;}
+ if(any){const {hk,hg}=cmHeightKinds(MW,E.hgt,E.ramp);let mx=0;for(let i=0;i<NT;i++){if(hg[i]>mx)mx=hg[i];if(hk[i]===1){if(T[i]!==3)T[i]=T[i]===4?4:0;}else if(hk[i]===2){T[i]=HGT.cliffTer;G.ore[i]=0;G.rich[i]=0;G.deco[i]=0;}}
+  G.hgt=hg;G.hk=hk;G.hgMax=mx;G.hgStat={oreLost:0,bldHit:0,propsRm:0,water:0,custom:1};
+  const onCliff=p=>{const i=hgTileAt(p.x,p.y);return i>=0&&hk[i]===2;};G.props=G.props.filter(p=>!onCliff(p));G.doods=G.doods.filter(d=>!onCliff(d));
+  for(const w of G.wrecks.slice())if(onCliff(w)){G.byId.delete(w.id);G.wrecks.splice(G.wrecks.indexOf(w),1);}}
+ G.doods=G.doods.filter(d=>T[idx(d.x|0,d.y|0)]===d.t);
+ G.hand18={fail:[],drop:[],sym:0,spots:spots.length,used:(G.pl||[]).length,custom:1};G.cmap=1;}
+// tile data of the running match: a local custom map (opts.cmap) or an official community map (MAPS[id].tiles)
+function cmTiles(){if(!G||!G.opts)return null;if(G.opts.cmap)return G.opts.cmap;const M=MAPS[G.mapId||G.opts.map];return M&&M.tiles?M.tiles:null;}
+{const _gm=genMap;genMap=function(seed){const r=_gm(seed);const J=cmTiles();if(J)cmBuild(cmFromJSON(J));return r;};}
+{const _as=assignSpots;assignSpots=function(){if(cmTiles())return;return _as();};}
+// biome: the map's own ground look
+{const _bo=biomeOf;biomeOf=function(){const J=typeof G!=='undefined'&&G?cmTiles():null;if(J){const id=CMAP_BIOMES.includes(J.meta.biome)?J.meta.biome:'ash';return Object.assign({id},BIOMES[id]);}return _bo();};}
+// start({cmap:<kfmap JSON>}) – local skirmish only (never with net/lobby). The JSON stays in opts (saves carry it); the parsed state is rebuilt on demand.
+{const _st=start;start=function(opts){const OM=opts&&!opts.cmap&&MAPS[opts.map]&&MAPS[opts.map].tiles;
+ if(OM){const pl=opts.players&&opts.players.length?opts.players.length:2;if(pl>(OM.starts||[]).length)throw new Error('map has '+(OM.starts||[]).length+' starts');CM35.forceN=OM.meta.n;try{return _st(opts);}finally{CM35.forceN=0;}}
+ if(!opts||!opts.cmap)return _st(opts);if(opts.net||opts.lobby13)throw new Error('custom maps are skirmish only');
+ const E=cmFromJSON(opts.cmap),V=cmValidate(E);if(V.errors.length)throw new Error('custom map invalid: '+V.errors.map(e=>e.k).join(','));
+ const pl=opts.players&&opts.players.length?opts.players.length:2;if(pl>E.starts.length)throw new Error('custom map has '+E.starts.length+' starts');
+ const o=Object.assign({},opts,{map:MAP_DEF,size:'gross'});CM35.forceN=E.n;try{return _st(o);}finally{CM35.forceN=0;}};}
+// saves: the custom map size travels with the snapshot (opts.size is only a placeholder for custom maps)
+{const _sn=kfSnapshot;kfSnapshot=function(){const s=_sn();if(G&&cmTiles())s.cn=MW;return s;};}
+{const _rs=kfRestore;kfRestore=function(snap){if(snap&&snap.cn>0){CM35.forceN=snap.cn|0;try{return _rs(snap);}finally{CM35.forceN=0;}}return _rs(snap);};}
+
+// per-placement building mode (custom maps only; official maps never set these fields): existing rules, chosen per building
+{const _ic=isCapturable;isCapturable=function(b){if(b&&b.cmDeco)return false;if(b&&b.cmEff&&b.kind==='b'&&RUINS[b.cmEff])return true;return _ic(b);};}
+{const _co=captOf;captOf=function(b){if(b&&b.cmDeco)return null;if(b&&b.cmEff&&b.kind==='b'&&RUINS[b.cmEff])return RUINS[b.cmEff].capt;return _co(b);};}
+{const _dm=doMerge;doMerge=function(u,t){if(t&&t.cmDeco){if(u.owner===ME)msg(TX('sim.dieses_gebaeude_kann_nicht'));u.o={t:'idle'};return;}return _dm(u,t);};}
+
+// ===== 0.16.0-dev35: map editor (main menu -> Map Editor). Top-down tile view; the map plays in the normal 3D/iso renderer via Test play.
+// Data/limits: data-editor-ed.js; format, validation and the in-game build: sim-custommap-ed.js; local library + skirmish entry: ui-custommap-ed.js.
+// Pure UI: never touches a running match (G) – the editor works on its own state ED.E.
+const ED={E:null,tool:'ground',mode:'brush',brush:3,level:1,sym:'off',field:'main',bld:'techlab',bmode:'cap',beff:'techlab',bvar:0,brot:0,prop:'baumtot',pvar:0,prot:0,cslot:0,cbld:'kaserne',cunit:'kaempfer',
+ undo:[],redo:[],V:{ox:0,oy:0,z:8},img:null,dirty:true,down:null,hover:null,val:null,mark:null,raf:0,libId:null};
+const ED_GROUND={ash:'#5d5a52',alpine:'#5d7a46',meadow:'#4f7f3c',ochre:'#8a6040',steppe:'#7a7650',forest:'#3f5a32',earth:'#64523e',urban:'#5f5f5c'};
+const ED_TOOLS=[['terrain',['ground','water','rock']],['decal',['road','crater','rubble','decal0']],['height',['height','ramp','rampx']],
+ ['objects',['field','bridge','bld','prop','wreck','start']],['campaign',['cbld','cunit']],['edit',['erase']]];
+// keyboard: tool keys (shown in tooltips and on the buttons); other keys in edKey / help
+const ED_KEYS={ground:'1',water:'2',rock:'3',road:'4',height:'5',ramp:'6',field:'7',bld:'8',prop:'9',start:'0',erase:'e',bridge:'g',wreck:'k'};
+const ED_PAINT={ground:1,water:1,rock:1,road:1,crater:1,rubble:1,decal0:1,height:1,ramp:1,rampx:1,erase:1};
+function edBName(k){const N=BT[k]&&BT[k].n;if(N&&typeof N==='object'){const v=[...new Set(Object.values(N).filter(x=>typeof x==='string'))];return v.join(' / ')||k;}return N||k;}
+function edEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function edEl(){return document.getElementById('mapeditor');}
+// ---------- DOM ----------
+function edBuildDom(){if(edEl())return;const d=document.createElement('div');d.id='mapeditor';d.className='hidden';
+ const opt=(L,sel,lab)=>L.map(k=>'<option value="'+edEsc(k)+'"'+(k===sel?' selected':'')+'>'+edEsc(lab(k))+'</option>').join('');
+ d.innerHTML='<style>#mapeditor{position:fixed;inset:0;z-index:60;background:#0a0d11;color:#dbe4ec;font:12px Verdana,sans-serif;display:flex;flex-direction:column}#mapeditor.hidden{display:none}'+
+  '#ed-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#121820;border-bottom:1px solid #2c3a48}#ed-top b{font:bold 15px Impact,Arial Black,sans-serif;letter-spacing:3px;margin-right:6px}'+
+  '#mapeditor button{background:linear-gradient(#24303c,#10161e);color:#dbe8f2;border:1px solid #4a6a88;padding:4px 8px;font:12px Verdana;cursor:pointer}#mapeditor button:hover{background:#2e4458}#mapeditor button.on{background:#3f6a8a;border-color:#9fc8e8;color:#fff}'+
+  '#mapeditor input,#mapeditor select{background:#0e1218;color:#dde;border:1px solid #4a6a88;font:12px Verdana;padding:2px}#ed-main{flex:1;display:flex;min-height:0}'+
+  '#ed-left{width:212px;overflow-y:auto;padding:6px;background:#0f141a;border-right:1px solid #2c3a48}#ed-left h4{margin:8px 0 3px;font:bold 11px Verdana;letter-spacing:2px;color:#9fc8e8;text-transform:uppercase}#ed-left .tb{display:flex;flex-wrap:wrap;gap:3px}#ed-left .tb button{flex:1 0 45%;padding:3px 2px;font-size:11px}'+
+  '#ed-left label{display:block;margin:3px 0}#ed-left .k{float:right;opacity:.45;font-size:9px;margin-left:2px}#ed-left .hint{font-size:10px;color:#8a9aaa;margin-top:3px}#ed-left select{max-width:196px}#ed-view{flex:1;position:relative;min-width:0;overflow:hidden}#ed-cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}'+
+  '#ed-right{width:230px;display:flex;flex-direction:column;background:#0f141a;border-left:1px solid #2c3a48}#ed-mm{width:220px;height:220px;margin:5px;background:#000;cursor:pointer;image-rendering:pixelated}'+
+  '#ed-val{flex:1;overflow-y:auto;padding:4px 6px;font-size:11px}#ed-val div{padding:3px 4px;margin:2px 0;cursor:pointer;border-left:3px solid #888}#ed-val .e{border-color:#ff5050;background:rgba(255,60,60,.08)}#ed-val .w{border-color:#ffc040;background:rgba(255,190,60,.06)}#ed-val .ok{border-color:#50d070;cursor:default}'+
+  '#ed-stat{padding:3px 8px;background:#121820;border-top:1px solid #2c3a48;font:11px Consolas,monospace;color:#9ab;min-height:15px}.ed-camp{color:#ff8080!important}'+
+  '#ed-dlg{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5}#ed-dlg.hidden{display:none}#ed-dlg>div{background:#121820;border:1px solid #4a6a88;padding:14px;min-width:380px;max-width:640px;max-height:80vh;overflow:auto}'+
+  '#ed-dlg textarea{width:100%;height:120px;background:#0e1218;color:#dde;border:1px solid #4a6a88;font:11px Consolas,monospace;word-break:break-all}#ed-dlg h3{margin:0 0 8px;color:#9fc8e8}#ed-dlg .row{margin:6px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}'+
+  '#ed-drop{position:absolute;inset:0;border:3px dashed #9fc8e8;background:rgba(40,80,120,.25);display:none;align-items:center;justify-content:center;font:bold 20px Verdana;pointer-events:none;z-index:6}</style>'+
+  '<div id="ed-top"><b data-i18n="ed.title"></b><button id="ed-new" data-i18n="ed.new"></button><button id="ed-lib" data-i18n="ed.open"></button><button id="ed-save" data-i18n="ed.save"></button>'+
+  '<label><span data-i18n="ed.maptitle"></span> <input id="ed-mt" maxlength="'+CMAP.lim.title+'" size="16"></label><label><span data-i18n="ed.author"></span> <input id="ed-au" maxlength="'+CMAP.lim.author+'" size="12"></label>'+
+  '<label><span data-i18n="ed.biome"></span> <select id="ed-bi"></select></label><span id="ed-size" style="color:#9ab"></span>'+
+  '<button id="ed-imp" data-i18n="ed.import"></button><button id="ed-exp" data-i18n="ed.export"></button><button id="ed-code" data-i18n="ed.code"></button>'+
+  '<button id="ed-undo" data-i18n-title="ed.undo_t">↶</button><button id="ed-redo" data-i18n-title="ed.redo_t">↷</button><button id="ed-valb" data-i18n="ed.validate"></button><button id="ed-play" data-i18n="ed.play"></button><button id="ed-help" data-i18n="ed.help"></button><button id="ed-back" data-i18n="ed.back"></button></div>'+
+  '<div id="ed-main"><div id="ed-left"></div><div id="ed-view"><canvas id="ed-cv"></canvas><div id="ed-drop" data-i18n="ed.drop"></div><div id="ed-dlg" class="hidden"><div id="ed-dlgc"></div></div></div>'+
+  '<div id="ed-right"><canvas id="ed-mm" width="220" height="220"></canvas><div id="ed-val"></div></div></div><div id="ed-stat"></div><input type="file" id="ed-file" accept=".kfmap,.json,.txt" style="display:none">';
+ document.body.appendChild(d);edLeft();
+ const $e=id=>document.getElementById(id);
+ $e('ed-new').onclick=()=>edNewDlg();$e('ed-lib').onclick=()=>edLibDlg();$e('ed-save').onclick=()=>edSaveLocal(true);
+ $e('ed-mt').oninput=e=>{ED.E.meta.title=e.target.value;};$e('ed-au').oninput=e=>{ED.E.meta.author=e.target.value;try{localStorage.setItem('kaltfront.cmaps.author',e.target.value);}catch(_){}};
+ $e('ed-bi').onchange=e=>{ED.E.meta.biome=e.target.value;ED.dirty=true;};
+ $e('ed-imp').onclick=()=>edImportDlg();$e('ed-exp').onclick=()=>edExportFile();$e('ed-code').onclick=()=>edCodeDlg();
+ $e('ed-undo').onclick=()=>edUndo();$e('ed-redo').onclick=()=>edRedo();$e('ed-valb').onclick=()=>edValidate(true);$e('ed-play').onclick=()=>edTestPlay();$e('ed-help').onclick=()=>edHelp();$e('ed-back').onclick=()=>edClose();
+ $e('ed-file').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)edImportFile(f);};
+ const cv=$e('ed-cv');cv.addEventListener('pointerdown',edDown);cv.addEventListener('pointermove',edMove);window.addEventListener('pointerup',edUp);cv.addEventListener('wheel',edWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
+ const mm=$e('ed-mm');const mmGo=e=>{const r=mm.getBoundingClientRect(),n=ED.E.n,k=Math.min(220/n,220/n);const tx=(e.clientX-r.left)/(r.width/220)/k,ty=(e.clientY-r.top)/(r.height/220)/k;edCenter(tx,ty);};
+ mm.addEventListener('pointerdown',e=>{mmGo(e);mm.setPointerCapture(e.pointerId);mm.onpointermove=ev=>{if(ev.buttons)mmGo(ev);};});
+ const view=$e('ed-view'),drop=$e('ed-drop');view.addEventListener('dragover',e=>{e.preventDefault();drop.style.display='flex';});view.addEventListener('dragleave',()=>{drop.style.display='none';});
+ view.addEventListener('drop',e=>{e.preventDefault();drop.style.display='none';const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)edImportFile(f);else{const t=e.dataTransfer&&e.dataTransfer.getData('text');if(t)edImportText(t);}});
+ window.addEventListener('keydown',edKey);
+ onLang(()=>{if(edEl()){edLeft();i18nDom(edEl());edTop();edValidate(false);}});i18nDom(d);}
+function edLeft(){const L=document.getElementById('ed-left');if(!L)return;const opt=(K,sel,lab)=>K.map(k=>'<option value="'+edEsc(k)+'"'+(k===sel?' selected':'')+'>'+edEsc(lab(k))+'</option>').join('');
+ let h='';for(const [g,tools] of ED_TOOLS){h+='<h4 class="'+(g==='campaign'?'ed-camp':'')+'">'+edEsc(TX('ed.g.'+g))+'</h4><div class="tb">'+tools.map(t=>'<button data-t="'+t+'" class="'+(ED.tool===t?'on':'')+'" title="'+edEsc(TX('ed.tt.'+t))+(ED_KEYS[t]?' ['+ED_KEYS[t].toUpperCase()+']':'')+'">'+edEsc(TX('ed.t.'+t))+(ED_KEYS[t]?'<span class="k">'+ED_KEYS[t].toUpperCase()+'</span>':'')+'</button>').join('')+'</div>';
+  const on=(...T)=>T.includes(ED.tool);   // only the options of the active tool are shown (short, clear panel)
+  if(g==='height'&&on('height'))h+='<label>'+edEsc(TX('ed.level'))+' <select id="ed-lv">'+opt(['0','1','2','3'],String(ED.level),k=>k)+'</select></label>';
+  if(g==='objects'){if(on('field'))h+='<label>'+edEsc(TX('ed.fieldkind'))+' <select id="ed-fk">'+opt(CMAP.fieldKinds,ED.field,k=>TX('ed.fk.'+k))+'</select></label>';
+   if(on('bld','prop'))h+=edPlacePanel(opt);}
+  if(g==='campaign'&&on('cbld','cunit')){const bk=Object.keys(BT).filter(k=>!BT[k].ruin&&BT[k].cat!==null&&k!=='bruecke'),uk=Object.keys(UT).filter(k=>!UT[k].hidden);
+   h+='<div class="sub" style="font-size:10px;color:#c99">'+edEsc(TX('ed.camp_note'))+'</div><label>'+edEsc(TX('ed.slot'))+' <select id="ed-cs">'+opt(['0','1','2','3','4','5','6','7'],String(ED.cslot),k=>TX('ed.slot_n',[+k+1]))+'</select></label>';
+   h+='<label>'+edEsc(TX('ed.t.cbld'))+' <select id="ed-cb">'+opt(bk,ED.cbld,edBName)+'</select></label><label>'+edEsc(TX('ed.t.cunit'))+' <select id="ed-cu">'+opt(uk,ED.cunit,k=>(UT[k].name||k))+'</select></label>';}}
+ h+='<h4>'+edEsc(TX('ed.g.brush'))+'</h4><div class="tb"><button data-m="brush" class="'+(ED.mode==='brush'?'on':'')+'">'+edEsc(TX('ed.brush'))+'</button><button data-m="fill" class="'+(ED.mode==='fill'?'on':'')+'" title="'+edEsc(TX('ed.fill_t'))+'">'+edEsc(TX('ed.fill'))+'</button></div>';
+ h+='<label>'+edEsc(TX('ed.size'))+' <input id="ed-bs" type="range" min="1" max="15" value="'+ED.brush+'" style="width:110px"> <span id="ed-bsv">'+ED.brush+'</span></label>';
+ h+='<label>'+edEsc(TX('ed.sym'))+' <select id="ed-sym">'+opt(['off','p2','lr','tb','m4','r4'],ED.sym,k=>TX('ed.sym.'+k))+'</select></label>';
+ L.innerHTML=h;
+ L.querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>edTool(b.dataset.t));
+ L.querySelectorAll('button[data-m]').forEach(b=>b.onclick=()=>{ED.mode=b.dataset.m;L.querySelectorAll('button[data-m]').forEach(x=>x.classList.toggle('on',x===b));});
+ const bind=(id,f)=>{const e=document.getElementById(id);if(e)e.onchange=e.oninput=ev=>f(ev.target.value);};
+ bind('ed-lv',v=>{ED.level=+v;});bind('ed-fk',v=>{ED.field=v;});bind('ed-bl',v=>{ED.bld=v;const Rg=cmReg('blds',v);ED.bmode=Rg.o.mode||'deco';if(Rg.o.eff)ED.beff=Rg.o.eff;ED.bvar=Math.min(ED.bvar,Rg.vars);ED.tool='bld';edLeft();edStat();});
+ bind('ed-be',v=>{ED.beff=v;});bind('ed-bv',v=>{ED.bvar=+v;});bind('ed-br',v=>{ED.brot=+v;});
+ bind('ed-pr',v=>{ED.prop=v;ED.pvar=Math.min(ED.pvar,cmReg('props',v).vars);ED.tool='prop';edLeft();edStat();});bind('ed-pv',v=>{ED.pvar=+v;});bind('ed-pt',v=>{ED.prot=+v;});
+ L.querySelectorAll('button[data-bm]').forEach(b=>b.onclick=()=>{ED.bmode=b.dataset.bm;ED.tool='bld';edLeft();edStat();});
+ bind('ed-cs',v=>{ED.cslot=+v;});bind('ed-cb',v=>{ED.cbld=v;});bind('ed-cu',v=>{ED.cunit=v;});bind('ed-bs',v=>{ED.brush=+v;document.getElementById('ed-bsv').textContent=v;});bind('ed-sym',v=>{ED.sym=v;});}
+// placement panel, built from the asset registry (CMAP_REG): building + mode toggle (cap/deco, ruin for civil ruins) + effect, prop; variant + rotation
+function edTool(t){ED.tool=t;const L=document.getElementById('ed-left'),st=L?L.scrollTop:0;edLeft();if(L)L.scrollTop=st;edStat();}
+function edBLabel(k){return (RUINS[k]&&RUINS[k].n)||TX('ed.asset.'+k);}
+function edPLabel(k){const t=TX('ed.prop.'+k);return t&&t!=='ed.prop.'+k?t:k;}
+function edPlacePanel(opt){const Rg=cmReg('blds',ED.bld)||cmReg('blds',CMAP_REG.blds[0][0]),def=Rg.o.mode||'deco';if(ED.bmode==='ruin'&&def!=='ruin')ED.bmode=def;
+ const grp=(lab,L)=>'<optgroup label="'+edEsc(lab)+'">'+opt(L,ED.bld,edBLabel)+'</optgroup>';
+ const capL=CMAP_REG.blds.filter(e=>(e[6]||{}).mode==='cap').map(e=>e[0]),othL=CMAP_REG.blds.filter(e=>(e[6]||{}).mode!=='cap').map(e=>e[0]);
+ const vopt=n=>['0'].concat(Array.from({length:n},(_,i)=>String(i+1))),rot=['0','1','2','3'];
+ let h='';if(ED.tool==='bld'){h+='<div id="ed-place" style="border:1px solid #2c3a48;padding:4px;margin:4px 0"><label>'+edEsc(TX('ed.t.bld'))+' <select id="ed-bl">'+grp(TX('ed.bgrp.cap'),capL)+grp(TX('ed.bgrp.civil'),othL)+'</select></label>';
+ const modes=def==='ruin'?['ruin','deco','cap']:['cap','deco'];
+ h+='<div class="tb" style="margin:3px 0">'+modes.map(m=>'<button data-bm="'+m+'" class="'+(ED.bmode===m?'on':'')+'" title="'+edEsc(TX('ed.mode_t.'+m))+'">'+edEsc(TX('ed.mode.'+m))+'</button>').join('')+'</div>';
+ if(ED.bmode==='cap')h+='<label>'+edEsc(TX('ed.effect'))+' <select id="ed-be">'+opt(cmEffects(),ED.beff,edBLabel)+'</select></label>';
+ h+='<label>'+edEsc(TX('ed.variant'))+' <select id="ed-bv">'+opt(vopt(Rg.vars),String(ED.bvar),k=>k==='0'?TX('ed.auto'):k)+'</select></label>';
+ h+='<label>'+edEsc(TX('ed.rot'))+' <select id="ed-br">'+opt(rot,String(ED.brot),k=>(k*90)+'°')+'</select></label><div class="hint">'+edEsc(TX('ed.place_keys'))+'</div></div>';}
+ if(ED.tool!=='prop')return h;
+ const Pr=cmReg('props',ED.prop)||cmReg('props',CMAP_REG.props[0][0]);
+ h+='<div style="border:1px solid #2c3a48;padding:4px;margin:4px 0"><label>'+edEsc(TX('ed.t.prop'))+' <select id="ed-pr">'+opt(CMAP_REG.props.map(e=>e[0]),ED.prop,edPLabel)+'</select></label>';
+ h+='<label>'+edEsc(TX('ed.variant'))+' <select id="ed-pv">'+opt(vopt(Pr.vars),String(ED.pvar),k=>k==='0'?TX('ed.auto'):k)+'</select></label>';
+ h+='<label>'+edEsc(TX('ed.rot'))+' <select id="ed-pt">'+opt(rot,String(ED.prot),k=>(k*90)+'°')+'</select></label></div>';
+ return h;}
+function edTop(){const E=ED.E;if(!E)return;const $e=id=>document.getElementById(id);$e('ed-mt').value=E.meta.title;$e('ed-au').value=E.meta.author;
+ $e('ed-bi').innerHTML=CMAP_BIOMES.map(k=>'<option value="'+k+'"'+(k===E.meta.biome?' selected':'')+'>'+edEsc(TX('ed.biome.'+k))+'</option>').join('');
+ const sk=cmSizeKey(E.n);$e('ed-size').textContent=(sk==='c'?'':TX('ed.sz.'+sk)+' ')+E.n+'×'+E.n+' · '+TX('ed.players_n',[E.starts.length])+(ED.changed?' · '+TX('ed.unsaved'):'');$e('ed-size').style.color=ED.changed?'#ffc040':'#9ab';}
+// ---------- open / close ----------
+function edOpen(){edBuildDom();if(!ED.E){const d=edDraftLoad();ED.E=d||edBlank('m');ED.undo=[];ED.redo=[];}menuShow(null);edEl().classList.remove('hidden');edTop();ED.dirty=true;edFit();edValidate(false);edLoop();}
+function edClose(){edDraftSave();const el=edEl();if(el)el.classList.add('hidden');cancelAnimationFrame(ED.raf);ED.raf=0;menuShow('mainmenu');}
+function edOpenNow(){const el=edEl();return !!(el&&!el.classList.contains('hidden'));}
+function edBlank(sk){const E=cmNew(sk);let au='';try{au=localStorage.getItem('kaltfront.cmaps.author')||'';}catch(_){}E.meta.author=au;return E;}
+function edDraftSave(){if(!ED.E)return;try{localStorage.setItem(CMAP.store+'.draft',cmFileText(ED.E));}catch(_){}}
+function edDraftLoad(){try{const t=localStorage.getItem(CMAP.store+'.draft');if(t)return cmFromJSON(JSON.parse(t));}catch(_){}return null;}
+// ---------- view ----------
+function edFit(){const cv=document.getElementById('ed-cv'),r=cv.getBoundingClientRect(),n=ED.E.n;ED.V.z=Math.max(1,Math.min(r.width/n,r.height/n)*.95);ED.V.ox=n/2-r.width/2/ED.V.z;ED.V.oy=n/2-r.height/2/ED.V.z;}
+function edCenter(tx,ty){const cv=document.getElementById('ed-cv'),r=cv.getBoundingClientRect();ED.V.ox=tx-r.width/2/ED.V.z;ED.V.oy=ty-r.height/2/ED.V.z;}
+function edTileAt(e){const cv=document.getElementById('ed-cv'),r=cv.getBoundingClientRect();return[ED.V.ox+(e.clientX-r.left)/ED.V.z,ED.V.oy+(e.clientY-r.top)/ED.V.z];}
+function edLoop(){if(!edOpenNow())return;edDraw();ED.raf=requestAnimationFrame(edLoop);}
+function edBake(){const E=ED.E,n=E.n,NN=n*n;if(!ED.img||ED.img.width!==n){ED.img=document.createElement('canvas');ED.img.width=n;ED.img.height=n;}
+ const c=ED.img.getContext('2d'),id=c.createImageData(n,n),D=id.data,{hk}=cmHeightKinds(n,E.hgt,E.ramp);
+ const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],C=CMAP.col,G0=hex(ED_GROUND[E.meta.biome]||ED_GROUND.ash);
+ const P={rock:hex(C.rock),water:hex(C.water),cliff:hex(C.cliff),ramp:hex(C.ramp),road:hex(C.road),crater:hex(C.crater),rubble:hex(C.rubble)};
+ for(let i=0;i<NN;i++){const x=i%n,y=(i/n)|0,t=E.ter[i],lv=E.hgt[i];let c3;
+  if(hk[i]===2)c3=P.cliff;else if(t===3)c3=P.water;else if(t===1)c3=P.rock;else if(hk[i]===1)c3=P.ramp;else{const dc=E.dec[i];c3=dc===3?P.road:dc===1?P.crater:dc===2?P.rubble:G0;}
+  const nz=((((x*73856093)^(y*19349663))>>>0)%17)/17*.08-.04;let k=1+nz+(CMAP.lvShade[lv]||0);
+  if(lv&&hk[i]!==2){const up=y>0?E.hgt[i-n]:lv,lf=x>0?E.hgt[i-1]:lv;if(up<lv||lf<lv)k+=.12;}
+  if(hk[i]===2){const dn=y<n-1?E.hgt[i+n]:lv,rt=x<n-1?E.hgt[i+1]:lv;if(dn<lv||rt<lv)k-=.15;}
+  const o=i*4;D[o]=Math.min(255,c3[0]*k);D[o+1]=Math.min(255,c3[1]*k);D[o+2]=Math.min(255,c3[2]*k);D[o+3]=255;}
+ c.putImageData(id,0,0);ED.dirty=false;edMini();}
+function edMini(){const mm=document.getElementById('ed-mm');if(!mm||!ED.img)return;const c=mm.getContext('2d'),n=ED.E.n,k=220/n;c.imageSmoothingEnabled=false;c.fillStyle='#000';c.fillRect(0,0,220,220);c.drawImage(ED.img,0,0,220,220);
+ for(const f of ED.E.fields){c.fillStyle=f[2]==='rich'?CMAP.col.rich:CMAP.col.field;c.fillRect(f[0]*k-2,f[1]*k-2,4,4);}
+ ED.E.starts.forEach(s=>{c.fillStyle=CMAP.col.start;c.beginPath();c.arc((s[0]+.5)*k,(s[1]+.5)*k,4,0,7);c.fill();});}
+function edDraw(){const cv=document.getElementById('ed-cv');if(!cv||!ED.E)return;const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=Math.max(1,Math.round(r.width*dpr)),H=Math.max(1,Math.round(r.height*dpr));
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}if(ED.dirty)edBake();const c=cv.getContext('2d'),E=ED.E,n=E.n,Z=ED.V.z,ox=ED.V.ox,oy=ED.V.oy;
+ c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#06080b';c.fillRect(0,0,r.width,r.height);c.imageSmoothingEnabled=false;
+ const sx=x=>(x-ox)*Z,sy=y=>(y-oy)*Z;c.drawImage(ED.img,sx(0),sy(0),n*Z,n*Z);c.strokeStyle='#4a6a88';c.lineWidth=1;c.strokeRect(sx(0)-.5,sy(0)-.5,n*Z+1,n*Z+1);
+ if(Z>=10){c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();const x0=Math.max(0,Math.floor(ox)),x1=Math.min(n,Math.ceil(ox+r.width/Z)),y0=Math.max(0,Math.floor(oy)),y1=Math.min(n,Math.ceil(oy+r.height/Z));
+  for(let x=x0;x<=x1;x++){c.moveTo(sx(x),sy(y0));c.lineTo(sx(x),sy(y1));}for(let y=y0;y<=y1;y++){c.moveTo(sx(x0),sy(y));c.lineTo(sx(x1),sy(y));}c.stroke();}
+ const C=CMAP.col,lab=Z>=7;c.textAlign='center';c.textBaseline='middle';
+ for(const b of E.bridges){c.fillStyle=C.bridge;c.fillRect(sx(b[0]),sy(b[1]),b[2]*Z,b[3]*Z);c.strokeStyle='#5a4a30';c.lineWidth=Math.max(1,Z*.12);
+  if(b[3]>=b[2])for(let y=b[1];y<=b[1]+b[3];y++){c.beginPath();c.moveTo(sx(b[0]),sy(y));c.lineTo(sx(b[0]+b[2]),sy(y));c.stroke();}else for(let x=b[0];x<=b[0]+b[2];x++){c.beginPath();c.moveTo(sx(x),sy(b[1]));c.lineTo(sx(x),sy(b[1]+b[3]));c.stroke();}}
+ for(const f of E.fields){const F=HAND18.fields[f[2]]||HAND18.fields.exp;c.fillStyle=f[2]==='rich'?'rgba(255,120,240,.55)':f[2]==='mix'||f[2]==='nat'?'rgba(120,230,255,.5)':'rgba(60,220,255,.55)';
+  c.beginPath();c.arc(sx(f[0]+.5),sy(f[1]+.5),F.r*Z,0,7);c.fill();c.strokeStyle=f[2]==='rich'?C.rich:C.field;c.lineWidth=1.5;c.stroke();if(lab){c.fillStyle='#002';c.font='bold '+Math.min(12,Z)+'px Verdana';c.fillText(TX('ed.fk.'+f[2]).slice(0,1),sx(f[0]+.5),sy(f[1]+.5));}}
+ const box=(x,y,w,h,col,t)=>{c.fillStyle=col;c.fillRect(sx(x)+1,sy(y)+1,w*Z-2,h*Z-2);c.strokeStyle='#000';c.lineWidth=1;c.strokeRect(sx(x)+1,sy(y)+1,w*Z-2,h*Z-2);if(lab&&t){c.fillStyle='#000';c.font='bold '+Math.min(11,Z*.9)+'px Verdana';c.fillText(t,sx(x+w/2),sy(y+h/2));}};
+ for(const b of E.blds){const f=cmFoot('blds',b);box(f[0],f[1],f[2],f[3],b[5]==='cap'?C.neutral:b[5]==='deco'?C.deco:C.ruin,(b[5]==='cap'?'⚑':b[5]==='deco'?'·':'')+edBLabel(b[0]).slice(0,f[2]*2));}
+ for(const p of E.props){const Pr=cmReg('props',p[0])||{o:{},path:0};c.fillStyle=Pr.o.tree&&Pr.path?C.tree:Pr.o.tree?'#7a6a50':Pr.path?'#9aa0b0':C.prop;c.beginPath();c.arc(sx(p[1]),sy(p[2]),Math.max(1.5,Z*.32),0,7);c.fill();}
+ for(const w of E.wrecks){c.fillStyle=C.wreck;c.fillRect(sx(w[0])-Z*.35,sy(w[1])-Z*.25,Z*.7,Z*.5);}
+ for(const b of E.camp.blds){const B=BT[b[1]]||{w:2,h:2};box(b[2],b[3],B.w,B.h,'rgba(255,90,90,.7)',String(b[0]+1));}
+ for(const u of E.camp.units){c.fillStyle='rgba(255,90,90,.9)';c.beginPath();c.moveTo(sx(u[2]),sy(u[3])-Z*.4);c.lineTo(sx(u[2])+Z*.35,sy(u[3])+Z*.3);c.lineTo(sx(u[2])-Z*.35,sy(u[3])+Z*.3);c.fill();}
+ E.starts.forEach((s,k)=>{const R=Math.max(6,Z*2.5);c.fillStyle=C.start;c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(sx(s[0]+.5),sy(s[1]+.5),R,0,7);c.fill();c.stroke();c.fillStyle='#000';c.font='bold '+Math.max(9,Math.min(16,R))+'px Verdana';c.fillText(String(k+1),sx(s[0]+.5),sy(s[1]+.5));});
+ if(ED.mark){const m=ED.mark;c.strokeStyle='#ff4040';c.lineWidth=3;c.beginPath();c.arc(sx(m[0]+.5),sy(m[1]+.5),Math.max(10,Z*3)+Math.sin(performance.now()/150)*3,0,7);c.stroke();}
+ if(ED.hover){const [hx,hy]=ED.hover;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1;
+  if(ED_PAINT[ED.tool]&&ED.mode==='brush'){for(const [px,py] of edSymPts(Math.floor(hx),Math.floor(hy),1)){const R=ED.brush/2;c.beginPath();c.arc(sx(px+.5),sy(py+.5),R*Z,0,7);c.stroke();}}
+  else{const f=edFootSize(),chk=ED.tool==='bld'||ED.tool==='cbld';for(const [px,py] of edSymPts(Math.floor(hx)-f.ox,Math.floor(hy)-f.oy,f.s)){c.strokeStyle=chk&&edOverlap(px,py,f.w||f.s,f.h||f.s)?'rgba(255,80,80,.95)':'rgba(255,255,255,.8)';c.strokeRect(sx(px),sy(py),(f.w||f.s)*Z,(f.h||f.s)*Z);}}}
+ if(ED.down&&ED.down.bridge&&ED.down.cur){const b=edBridgeRect(ED.down.t0,ED.down.cur);if(b){c.strokeStyle='#ffd080';c.lineWidth=2;c.strokeRect(sx(b[0]),sy(b[1]),b[2]*Z,b[3]*Z);}}
+ const mm=document.getElementById('ed-mm');if(mm){const mc=mm.getContext('2d');if(ED._mmv!==ox+','+oy+','+Z){ED._mmv=ox+','+oy+','+Z;edMini();const k=220/n;mc.strokeStyle='#fff';mc.lineWidth=1;mc.strokeRect(ox*k,oy*k,r.width/Z*k,r.height/Z*k);}}}
+function edFootSize(){const t=ED.tool;if(t==='bld'){const Rg=cmReg('blds',ED.bld),f=cmFp(Rg?Rg.fp:[2,2],ED.brot),s=Math.max(f[0],f[1]);return{s,w:f[0],h:f[1],ox:f[0]>>1,oy:f[1]>>1};}if(t==='cbld'){const B=BT[ED.cbld]||{w:2};return{s:B.w,ox:B.w>>1,oy:B.w>>1};}return{s:1,ox:0,oy:0};}
+// ---------- symmetry ----------
+// returns the copies of a tile (or of the top-left of an s x s footprint) for the current symmetry mode
+function edSymPts(x,y,s){const n=ED.E.n,m=n-s,P=[[x,y]];const add=(a,b)=>{if(!P.some(p=>p[0]===a&&p[1]===b))P.push([a,b]);};
+ switch(ED.sym){case 'p2':add(m-x,m-y);break;case 'lr':add(m-x,y);break;case 'tb':add(x,m-y);break;case 'm4':add(m-x,y);add(x,m-y);add(m-x,m-y);break;
+  case 'r4':add(m-y,x);add(m-x,m-y);add(y,m-x);break;}return P;}
+function edSymF(x,y){const n=ED.E.n,P=[[x,y]];const add=(a,b)=>{if(!P.some(p=>Math.abs(p[0]-a)<.01&&Math.abs(p[1]-b)<.01))P.push([a,b]);};
+ switch(ED.sym){case 'p2':add(n-x,n-y);break;case 'lr':add(n-x,y);break;case 'tb':add(x,n-y);break;case 'm4':add(n-x,y);add(x,n-y);add(n-x,n-y);break;case 'r4':add(n-y,x);add(n-x,n-y);add(y,n-x);break;}return P;}
+// ---------- undo ----------
+function edSnap(){const E=ED.E;return{n:E.n,size:E.size,meta:JSON.stringify(E.meta),ter:E.ter.slice(),hgt:E.hgt.slice(),ramp:E.ramp.slice(),dec:E.dec.slice(),L:JSON.stringify([E.starts,E.fields,E.bridges,E.blds,E.props,E.wrecks,E.camp])};}
+function edApplySnap(S){const E=ED.E;const resized=S.n&&S.n!==E.n;if(S.n){E.n=S.n;E.size=S.size;E.meta=JSON.parse(S.meta);}E.ter=S.ter;E.hgt=S.hgt;E.ramp=S.ramp;E.dec=S.dec;const L=JSON.parse(S.L);[E.starts,E.fields,E.bridges,E.blds,E.props,E.wrecks,E.camp]=L;ED.dirty=true;ED.changed=true;edTop();if(resized)edFit();edValidate(false);}
+function edPush(){ED.undo.push(edSnap());if(ED.undo.length>CMAP.undoMax)ED.undo.shift();ED.redo=[];}
+function edUndo(){if(!ED.undo.length)return;ED.redo.push(edSnap());edApplySnap(ED.undo.pop());}
+function edRedo(){if(!ED.redo.length)return;ED.undo.push(edSnap());edApplySnap(ED.redo.pop());}
+// ---------- painting ----------
+function edPaintAt(tx,ty){const E=ED.E,n=E.n,R=ED.brush/2,t=ED.tool;
+ for(const [cx,cy] of edSymPts(tx,ty,1)){const r0=Math.ceil(R);for(let y=cy-r0;y<=cy+r0;y++)for(let x=cx-r0;x<=cx+r0;x++){if(x<0||y<0||x>=n||y>=n)continue;const dx=x-cx,dy=y-cy;if(ED.brush>1&&dx*dx+dy*dy>R*R+.01)continue;if(ED.brush===1&&(dx||dy))continue;edSetTile(y*n+x,t);}
+  if(t==='erase')edEraseObjs(cx-R,cy-R,cx+R+1,cy+R+1);}
+ ED.dirty=true;}
+function edSetTile(i,t){const E=ED.E;switch(t){case 'ground':E.ter[i]=0;break;case 'water':E.ter[i]=3;E.dec[i]=0;break;case 'rock':E.ter[i]=1;E.dec[i]=0;break;
+ case 'road':if(E.ter[i]!==3)E.dec[i]=3;break;case 'crater':if(E.ter[i]!==3)E.dec[i]=1;break;case 'rubble':if(E.ter[i]!==3)E.dec[i]=2;break;case 'decal0':E.dec[i]=0;break;
+ case 'height':E.hgt[i]=ED.level;break;case 'ramp':E.ramp[i]=1;break;case 'rampx':E.ramp[i]=0;break;case 'erase':E.ter[i]=0;E.dec[i]=0;E.ramp[i]=0;break;}}
+function edFill(tx,ty){const E=ED.E,n=E.n,t=ED.tool;const layer=t==='height'?E.hgt:(t==='ramp'||t==='rampx')?E.ramp:(t==='road'||t==='crater'||t==='rubble'||t==='decal0')?E.dec:E.ter;
+ const tv=edTileVal(t);if(tv==null)return;for(const [sx0,sy0] of edSymPts(tx,ty,1)){if(sx0<0||sy0<0||sx0>=n||sy0>=n)continue;const s0=sy0*n+sx0,v0=layer[s0];if(v0===tv)continue;
+  const q=[s0],seen=new Uint8Array(n*n);seen[s0]=1;for(let h=0;h<q.length;h++){const c=q[h],x=c%n,y=(c/n)|0;layer[c]=tv;if(layer===E.dec&&E.ter[c]===3)layer[c]=0;
+   for(const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){if(a<0||b<0||a>=n||b>=n)continue;const j=b*n+a;if(!seen[j]&&layer[j]===v0){seen[j]=1;q.push(j);}}}}ED.dirty=true;}
+function edTileVal(t){return{ground:0,water:3,rock:1,road:3,crater:1,rubble:2,decal0:0,height:ED.level,ramp:1,rampx:0}[t];}
+function edEraseObjs(x0,y0,x1,y1){const E=ED.E,hit=(f)=>f[0]<x1&&f[0]+f[2]>x0&&f[1]<y1&&f[1]+f[3]>y0;
+ for(const [k,L] of [['starts',E.starts],['fields',E.fields],['bridges',E.bridges],['blds',E.blds],['props',E.props],['wrecks',E.wrecks],['cb',E.camp.blds],['cu',E.camp.units]]){
+  for(let j=L.length-1;j>=0;j--){let f=cmFoot(k,L[j]);if(k==='fields')f=[L[j][0],L[j][1],1,1];if(k==='starts')f=[L[j][0],L[j][1],1,1];if(hit(f))L.splice(j,1);}}}
+function edOverlap(x,y,w,h){const E=ED.E,n=E.n;if(x<0||y<0||x+w>n||y+h>n)return true;const hit=f=>f[0]<x+w&&f[0]+f[2]>x&&f[1]<y+h&&f[1]+f[3]>y;
+ return E.blds.some(b=>hit(cmFoot('blds',b)))||E.camp.blds.some(b=>hit(cmFoot('cb',b)));}
+function edPlace(tx,ty,fx,fy){const E=ED.E,n=E.n,t=ED.tool,f=edFootSize();let placed=0;
+ if(t==='start'){for(const [x,y] of edSymPts(tx,ty,1)){if(E.starts.length>=CMAP.maxPlayers){edFlash(TX('ed.v.starts_many',[CMAP.maxPlayers]));break;}if(x<0||y<0||x>=n||y>=n)continue;if(E.starts.some(s=>s[0]===x&&s[1]===y))continue;E.starts.push([x,y]);placed++;}}
+ else if(t==='field'){for(const [x,y] of edSymPts(tx,ty,1)){if(x<0||y<0||x>=n||y>=n)continue;if(E.fields.some(q=>Math.hypot(q[0]-x,q[1]-y)<4))continue;if(E.fields.length>=CMAP.lim.fields)break;E.fields.push([x,y,ED.field]);placed++;}}
+ else if(t==='bld'||t==='cbld'){for(const [x,y] of edSymPts(tx-f.ox,ty-f.oy,f.s)){if(edOverlap(x,y,f.w||f.s,f.h||f.s))continue;
+   if(t==='bld'){if(E.blds.length>=CMAP.lim.blds)break;E.blds.push([ED.bld,x,y,ED.brot,ED.bvar,ED.bmode,ED.bmode==='cap'?ED.beff:'']);}else E.camp.blds.push([ED.cslot,ED.cbld,x,y]);placed++;}}
+ else if(t==='prop'||t==='wreck'||t==='cunit'){for(const [x,y] of edSymF(Math.floor(fx)+.5,Math.floor(fy)+.5)){if(x<0||y<0||x>=n||y>=n)continue;const r1=v=>Math.round(v*10)/10;
+   if(t==='prop'){if(E.props.length>=CMAP.lim.props)break;if(E.props.some(p=>Math.abs(p[1]-x)<.5&&Math.abs(p[2]-y)<.5))continue;E.props.push([ED.prop,r1(x),r1(y),ED.prot,ED.pvar]);}
+   else if(t==='wreck'){if(E.wrecks.some(p=>Math.abs(p[0]-x)<.5&&Math.abs(p[1]-y)<.5))continue;E.wrecks.push([r1(x),r1(y)]);}else E.camp.units.push([ED.cslot,ED.cunit,r1(x),r1(y)]);placed++;}}
+ if(!placed&&t!=='start')edFlash(TX('ed.blocked'));return placed;}
+function edBridgeRect(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.max(Math.abs(dx),Math.abs(dy))+1;if(L<CMAP.bridge.minLen)return null;const T=3;
+ if(Math.abs(dx)>=Math.abs(dy)){const x=Math.min(a[0],b[0]);return[x,a[1]-1,Math.min(L,CMAP.bridge.maxLen),T];}const y=Math.min(a[1],b[1]);return[a[0]-1,y,T,Math.min(L,CMAP.bridge.maxLen)];}
+function edAddBridge(b){const E=ED.E,n=E.n;let k=0;const syms=edSymPts(b[0],b[1],1);
+ // copy the rectangle with the symmetry (rotations swap w/h)
+ const cps=[[b[0],b[1],b[2],b[3]]],add=r=>{if(!cps.some(c=>c+''===r+''))cps.push(r);},X=b[0],Y=b[1],W=b[2],H=b[3];
+ switch(ED.sym){case 'p2':add([n-X-W,n-Y-H,W,H]);break;case 'lr':add([n-X-W,Y,W,H]);break;case 'tb':add([X,n-Y-H,W,H]);break;case 'm4':add([n-X-W,Y,W,H]);add([X,n-Y-H,W,H]);add([n-X-W,n-Y-H,W,H]);break;
+  case 'r4':add([n-Y-H,X,H,W]);add([n-X-W,n-Y-H,W,H]);add([Y,n-X-W,H,W]);break;}
+ const ov=(p,q)=>p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3];
+ for(const r of cps){if(r[0]<0||r[1]<0||r[0]+r[2]>n||r[1]+r[3]>n)continue;if(E.bridges.some(q=>ov(q,r)))continue;if(E.bridges.length>=CMAP.lim.bridges)break;E.bridges.push(r);k++;}if(!k)edFlash(TX('ed.blocked'));}
+// ---------- pointer / keys ----------
+function edDown(e){if(!ED.E)return;const cv=e.currentTarget;cv.setPointerCapture(e.pointerId);const [fx,fy]=edTileAt(e),tx=Math.floor(fx),ty=Math.floor(fy);
+ if(e.button===1||e.button===2||(e.button===0&&e.shiftKey&&!ED_PAINT[ED.tool])){ED.down={pan:1,x:e.clientX,y:e.clientY,ox:ED.V.ox,oy:ED.V.oy};return;}
+ if(e.button!==0)return;ED.mark=null;edPush();
+ if(ED.tool==='bridge'){ED.down={bridge:1,t0:[tx,ty],cur:[tx,ty]};return;}
+ if(ED_PAINT[ED.tool]){if(ED.mode==='fill'&&ED.tool!=='erase'){edFill(tx,ty);ED.down=null;edAfterEdit();return;}ED.down={paint:1,last:[tx,ty]};edPaintAt(tx,ty);return;}
+ edPlace(tx,ty,fx,fy);ED.down=null;edAfterEdit();}
+function edMove(e){if(!ED.E)return;const [fx,fy]=edTileAt(e);ED.hover=[fx,fy];const D=ED.down;
+ if(D&&D.pan){ED.V.ox=D.ox-(e.clientX-D.x)/ED.V.z;ED.V.oy=D.oy-(e.clientY-D.y)/ED.V.z;}
+ else if(D&&D.paint){const tx=Math.floor(fx),ty=Math.floor(fy),[lx,ly]=D.last,steps=Math.max(Math.abs(tx-lx),Math.abs(ty-ly));for(let k=1;k<=steps;k++)edPaintAt(Math.round(lx+(tx-lx)*k/steps),Math.round(ly+(ty-ly)*k/steps));D.last=[tx,ty];}
+ else if(D&&D.bridge)D.cur=[Math.floor(fx),Math.floor(fy)];
+ edStat();}
+function edUp(){const D=ED.down;if(!D)return;ED.down=null;if(D.bridge){const b=edBridgeRect(D.t0,D.cur);if(b)edAddBridge(b);else edFlash(TX('ed.bridge_short'));}if(!D.pan)edAfterEdit();}
+function edAfterEdit(){ED.dirty=true;ED.changed=true;edTop();clearTimeout(ED._vt);ED._vt=setTimeout(()=>{edValidate(false);edDraftSave();},250);}
+function edWheel(e){e.preventDefault();const [fx,fy]=edTileAt(e),k=e.deltaY<0?1.2:1/1.2,z=Math.max(.5,Math.min(48,ED.V.z*k));ED.V.ox=fx-(fx-ED.V.ox)*ED.V.z/z;ED.V.oy=fy-(fy-ED.V.oy)*ED.V.z/z;ED.V.z=z;}
+function edKey(e){if(!edOpenNow())return;const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;const k=e.key;
+ if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){e.preventDefault();if(e.shiftKey)edRedo();else edUndo();return;}if((e.ctrlKey||e.metaKey)&&(k==='y'||k==='Y')){e.preventDefault();edRedo();return;}
+ if((e.ctrlKey||e.metaKey)&&(k==='s'||k==='S')){e.preventDefault();edSaveLocal(true);return;}if((e.ctrlKey||e.metaKey)&&k==='Enter'){e.preventDefault();edTestPlay();return;}
+ const P=40/ED.V.z;if(k==='ArrowLeft'||k==='a')ED.V.ox-=P;else if(k==='ArrowRight'||k==='d')ED.V.ox+=P;else if(k==='ArrowUp'||k==='w')ED.V.oy-=P;else if(k==='ArrowDown'||k==='s')ED.V.oy+=P;
+ else if(k==='['||k==='-'){ED.brush=Math.max(1,ED.brush-1);edLeft();}else if(k===']'||k==='+'){ED.brush=Math.min(15,ED.brush+1);edLeft();}
+ else if(k==='Escape'){const dl=document.getElementById('ed-dlg');if(!dl.classList.contains('hidden'))dl.classList.add('hidden');else{ED.down=null;ED.mark=null;}}
+ else if((e.ctrlKey||e.metaKey)&&(k==='s'||k==='S'))edSaveLocal(true);
+ else if((e.ctrlKey||e.metaKey)&&k==='Enter')edTestPlay();
+ else if(e.ctrlKey||e.metaKey||e.altKey)return;
+ else if(k==='Home')edFit();
+ else if(k==='F1'||k==='h'||k==='?')edHelp();
+ else if(k==='c')edValidate(true);
+ else if(k==='b'){ED.mode='brush';edLeft();}else if(k==='f'){ED.mode='fill';edLeft();}
+ else if(k==='x'){const S=['off','p2','lr','tb','m4','r4'];ED.sym=S[(S.indexOf(ED.sym)+1)%S.length];edLeft();edFlash(TX('ed.sym')+': '+TX('ed.sym.'+ED.sym));}
+ else if(k==='l'){ED.level=(ED.level+1)%(CMAP.maxLevel+1);if(ED.tool!=='height')ED.tool='height';edLeft();edFlash(TX('ed.level')+' '+ED.level);}
+ else if(k==='r'){if(ED.tool==='prop')ED.prot=(ED.prot+1)%4;else ED.brot=(ED.brot+1)%4;edLeft();edFlash(TX('ed.rot')+' '+((ED.tool==='prop'?ED.prot:ED.brot)*90)+'°');}
+ else if(k==='m'){const Rg=cmReg('blds',ED.bld),M=(Rg&&Rg.o.mode==='ruin')?['ruin','deco','cap']:['cap','deco'];ED.bmode=M[(M.indexOf(ED.bmode)+1)%M.length];if(ED.bmode==='cap'&&!cmEffects().includes(ED.beff))ED.beff=cmEffects()[0];ED.tool='bld';edLeft();edFlash(TX('ed.mode.'+ED.bmode));}
+ else{const t=Object.keys(ED_KEYS).find(q=>ED_KEYS[q]===k.toLowerCase());if(!t)return;edTool(t);}
+ e.preventDefault();}
+function edStat(){const s=document.getElementById('ed-stat');if(!s||!ED.E)return;const h=ED.hover;let t=TX('ed.tt.'+ED.tool);
+ if(h){const x=Math.floor(h[0]),y=Math.floor(h[1]),n=ED.E.n;if(x>=0&&y>=0&&x<n&&y<n){const i=y*n+x;t='x '+x+'  y '+y+'  · '+TX('ed.level')+' '+ED.E.hgt[i]+(ED.E.ramp[i]?' · '+TX('ed.t.ramp'):'')+'   —   '+t;}}s.textContent=t;}
+function edFlash(m){const s=document.getElementById('ed-stat');if(!s)return;s.textContent='⚠ '+m;s.style.color='#ffc040';clearTimeout(ED._ft);ED._ft=setTimeout(()=>{s.style.color='';edStat();},1800);}
+// ---------- validation panel ----------
+function edValidate(show){const el=document.getElementById('ed-val');if(!el||!ED.E)return null;const V=cmValidate(ED.E);ED.val=V;
+ const row=(m,c)=>'<div class="'+c+'" data-x="'+(m.x==null?'':m.x)+'" data-y="'+(m.y==null?'':m.y)+'">'+edEsc(TX('ed.v.'+m.k,m.a))+'</div>';
+ el.innerHTML='<b>'+edEsc(TX('ed.validation'))+'</b>'+(V.errors.length||V.warnings.length?V.errors.map(m=>row(m,'e')).join('')+V.warnings.map(m=>row(m,'w')).join(''):'<div class="ok">'+edEsc(TX('ed.v.ok'))+'</div>');
+ el.querySelectorAll('div[data-x]').forEach(d=>{if(d.dataset.x==='')return;d.onclick=()=>{const x=+d.dataset.x,y=+d.dataset.y;ED.mark=[x,y];edCenter(x+.5,y+.5);};});
+ if(show){const m=V.errors[0]||V.warnings[0];if(m&&m.x!=null){ED.mark=[m.x,m.y];edCenter(m.x+.5,m.y+.5);}edFlash(V.errors.length?TX('ed.v.has_err',[V.errors.length]):V.warnings.length?TX('ed.v.has_warn',[V.warnings.length]):TX('ed.v.ok'));}
+ return V;}
+// ---------- dialogs ----------
+function edDlg(html){const dl=document.getElementById('ed-dlg');document.getElementById('ed-dlgc').innerHTML=html;dl.classList.remove('hidden');const c=dl.querySelector('.ed-close');if(c)c.onclick=()=>dl.classList.add('hidden');return dl;}
+function edDlgClose(){document.getElementById('ed-dlg').classList.add('hidden');}
+function edNewDlg(){const o=CMAP.sizeOrder.map(k=>'<option value="'+k+'"'+(k===(ED.E?cmSizeKey(ED.E.n):'m')?' selected':'')+'>'+edEsc(TX('ed.sz.'+k))+' ('+CMAP.sizes[k].n+'×'+CMAP.sizes[k].n+')'+(k==='xl'||k==='h'?' – '+edEsc(TX('ed.sz.ai_only')):'')+'</option>').join('');
+ const dl=edDlg('<h3>'+edEsc(TX('ed.new'))+'</h3><div class="row"><label>'+edEsc(TX('ed.mapsize'))+' <select id="ed-nsz">'+o+'</select></label></div>'+
+  '<div class="row"><label>'+edEsc(TX('ed.biome'))+' <select id="ed-nbi">'+CMAP_BIOMES.map(k=>'<option value="'+k+'">'+edEsc(TX('ed.biome.'+k))+'</option>').join('')+'</select></label></div>'+
+  '<div class="row"><label><input type="checkbox" id="ed-nst" checked> '+edEsc(TX('ed.new_starter'))+'</label></div>'+(ED.changed?'<div class="sub" style="font-size:11px;color:#ffc040">'+edEsc(TX('ed.new_unsaved'))+'</div>':'')+
+  '<div class="sub" style="font-size:11px;color:#9ab">'+edEsc(TX('ed.new_note'))+'</div><div class="row"><button id="ed-nok">'+edEsc(TX('ed.create'))+'</button><button class="ed-close">'+edEsc(TX('ed.cancel'))+'</button></div>');
+ dl.querySelector('#ed-nok').onclick=()=>{const E=edBlank(dl.querySelector('#ed-nsz').value);E.meta.biome=dl.querySelector('#ed-nbi').value;if(dl.querySelector('#ed-nst').checked)edStarter(E);edSet(E);edDlgClose();};}
+// recommended starting point for a new map: two opposite start positions, each with a main crystallite field (passes the map check)
+function edStarter(E){const n=E.n,a=Math.round(n*.15),b=n-1-a;E.starts.push([a,b],[b,a]);E.fields.push([a+7,b,'main'],[b-7,a,'main']);return E;}
+function edSet(E,libId){if(ED.E)edPush();ED.E=E;ED.libId=libId||null;ED.dirty=true;ED.changed=false;ED.mark=null;edTop();edFit();edValidate(false);edDraftSave();}
+function edImportDlg(){const dl=edDlg('<h3>'+edEsc(TX('ed.import'))+'</h3><div class="row"><button id="ed-if">'+edEsc(TX('ed.import_file'))+'</button><span style="color:#9ab">'+edEsc(TX('ed.import_drop'))+'</span></div>'+
+  '<div>'+edEsc(TX('ed.paste'))+'</div><textarea id="ed-ic" spellcheck="false"></textarea><div class="row"><button id="ed-iok">'+edEsc(TX('ed.import_code'))+'</button><button class="ed-close">'+edEsc(TX('ed.cancel'))+'</button></div><div id="ed-ierr" style="color:#ff7070"></div>');
+ dl.querySelector('#ed-if').onclick=()=>document.getElementById('ed-file').click();dl.querySelector('#ed-iok').onclick=()=>edImportText(dl.querySelector('#ed-ic').value);}
+function edErrText(e){const k=e&&e.message;return TX('ed.err.'+k)!=='ed.err.'+k?TX('ed.err.'+k):TX('ed.err.format');}
+async function edImportText(t){try{const E=await cmParseFileText(String(t||''));edSet(E);edDlgClose();edFlash(TX('ed.imported',[E.meta.title||'—']));}catch(e){const er=document.getElementById('ed-ierr');const m=TX('ed.import_fail')+' '+edErrText(e);if(er)er.textContent=m;edFlash(m);}}
+function edImportFile(f){if(f.size>CMAP.lim.jsonBytes){edFlash(TX('ed.import_fail')+' '+TX('ed.err.toolarge'));return;}const r=new FileReader();r.onload=()=>edImportText(r.result);r.onerror=()=>edFlash(TX('ed.import_fail'));r.readAsText(f);}
+function edFileName(E){const s=(E.meta.title||'map').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,32)||'map';return s+'.kfmap';}
+function edExportFile(){const E=ED.E,blob=new Blob([cmFileText(E)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=edFileName(E);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+ edFlash(TX('ed.exported',[a.download]));}
+async function edCodeDlg(){const code=await cmEncodeCode(ED.E);const dl=edDlg('<h3>'+edEsc(TX('ed.code'))+'</h3><div style="color:#9ab;margin-bottom:4px">'+edEsc(TX('ed.code_note',[code.length]))+'</div><textarea id="ed-cc" readonly spellcheck="false"></textarea>'+
+  '<div class="row"><button id="ed-ccp">'+edEsc(TX('ed.copy'))+'</button><button class="ed-close">'+edEsc(TX('ed.close'))+'</button></div>');
+ const ta=dl.querySelector('#ed-cc');ta.value=code;ta.select();dl.querySelector('#ed-ccp').onclick=async()=>{ta.select();let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(_){try{ok=document.execCommand('copy');}catch(__){}}edFlash(ok?TX('ed.copied'):TX('ed.copy_manual'));};}
+function edHelp(){edDlg('<h3>'+edEsc(TX('ed.help'))+'</h3><div style="line-height:1.5">'+TX('ed.help_html')+'</div><div class="row"><button class="ed-close">'+edEsc(TX('ed.close'))+'</button></div>');}
+// ---------- test play ----------
+function edTestPlay(){const V=edValidate(true);if(!V||V.errors.length){edFlash(TX('ed.play_blocked',[V?V.errors.length:0]));return;}const E=ED.E,ns=Math.min(4,E.starts.length);
+ const players=[{o:0,ctl:'human',diff:'normal'},{o:1,ctl:'ai',diff:'normal'}];if(ns>=3)players.push({o:3,ctl:'ai',diff:'normal'});if(ns>=4)players.push({o:4,ctl:'ai',diff:'normal'});
+ edDraftSave();edEl().classList.add('hidden');cancelAnimationFrame(ED.raf);ED.raf=0;
+ try{start({faction:'mas',diff:'normal',fog:true,mode:'mittel',players,cmap:cmToJSON(E)});ED.testing=true;}catch(e){console.error(e);edEl().classList.remove('hidden');edLoop();edFlash(TX('ed.play_fail'));}}
+// main menu button (after Skirmish) + back from a test game via the end screen / Esc menu returns to the main menu, the editor keeps its map
+{const _im=initMainMenu;initMainMenu=function(){const r=_im();const sk=document.getElementById('mm-skirm');if(sk&&!document.getElementById('mm-editor')){const b=document.createElement('button');b.id='mm-editor';b.setAttribute('data-i18n-html','ed.mm');b.innerHTML=TX('ed.mm');b.onclick=()=>edOpen();sk.insertAdjacentElement('afterend',b);}return r;};}
+// back from a test game: the main menu (end screen / Esc menu) leads straight back into the editor
+{const _ms=menuShow;menuShow=function(id){if(id==='mainmenu'&&ED.testing){ED.testing=false;_ms(null);edOpen();return;}return _ms(id);};}
+
+// ===== 0.16.0-dev35: local custom-map library (localStorage) + "Custom map" choice in the skirmish menu (skirmish vs AI only) =====
+function cmLibIndex(){try{const a=JSON.parse(localStorage.getItem(CMAP.store)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.id==='string'):[];}catch(_){return[];}}
+function cmLibSaveIndex(a){localStorage.setItem(CMAP.store,JSON.stringify(a));}
+function cmLibGet(id){try{const t=localStorage.getItem(CMAP.store+'.'+id);return t?cmFromJSON(JSON.parse(t)):null;}catch(_){return null;}}
+// save (new id or overwrite id); throws 'full' when the browser storage is full or the library has CMAP.storeMax maps
+function cmLibPut(E,id){const a=cmLibIndex();if(!id){if(a.length>=CMAP.storeMax)throw new Error('full');id='m'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);}
+ const ent={id,title:E.meta.title||'',author:E.meta.author||'',n:E.n,players:E.starts.length,biome:E.meta.biome,ts:Date.now()};
+ try{localStorage.setItem(CMAP.store+'.'+id,cmFileText(E));}catch(_){throw new Error('full');}
+ const j=a.findIndex(e=>e.id===id);if(j>=0)a[j]=ent;else a.push(ent);cmLibSaveIndex(a);return id;}
+function cmLibDel(id){localStorage.removeItem(CMAP.store+'.'+id);cmLibSaveIndex(cmLibIndex().filter(e=>e.id!==id));}
+function cmLibLabel(e){return (e.title||TX('ed.untitled'))+' · '+e.n+'×'+e.n+' · '+TX('ed.players_n',[e.players])+(e.author?' · '+e.author:'');}
+// ---------- editor: save / open ----------
+function edSaveLocal(flash){try{ED.libId=cmLibPut(ED.E,ED.libId);if(flash)edFlash(TX('ed.saved',[ED.E.meta.title||TX('ed.untitled')]));cmSkirmList();return true;}catch(e){edFlash(TX(e.message==='full'?'ed.err.full':'ed.err.format'));return false;}}
+function edLibDlg(){const L=cmLibIndex();const rows=L.length?L.map(e=>'<div class="row" data-id="'+edEsc(e.id)+'" style="justify-content:space-between;border-bottom:1px solid #223"><span>'+edEsc(cmLibLabel(e))+'</span><span><button class="ed-lo">'+edEsc(TX('ed.load'))+'</button> <button class="ed-ld">'+edEsc(TX('ed.delete'))+'</button></span></div>').join(''):'<div style="color:#9ab">'+edEsc(TX('ed.lib_empty'))+'</div>';
+ const dl=edDlg('<h3>'+edEsc(TX('ed.library'))+'</h3>'+rows+'<div class="row"><button class="ed-close">'+edEsc(TX('ed.close'))+'</button></div>');
+ dl.querySelectorAll('.ed-lo').forEach(b=>b.onclick=()=>{const id=b.closest('[data-id]').dataset.id,E=cmLibGet(id);if(E){edSet(E,id);edDlgClose();}else edFlash(TX('ed.err.format'));});
+ dl.querySelectorAll('.ed-ld').forEach(b=>b.onclick=()=>{const id=b.closest('[data-id]').dataset.id;if(!confirm(TX('ed.del_confirm')))return;cmLibDel(id);if(ED.libId===id)ED.libId=null;cmSkirmList();edLibDlg();});}
+// ---------- skirmish menu: "Custom map" row under the map row ----------
+function cmSkirmRow(){const ms=document.getElementById('m-map');if(!ms||document.getElementById('m-cmap'))return;const lab=ms.closest('label');const d=document.createElement('div');d.id='m-cmrow';d.style.cssText='margin:4px 0';
+ d.innerHTML='<label><span data-i18n="ed.custom_map"></span> <select id="m-cmap"></select></label> <button id="m-cmimp" type="button" data-i18n="ed.import"></button> <button id="m-cmdel" type="button" data-i18n="ed.delete"></button><div class="sub" id="m-cmd" style="text-align:left;margin:2px 0 0;font-size:11px"></div><input type="file" id="m-cmfile" accept=".kfmap,.json,.txt" style="display:none">';
+ (lab&&lab.parentNode?lab.parentNode:ms.parentNode).insertBefore(d,(document.getElementById('m-mapd')||lab).nextSibling);i18nDom(d);
+ const sel=document.getElementById('m-cmap');sel.onchange=cmSkirmUpd;
+ document.getElementById('m-cmdel').onclick=()=>{const id=sel.value;if(!id)return;if(!confirm(TX('ed.del_confirm')))return;cmLibDel(id);cmSkirmList();};
+ const fi=document.getElementById('m-cmfile');document.getElementById('m-cmimp').onclick=()=>{const t=prompt(TX('ed.paste_or_cancel'));if(t){cmSkirmImport(t);}else if(t===null)fi.click();};
+ fi.onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>CMAP.lim.jsonBytes){alert(TX('ed.err.toolarge'));return;}const r=new FileReader();r.onload=()=>cmSkirmImport(r.result);r.readAsText(f);};
+ cmSkirmList();onLang(()=>{cmSkirmList();});}
+async function cmSkirmImport(t){try{const E=await cmParseFileText(String(t));const id=cmLibPut(E,null);cmSkirmList(id);}catch(e){alert(TX('ed.import_fail')+' '+edErrText(e));}}
+function cmSkirmList(selId){const sel=document.getElementById('m-cmap');if(!sel)return;const cur=selId||sel.value;const L=cmLibIndex();
+ sel.innerHTML='<option value="">'+edEsc(TX('ed.custom_none'))+'</option>'+L.map(e=>'<option value="'+edEsc(e.id)+'"'+(e.id===cur?' selected':'')+'>'+edEsc(cmLibLabel(e))+'</option>').join('');cmSkirmUpd();}
+function cmSkirmUpd(){const sel=document.getElementById('m-cmap');if(!sel)return;const on=!!sel.value,d=document.getElementById('m-cmd');for(const id of ['m-map','m-size']){const e=document.getElementById(id);if(e)e.disabled=on;}
+ document.getElementById('m-cmdel').disabled=!on;if(!on){d.textContent='';return;}const E=cmLibGet(sel.value);if(!E){d.textContent=TX('ed.err.format');return;}const V=cmValidate(E);
+ d.textContent=(E.meta.desc?E.meta.desc+' ':'')+TX('ed.custom_desc',[E.n,E.starts.length])+(V.errors.length?' ⚠ '+TX('ed.v.has_err',[V.errors.length]):'');}
+// skirmish start: with a custom map chosen, the official map/size are replaced by the custom map (local only; the online button is unaffected)
+{const _im=initMainMenu;initMainMenu=function(){const r=_im();cmSkirmRow();const b=document.getElementById('m-start');if(b&&!b._cm){const orig=b.onclick;b._cm=1;b.onclick=function(ev){const sel=document.getElementById('m-cmap');
+ if(!sel||!sel.value)return orig.call(this,ev);const E=cmLibGet(sel.value);if(!E){alert(TX('ed.err.format'));return;}const V=cmValidate(E);if(V.errors.length){alert(TX('ed.play_blocked',[V.errors.length])+'\n'+V.errors.slice(0,5).map(m=>'• '+TX('ed.v.'+m.k,m.a)).join('\n'));return;}
+ const _s=start;let n=0;start=function(o){start=_s;const pl=(o.players||[]);if(pl.length>E.starts.length){alert(TX('ed.too_many_players',[E.starts.length]));return null;}return _s(Object.assign({},o,{cmap:cmToJSON(E)}));};
+ try{return orig.call(this,ev);}finally{start=_s;}};}return r;};}
+
+// saving clears the editor's "unsaved" marker
+{const _sl=edSaveLocal;edSaveLocal=function(...a){const r=_sl.apply(this,a);if(r!==false&&r!==null){ED.changed=false;edTop();}return r;};}
 
 })();
 </script></body></html>
