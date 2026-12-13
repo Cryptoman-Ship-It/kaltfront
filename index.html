@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev38</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev39</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -192,7 +192,10 @@ body.fac-men #selinfo{color:#e8dcc0}
 #end-gsel{display:flex;gap:6px;justify-content:center;margin:6px 0}#end-gsel button{padding:3px 9px;font-size:12px;opacity:.7}#end-gsel button.on{opacity:1;outline:1px solid #ffd040}#end-graph{display:block;margin:0 auto;border:1px solid #2a2e34;max-width:100%}
 #lb-list{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}#lb-list th{color:#ffd040;text-align:left;font-size:12px;padding:3px 6px}#lb-list td{padding:4px 6px;border-top:1px solid #34485c}#lb-list td.lb-j{text-align:right}#lb-list button{margin:0;padding:4px 16px;font-size:13px}#lb-list .lb-na{color:#9ab;font-size:11px}.lb-choice{display:flex;gap:16px;justify-content:center;margin-top:14px}.lb-choice button{min-width:250px;font-size:19px;padding:16px 26px}.lb-vis{margin:6px 0}
 #escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
-</style></head><body>
+</style><script src="config.js"><\/script>
+<script src="discord-sdk.js"><\/script>
+<script src="discord-init.js"><\/script>
+</head><body>
 <canvas id="view"></canvas>
 <div id="side">
  <div id="fname">–</div>
@@ -1544,8 +1547,19 @@ const N36={size:{civ_haus_m:2,civ_garage:2,civ_scheune:3,civ_haus_l:3,civ_tanke:
   ['st_pylon',2,0],['fn_draht',6,0],['fn_holz',6,0],['fn_beton',6,0],['cv_kiste',4,0],['cv_fass',4,0],['cv_sandsack',3,0],['cv_igel',2,0],['cv_jersey',3,0],
   ['ct_s',4,1],['wr_van',3,1],['rk_s',6,0],['rk_m',3,1],['tr_s',3,1,{tree:1}],['tr_laub',4,1,{tree:1}],['bu_gras',6,0],['bu_busch',6,0],['cr_splitter',2,0],
   ['cr_saum',2,0],['cr_leer',2,0],['civ_haus_s',3,1],['civ_schuppen_s',3,1],['st_bank',3,0],['st_tonne',3,0]]};
+// dev37 (props-states): every prop above exists in 3 condition states (0 good, 1 a bit broken, 2 run-down). Frames are state-major:
+// seed % (3*variants) -> state = floor(seed / variants), look = seed % variants (so variants 1..N of old saves / placements stay 'good').
+// New small street furniture (self-made, non-blocking): well, fountain (2x2), bus shelter (2x2), mailbox, playground frame (2x2), phone box, planter, bike rack.
+N36.props.push(['pu_brunnen',3,0],['pu_fontaene',2,0],['pu_haltestelle',2,0],['pu_briefkasten',3,0],['pu_spielgeruest',2,0],['pu_telefon',2,0],['pu_pflanzkasten',3,0],['pu_fahrrad',3,0]);
+N36.big={pu_fontaene:2,pu_haltestelle:2,pu_spielgeruest:2};     // footprint in tiles (sprite spans +x/+y from the placement tile)
+N36.nv={};for(const [id,v] of N36.props)N36.nv[id]=v;
+N36.stN=['Good','Damaged','Run-down'];
+function n36St(m,s){const n=N36.nv[m];return n?Math.floor((((s|0)%(3*n))+3*n)%(3*n)/n):0;}       // condition state of a placed prop (0..2)
+function n36Seed(m,st,k){const n=N36.nv[m]||1;return st*n+((k%n)+n)%n;}
 if(typeof cmRegAdd==='function'){
- for(const [id,v,bl,o] of N36.props)cmRegAdd('props',[id,[1,1],id.startsWith('lt_')||id.startsWith('st_m')?2:1,bl,0,v,o||{}]);
+ for(const [id,v,bl,o] of N36.props)cmRegAdd('props',[id,[1,1],id.startsWith('lt_')||id.startsWith('st_m')?2:1,bl,0,v*3,Object.assign({st:v},o||{})]);
+ // dev39: rubble heap (18 looks, no condition states; drawn on ruinen / city rock tiles automatically) is placeable in the editor as a non-blocking prop
+ cmRegAdd('props',['rb_heap',[1,1],1,0,0,18,{rb:1}]);
  for(const k in N36.size){const s=N36.size[k];cmRegAdd('blds',[k,[s,s],s>2?3:2,1,0,3,N36.eff[k]?{mode:'deco',eff:N36.eff[k]}:{mode:'deco'}]);}}
 
 // ===== 0.16.0-dev35: official community maps – pure data, written by tools/import-community-map.cjs (do not edit by hand unless needed) =====
@@ -2658,7 +2672,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev38 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2710,7 +2724,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev38",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev39",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2718,7 +2732,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev38",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev39",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3097,7 +3111,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev38",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev39",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3166,7 +3180,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev38",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev39",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3558,7 +3572,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev38 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3610,7 +3624,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev38",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev39",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3618,7 +3632,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev38",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev39",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -3997,7 +4011,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev38",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev39",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4066,7 +4080,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev38",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev39",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4458,7 +4472,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev38 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4510,7 +4524,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev38",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev39",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4518,7 +4532,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev38",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev39",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4897,7 +4911,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev38",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev39",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -4966,7 +4980,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev38",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev39",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5358,7 +5372,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev38 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev39 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5410,7 +5424,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev38",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev39",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5418,7 +5432,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev38",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev39",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5797,7 +5811,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev38",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev39",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5866,7 +5880,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev38",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev39",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6569,6 +6583,11 @@ Object.assign(I18N.fr,{"fx32.opt":"Effets","fx32.low":"Faible","fx32.med":"Moyen
 // ===== 0.16.0-dev35: names/descriptions of official community maps (written by tools/import-community-map.cjs) =====
 {const EN={};
  const DE={};
+ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
+
+// ===== 0.16.0-dev37 props-states: condition names of the neutral props in the editor's variant picker =====
+{const EN={"ed.st0":"Good","ed.st1":"Damaged","ed.st2":"Run-down"};
+ const DE={"ed.st0":"Gut","ed.st1":"Beschädigt","ed.st2":"Verfallen"};
  Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])if(I18N[l])Object.assign(I18N[l],EN);}
 
 // ===== map editor: isometric placement view (EN, DE; IT/FR use English until translated) =====
@@ -10885,7 +10904,7 @@ function drawAmbient(c,dt){const Z=G.zoom,t=G.t;
 function oreSpr(i,a,rich,x,y){return bldSpr(rich?'kristallR':'kristall','neu',1+G.tv[i]%6+(a>300?6:0));}// dev21: assets-3d-dev21-0.16.js swaps in the 3D crystals
 function drawOre(c){const Z=G.zoom;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=idx(x,y),a=G.ore[i];if(!a||!G.exp[i]||G.occ[i])continue;const[sx,sy]=w2s(x,y);if(!onScr(sx,sy))continue;const rich=G.rich&&G.rich[i];const s=oreSpr(i,a,rich,x,y);drawSpr(c,s,sx,sy,Z);if(rich){c.save();c.globalCompositeOperation='lighter';const p=.4+.2*Math.sin((G.t||0)*3+i);glow(c,sx,sy-6*Z,14*Z,'255,200,70',p);c.restore();}}}
 function drawEnts(c){const Z=G.zoom,t=G.t,L=[];
- for(const d of G.doods){const[sx,sy]=w2s(d.x-.5,d.y-.5);if(!onScr(sx,sy)||!G.exp[idx(d.x|0,d.y|0)])continue;L.push({d:d.x+d.y,f:()=>drawSpr(c,bldSpr(d.t===2?(G.ground==='wald'?'baum':'baumtot'):'fels','neu',d.v%7),sx,sy,Z)});}
+ for(const d of G.doods){const[sx,sy]=w2s(d.x-.5,d.y-.5);if(!onScr(sx,sy)||!G.exp[idx(d.x|0,d.y|0)])continue;L.push({d:d.x+d.y,f:()=>drawSpr(c,bldSpr(d.t===2?(G.ground==='wald'?'baum':'baumtot'):'fels','neu',doodSeed(d)),sx,sy,Z)});}
  for(const p of G.props){const big=p.m==='bus'||p.m==='waggon';const[sx,sy]=w2s(p.x-(big?1:.5),p.y-.5);if(!onScr(sx,sy)||!G.exp[idx(p.x|0,p.y|0)])continue;
   L.push({d:p.x+p.y,f:()=>{drawSpr(c,bldSpr(p.m,'neu',p.s),sx,sy,Z);const[ox,oy]=w2s(p.x,p.y,p.lamp?28*BZ:6);
    if(p.lamp){const on=Math.sin(t*13+p.ph)+Math.sin(t*7.3+p.ph*3)>-1.2;if(on){c.save();c.globalCompositeOperation='lighter';glow(c,ox+4*Z,oy+2*Z,18*Z,'255,190,110',.35);c.restore();}}
@@ -11226,6 +11245,9 @@ function drawYardCranes(c){const Z=G.zoom,t=G.t;
   c.strokeStyle='rgba(150,160,170,.8)';c.lineWidth=.8*Z;c.beginPath();c.moveTo(tip[0]+1*Z,tip[1]);c.lineTo(gx+1*Z,gy-11*BZ*Z);c.stroke();
   drawSpr(c,s,gx,gy,Z);if(cr&&cr.k==='w'&&Math.sin(t*17)>.3)glow(c,gx,gy+4*Z,14*Z,'255,190,90',.5);}
  for(const e of [...G.units,...G.blds])if(e.mreg&&t-e.mreg<.9&&fOf(e.owner)==='mas'&&(!G.opts.fog||e.owner===ME||seenBy0(e))){const[x,y]=w2s(e.x,e.y,e.kind==='b'?30:14);const k=(t-e.mreg)/.9;c.fillStyle=`rgba(${ACC.mas},${.55*(1-k)})`;c.font='bold '+(9*Z|0)+'px sans-serif';c.textAlign='center';c.fillText('+',x,y-k*10*Z);}}
+
+// seed of a rock/tree tile sprite (dev37: ruined maps pick rubble heaps by neighbourhood, see assets-3d-n36-0.16.js)
+function doodSeed(d){return d.v%7;}
 
 // ===== Darstellung 0.13: Spielerfarben (Lobby-Spiele). Die Fraktionsgrafik bleibt, die Farbe kommt als Bodenring + Minimap dazu =====
 function pColor(o){const i=G.pcol&&G.pcol[o];return i!==undefined&&PLAYER_COLORS[i]?PLAYER_COLORS[i].hex:'#888';}
@@ -12660,7 +12682,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=22,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev38',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=22,/* dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev39',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -13972,7 +13994,7 @@ function a3rDrawRemains(c){if(A3R.g!==G){A3R.g=G;A3R.rem=[];return;}if(!A3R.rem.
 
 // GENERATED by art/models/scripts/pack_n36.py – do not edit. dev36 neutral assets (props, civil buildings, landmarks,
 // look variants of the capturable buildings); used by assets-3d-n36-0.16.js in the 3D art mode only.
-const A3D_N36={"sheets":{"p_bu_busch":"assets/3d/p_bu_busch.webp","p_bu_gras":"assets/3d/p_bu_gras.webp","p_civ_haus_s":"assets/3d/p_civ_haus_s.webp","p_civ_schuppen_s":"assets/3d/p_civ_schuppen_s.webp","p_cr_leer":"assets/3d/p_cr_leer.webp","p_cr_saum":"assets/3d/p_cr_saum.webp","p_cr_splitter":"assets/3d/p_cr_splitter.webp","p_ct_s":"assets/3d/p_ct_s.webp","p_cv_fass":"assets/3d/p_cv_fass.webp","p_cv_igel":"assets/3d/p_cv_igel.webp","p_cv_jersey":"assets/3d/p_cv_jersey.webp","p_cv_kiste":"assets/3d/p_cv_kiste.webp","p_cv_sandsack":"assets/3d/p_cv_sandsack.webp","p_fn_beton":"assets/3d/p_fn_beton.webp","p_fn_draht":"assets/3d/p_fn_draht.webp","p_fn_holz":"assets/3d/p_fn_holz.webp","p_lt_doppel":"assets/3d/p_lt_doppel.webp","p_lt_guss":"assets/3d/p_lt_guss.webp","p_lt_holz":"assets/3d/p_lt_holz.webp","p_lt_strasse":"assets/3d/p_lt_strasse.webp","p_rk_m":"assets/3d/p_rk_m.webp","p_rk_s":"assets/3d/p_rk_s.webp","p_st_ampel":"assets/3d/p_st_ampel.webp","p_st_bank":"assets/3d/p_st_bank.webp","p_st_mast":"assets/3d/p_st_mast.webp","p_st_pylon":"assets/3d/p_st_pylon.webp","p_st_schild":"assets/3d/p_st_schild.webp","p_st_tonne":"assets/3d/p_st_tonne.webp","p_tr_laub":"assets/3d/p_tr_laub.webp","p_tr_s":"assets/3d/p_tr_s.webp","p_wr_van":"assets/3d/p_wr_van.webp","q_civ_garage":"assets/3d/q_civ_garage.webp","q_civ_garage_l1":"assets/3d/q_civ_garage_l1.webp","q_civ_garage_l2":"assets/3d/q_civ_garage_l2.webp","q_civ_haus_l":"assets/3d/q_civ_haus_l.webp","q_civ_haus_l_l1":"assets/3d/q_civ_haus_l_l1.webp","q_civ_haus_l_l2":"assets/3d/q_civ_haus_l_l2.webp","q_civ_haus_m":"assets/3d/q_civ_haus_m.webp","q_civ_haus_m_l1":"assets/3d/q_civ_haus_m_l1.webp","q_civ_haus_m_l2":"assets/3d/q_civ_haus_m_l2.webp","q_civ_scheune":"assets/3d/q_civ_scheune.webp","q_civ_scheune_l1":"assets/3d/q_civ_scheune_l1.webp","q_civ_scheune_l2":"assets/3d/q_civ_scheune_l2.webp","q_civ_tanke":"assets/3d/q_civ_tanke.webp","q_civ_tanke_l1":"assets/3d/q_civ_tanke_l1.webp","q_civ_tanke_l2":"assets/3d/q_civ_tanke_l2.webp","q_depot_l1":"assets/3d/q_depot_l1.webp","q_depot_l1#m":"assets/3d/q_depot_l1_m.webp","q_depot_l2":"assets/3d/q_depot_l2.webp","q_depot_l2#m":"assets/3d/q_depot_l2_m.webp","q_fabrikhalle_l1":"assets/3d/q_fabrikhalle_l1.webp","q_fabrikhalle_l1#m":"assets/3d/q_fabrikhalle_l1_m.webp","q_fabrikhalle_l2":"assets/3d/q_fabrikhalle_l2.webp","q_fabrikhalle_l2#m":"assets/3d/q_fabrikhalle_l2_m.webp","q_funkturm_l1":"assets/3d/q_funkturm_l1.webp","q_funkturm_l1#m":"assets/3d/q_funkturm_l1_m.webp","q_funkturm_l2":"assets/3d/q_funkturm_l2.webp","q_funkturm_l2#m":"assets/3d/q_funkturm_l2_m.webp","q_kraff_l1":"assets/3d/q_kraff_l1.webp","q_kraff_l1#m":"assets/3d/q_kraff_l1_m.webp","q_kraff_l2":"assets/3d/q_kraff_l2.webp","q_kraff_l2#m":"assets/3d/q_kraff_l2_m.webp","q_lm_bunker":"assets/3d/q_lm_bunker.webp","q_lm_lazarett":"assets/3d/q_lm_lazarett.webp","q_lm_pump":"assets/3d/q_lm_pump.webp","q_lm_radar":"assets/3d/q_lm_radar.webp","q_lm_umspann":"assets/3d/q_lm_umspann.webp","q_lm_wacht":"assets/3d/q_lm_wacht.webp","q_techlab_l1":"assets/3d/q_techlab_l1.webp","q_techlab_l1#m":"assets/3d/q_techlab_l1_m.webp","q_techlab_l2":"assets/3d/q_techlab_l2.webp","q_techlab_l2#m":"assets/3d/q_techlab_l2_m.webp","q_werkstatt_l1":"assets/3d/q_werkstatt_l1.webp","q_werkstatt_l1#m":"assets/3d/q_werkstatt_l1_m.webp","q_werkstatt_l2":"assets/3d/q_werkstatt_l2.webp","q_werkstatt_l2#m":"assets/3d/q_werkstatt_l2_m.webp","q_wohnblock_l1":"assets/3d/q_wohnblock_l1.webp","q_wohnblock_l1#m":"assets/3d/q_wohnblock_l1_m.webp","q_wohnblock_l2":"assets/3d/q_wohnblock_l2.webp","q_wohnblock_l2#m":"assets/3d/q_wohnblock_l2_m.webp"},"meta":{"p_bu_busch":{"frames":{"v0":[132,0,131,75,-66.0,13.6],"v1":[264,0,131,75,-66.0,13.6],"v2":[0,0,131,85,-66.0,1.6],"v3":[528,0,109,70,-60.0,20.6],"v4":[396,0,131,75,-66.0,13.6],"v5":[638,0,131,69,-66.0,17.6]},"res":4.0,"em":{}},"p_bu_gras":{"frames":{"v0":[328,0,86,69,-19.0,8.6],"v1":[415,0,80,66,-43.0,6.6],"v2":[496,0,84,62,-36.0,12.6],"v3":[0,0,137,90,-67.0,14.6],"v4":[138,0,75,83,-37.0,12.6],"v5":[214,0,113,79,-75.0,7.6]},"res":4.0,"em":{}},"p_civ_haus_s":{"frames":{"v0":[0,0,216,182,-108.0,-75.0],"v1":[217,0,216,168,-108.0,-61.0],"v2":[434,0,202,158,-101.0,-51.0]},"res":4.0,"em":{}},"p_civ_schuppen_s":{"frames":{"v0":[0,0,195,126,-87.0,-26.31],"v1":[196,0,174,126,-87.0,-26.31],"v2":[371,0,174,126,-87.0,-26.31]},"res":4.0,"em":{}},"p_cr_leer":{"frames":{"v0":[0,0,132,69,-66.0,29.6],"v1":[133,0,132,69,-66.0,29.6]},"res":4.0,"em":{}},"p_cr_saum":{"frames":{"v0":[0,0,138,94,-71.0,8.6],"v1":[139,0,123,87,-61.0,12.6]},"res":4.0,"em":{}},"p_cr_splitter":{"frames":{"v0":[0,0,120,88,-66.0,6.6],"v1":[121,0,131,75,-71.0,19.6]},"res":4.0,"em":{}},"p_ct_s":{"frames":{"v0":[296,0,295,199,-82.0,-29.4],"v1":[592,0,295,199,-82.0,-29.4],"v2":[888,0,295,199,-213.0,-29.4],"v3":[0,0,295,251,-82.0,-81.4]},"res":4.0,"em":{}},"p_cv_fass":{"frames":{"v0":[309,0,56,70,-28.0,8.58],"v1":[197,0,111,97,-51.0,-9.42],"v2":[0,0,122,106,-87.0,-9.42],"v3":[123,0,73,98,-36.0,-3.42]},"res":4.0,"em":{}},"p_cv_igel":{"frames":{"v0":[99,0,110,78,-55.0,5.77],"v1":[0,0,98,116,-49.0,-9.23]},"res":4.0,"em":{}},"p_cv_jersey":{"frames":{"v0":[0,0,158,101,-79.0,2.6],"v1":[159,0,158,101,-79.0,2.6],"v2":[318,0,139,95,-79.0,2.6]},"res":4.0,"em":{}},"p_cv_kiste":{"frames":{"v0":[451,0,113,96,-56.0,-6.43],"v1":[195,0,112,121,-60.0,-37.43],"v2":[0,0,194,136,-97.0,-45.43],"v3":[308,0,142,105,-69.0,-11.43]},"res":4.0,"em":{}},"p_cv_sandsack":{"frames":{"v0":[138,0,135,99,-70.0,-5.4],"v1":[0,0,137,100,-66.0,-5.4],"v2":[274,0,122,75,-61.0,10.6]},"res":4.0,"em":{}},"p_fn_beton":{"frames":{"v0":[0,0,148,136,-74.0,-35.6],"v1":[149,0,148,136,-74.0,-35.6],"v2":[745,0,148,104,-74.0,-3.6],"v3":[298,0,148,136,-74.0,-35.6],"v4":[447,0,148,136,-74.0,-35.6],"v5":[596,0,148,136,-74.0,-35.6]},"res":4.0,"em":{}},"p_fn_draht":{"frames":{"v0":[0,0,137,148,-71.0,-49.48],"v1":[138,0,138,148,-67.0,-49.48],"v2":[732,0,133,116,-67.0,-17.48],"v3":[277,0,137,148,-71.0,-49.48],"v4":[415,0,138,148,-67.0,-49.48],"v5":[554,0,177,143,-111.0,-44.48]},"res":4.0,"em":{}},"p_fn_holz":{"frames":{"v0":[0,0,144,129,-73.0,-30.08],"v1":[145,0,144,129,-71.0,-30.08],"v2":[767,0,142,97,-71.0,1.92],"v3":[290,0,144,129,-73.0,-30.08],"v4":[435,0,144,129,-71.0,-30.08],"v5":[580,0,186,129,-117.0,-30.08]},"res":4.0,"em":{}},"p_lt_doppel":{"frames":{"v0":[0,0,122,253,-61.0,-173.07],"v1":[123,0,122,253,-61.0,-173.07],"v2":[246,0,99,253,-38.0,-173.07]},"res":4.0,"em":{}},"p_lt_guss":{"frames":{"v0":[0,0,52,191,-26.0,-113.31],"v1":[53,0,52,191,-26.0,-113.31],"v2":[106,0,75,159,-50.0,-55.31]},"res":4.0,"em":{}},"p_lt_holz":{"frames":{"v0":[0,0,54,175,-11.0,-104.79],"v1":[55,0,54,175,-11.0,-104.79],"v2":[110,0,55,175,-11.0,-104.79]},"res":4.0,"em":{}},"p_lt_strasse":{"frames":{"v0":[0,0,90,213,-28.0,-134.72],"v1":[91,0,90,213,-28.0,-134.72],"v2":[182,0,139,155,-67.0,-76.72]},"res":4.0,"em":{}},"p_rk_m":{"frames":{"v0":[312,0,305,203,-156.0,-4.93],"v1":[618,0,311,198,-162.0,0.07],"v2":[0,0,311,204,-162.0,-4.93]},"res":4.0,"em":{}},"p_rk_s":{"frames":{"v0":[377,0,126,91,-71.0,4.79],"v1":[252,0,124,99,-68.0,0.79],"v2":[504,0,137,88,-71.0,5.79],"v3":[128,0,123,101,-70.0,-1.21],"v4":[642,0,127,86,-67.0,7.79],"v5":[0,0,127,103,-72.0,-1.21]},"res":4.0,"em":{}},"p_st_ampel":{"frames":{"v0":[0,0,45,142,-18.0,-68.48],"v1":[46,0,45,142,-18.0,-68.48],"v2":[92,0,97,106,-31.0,-32.48]},"res":4.0,"em":{}},"p_st_bank":{"frames":{"v0":[108,0,113,80,-58.0,10.6],"v1":[222,0,106,70,-53.0,20.6],"v2":[0,0,107,82,-55.0,12.6]},"res":4.0,"em":{}},"p_st_mast":{"frames":{"v0":[0,0,76,223,-38.0,-152.59],"v1":[77,0,76,223,-38.0,-152.59],"v2":[154,0,114,193,-33.0,-133.59]},"res":4.0,"em":{}},"p_st_pylon":{"frames":{"v0":[0,0,149,327,-75.0,-224.84],"v1":[150,0,149,327,-75.0,-224.84]},"res":4.0,"em":{}},"p_st_schild":{"frames":{"v0":[0,0,45,123,-19.0,-55.2],"v1":[46,0,40,116,-21.0,-48.2],"v2":[87,0,94,58,-33.0,-9.2]},"res":4.0,"em":{}},"p_st_tonne":{"frames":{"v0":[169,0,58,75,-29.0,4.0],"v1":[0,0,58,78,-29.0,1.0],"v2":[59,0,109,78,-42.0,20.0]},"res":4.0,"em":{}},"p_tr_laub":{"frames":{"v0":[256,0,142,173,-71.0,-100.59],"v1":[0,0,112,188,-57.0,-115.59],"v2":[113,0,142,180,-71.0,-107.59],"v3":[399,0,142,153,-71.0,-80.59]},"res":4.0,"em":{}},"p_tr_s":{"frames":{"v0":[82,0,77,113,-37.0,-43.76],"v1":[160,0,49,53,-24.0,36.24],"v2":[0,0,81,140,-44.0,-70.76]},"res":4.0,"em":{}},"p_wr_van":{"frames":{"v0":[0,0,160,140,-77.0,-38.32],"v1":[331,0,159,110,-77.0,-8.32],"v2":[161,0,169,126,-84.0,-24.32]},"res":4.0,"em":{}},"q_civ_garage":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_garage_l1":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_garage_l2":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_haus_l":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_l_l1":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_l_l2":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_m":{"frames":{"i":[0,0,516,407,-258.0,-148.59],"d":[517,0,516,407,-258.0,-148.59],"x":[1034,0,516,267,-258.0,-8.59]},"res":4.0,"em":{}},"q_civ_haus_m_l1":{"frames":{"i":[0,0,516,407,-258.0,-148.59],"d":[517,0,516,407,-258.0,-148.59],"x":[1034,0,516,267,-258.0,-8.59]},"res":4.0,"em":{}},"q_civ_haus_m_l2":{"frames":{"i":[0,0,516,361,-258.0,-103.16],"d":[517,0,516,361,-258.0,-103.16],"x":[1034,0,516,267,-258.0,-9.16]},"res":4.0,"em":{}},"q_civ_scheune":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_scheune_l1":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_scheune_l2":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_tanke":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_civ_tanke_l1":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_civ_tanke_l2":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_depot_l1":{"frames":{"i":[0,0,772,471,-386.0,-85.2],"d":[773,0,772,471,-386.0,-85.2]},"res":4.0,"em":{},"mask":1},"q_depot_l2":{"frames":{"i":[0,0,772,471,-386.0,-85.2],"d":[773,0,772,471,-386.0,-85.2]},"res":4.0,"em":{},"mask":1},"q_fabrikhalle_l1":{"frames":{"i":[0,0,1029,631,-515.0,-116.79],"d":[0,632,1029,631,-515.0,-116.79]},"res":4.0,"em":{},"mask":1},"q_fabrikhalle_l2":{"frames":{"i":[0,0,1029,631,-515.0,-116.79],"d":[0,632,1029,631,-515.0,-116.79]},"res":4.0,"em":{},"mask":1},"q_funkturm_l1":{"frames":{"i":[0,0,516,527,-258.0,-268.59],"d":[517,0,516,527,-258.0,-268.59]},"res":4.0,"em":{"i":[[16.0,-64.5,"E"]],"d":[[16.0,-64.5,"E"]]},"mask":1},"q_funkturm_l2":{"frames":{"i":[0,0,516,527,-258.0,-268.59],"d":[517,0,516,527,-258.0,-268.59]},"res":4.0,"em":{"i":[[16.0,-64.5,"E"]],"d":[[16.0,-64.5,"E"]]},"mask":1},"q_kraff_l1":{"frames":{"i":[0,0,516,363,-258.0,-104.99],"d":[517,0,516,363,-258.0,-104.99]},"res":4.0,"em":{"i":[[0.0,-7.1,"Y"]],"d":[[0.0,-7.1,"Y"]]},"mask":1},"q_kraff_l2":{"frames":{"i":[0,0,516,363,-258.0,-104.99],"d":[517,0,516,363,-258.0,-104.99]},"res":4.0,"em":{"i":[[0.0,-7.1,"Y"]],"d":[[0.0,-7.1,"Y"]]},"mask":1},"q_lm_bunker":{"frames":{"i":[0,0,772,455,-386.0,-69.2],"d":[773,0,772,455,-386.0,-69.2],"x":[0,456,772,395,-386.0,-9.2]},"res":4.0,"em":{}},"q_lm_lazarett":{"frames":{"i":[0,0,772,418,-386.0,-32.4],"d":[773,0,772,418,-386.0,-32.4],"x":[0,419,772,394,-386.0,-8.4]},"res":4.0,"em":{}},"q_lm_pump":{"frames":{"i":[0,0,772,445,-386.0,-59.0],"d":[773,0,772,445,-386.0,-59.0],"x":[0,446,772,395,-386.0,-9.0]},"res":4.0,"em":{}},"q_lm_radar":{"frames":{"i":[0,0,516,408,-258.0,-149.51],"d":[517,0,516,408,-258.0,-149.51],"x":[1034,0,516,267,-258.0,-8.51]},"res":4.0,"em":{}},"q_lm_umspann":{"frames":{"i":[0,0,772,414,-386.0,-28.2],"d":[773,0,772,414,-386.0,-28.2],"x":[0,415,772,395,-386.0,-9.2]},"res":4.0,"em":{}},"q_lm_wacht":{"frames":{"i":[0,0,772,567,-386.0,-180.79],"d":[773,0,772,567,-386.0,-180.79],"x":[0,568,772,395,-386.0,-8.79]},"res":4.0,"em":{}},"q_techlab_l1":{"frames":{"i":[0,0,516,417,-258.0,-159.19],"d":[517,0,516,417,-258.0,-159.19]},"res":4.0,"em":{"i":[[-26.2,33.2,"B"],[26.2,33.2,"B"]],"d":[[-26.2,33.2,"B"],[26.2,33.2,"B"]]},"mask":1},"q_techlab_l2":{"frames":{"i":[0,0,516,417,-258.0,-159.19],"d":[517,0,516,417,-258.0,-159.19]},"res":4.0,"em":{"i":[[-26.2,33.2,"B"],[26.2,33.2,"B"]],"d":[[-26.2,33.2,"B"],[26.2,33.2,"B"]]},"mask":1},"q_werkstatt_l1":{"frames":{"i":[0,0,516,369,-258.0,-110.91],"d":[517,0,516,369,-258.0,-110.91]},"res":4.0,"em":{},"mask":1},"q_werkstatt_l2":{"frames":{"i":[0,0,516,369,-258.0,-110.91],"d":[517,0,516,369,-258.0,-110.91]},"res":4.0,"em":{},"mask":1},"q_wohnblock_l1":{"frames":{"i":[0,0,516,498,-258.0,-239.93],"d":[517,0,516,498,-258.0,-239.93]},"res":4.0,"em":{},"mask":1},"q_wohnblock_l2":{"frames":{"i":[0,0,516,498,-258.0,-239.93],"d":[517,0,516,498,-258.0,-239.93]},"res":4.0,"em":{},"mask":1}},"n":{"bu_busch":6,"bu_gras":6,"civ_haus_s":3,"civ_schuppen_s":3,"cr_leer":2,"cr_saum":2,"cr_splitter":2,"ct_s":4,"cv_fass":4,"cv_igel":2,"cv_jersey":3,"cv_kiste":4,"cv_sandsack":3,"fn_beton":6,"fn_draht":6,"fn_holz":6,"lt_doppel":3,"lt_guss":3,"lt_holz":3,"lt_strasse":3,"rk_m":3,"rk_s":6,"st_ampel":3,"st_bank":3,"st_mast":3,"st_pylon":2,"st_schild":3,"st_tonne":3,"tr_laub":4,"tr_s":3,"wr_van":3},"looks":{"civ_garage":3,"civ_haus_l":3,"civ_haus_m":3,"civ_scheune":3,"civ_tanke":3,"depot":3,"fabrikhalle":3,"funkturm":3,"kraff":3,"lm_bunker":1,"lm_lazarett":1,"lm_pump":1,"lm_radar":1,"lm_umspann":1,"lm_wacht":1,"techlab":3,"werkstatt":3,"wohnblock":3}};
+const A3D_N36={"sheets":{"p_bu_busch":"assets/3d/p_bu_busch.webp","p_bu_gras":"assets/3d/p_bu_gras.webp","p_civ_haus_s":"assets/3d/p_civ_haus_s.webp","p_civ_schuppen_s":"assets/3d/p_civ_schuppen_s.webp","p_cr_leer":"assets/3d/p_cr_leer.webp","p_cr_saum":"assets/3d/p_cr_saum.webp","p_cr_splitter":"assets/3d/p_cr_splitter.webp","p_ct_s":"assets/3d/p_ct_s.webp","p_cv_fass":"assets/3d/p_cv_fass.webp","p_cv_igel":"assets/3d/p_cv_igel.webp","p_cv_jersey":"assets/3d/p_cv_jersey.webp","p_cv_kiste":"assets/3d/p_cv_kiste.webp","p_cv_sandsack":"assets/3d/p_cv_sandsack.webp","p_fn_beton":"assets/3d/p_fn_beton.webp","p_fn_draht":"assets/3d/p_fn_draht.webp","p_fn_holz":"assets/3d/p_fn_holz.webp","p_lt_doppel":"assets/3d/p_lt_doppel.webp","p_lt_guss":"assets/3d/p_lt_guss.webp","p_lt_holz":"assets/3d/p_lt_holz.webp","p_lt_strasse":"assets/3d/p_lt_strasse.webp","p_pu_briefkasten":"assets/3d/p_pu_briefkasten.webp","p_pu_brunnen":"assets/3d/p_pu_brunnen.webp","p_pu_fahrrad":"assets/3d/p_pu_fahrrad.webp","p_pu_fontaene":"assets/3d/p_pu_fontaene.webp","p_pu_haltestelle":"assets/3d/p_pu_haltestelle.webp","p_pu_pflanzkasten":"assets/3d/p_pu_pflanzkasten.webp","p_pu_spielgeruest":"assets/3d/p_pu_spielgeruest.webp","p_pu_telefon":"assets/3d/p_pu_telefon.webp","p_rb_heap":"assets/3d/p_rb_heap.webp","p_rk_m":"assets/3d/p_rk_m.webp","p_rk_s":"assets/3d/p_rk_s.webp","p_st_ampel":"assets/3d/p_st_ampel.webp","p_st_bank":"assets/3d/p_st_bank.webp","p_st_mast":"assets/3d/p_st_mast.webp","p_st_pylon":"assets/3d/p_st_pylon.webp","p_st_schild":"assets/3d/p_st_schild.webp","p_st_tonne":"assets/3d/p_st_tonne.webp","p_tr_laub":"assets/3d/p_tr_laub.webp","p_tr_s":"assets/3d/p_tr_s.webp","p_wr_van":"assets/3d/p_wr_van.webp","q_civ_garage":"assets/3d/q_civ_garage.webp","q_civ_garage_l1":"assets/3d/q_civ_garage_l1.webp","q_civ_garage_l2":"assets/3d/q_civ_garage_l2.webp","q_civ_haus_l":"assets/3d/q_civ_haus_l.webp","q_civ_haus_l_l1":"assets/3d/q_civ_haus_l_l1.webp","q_civ_haus_l_l2":"assets/3d/q_civ_haus_l_l2.webp","q_civ_haus_m":"assets/3d/q_civ_haus_m.webp","q_civ_haus_m_l1":"assets/3d/q_civ_haus_m_l1.webp","q_civ_haus_m_l2":"assets/3d/q_civ_haus_m_l2.webp","q_civ_scheune":"assets/3d/q_civ_scheune.webp","q_civ_scheune_l1":"assets/3d/q_civ_scheune_l1.webp","q_civ_scheune_l2":"assets/3d/q_civ_scheune_l2.webp","q_civ_tanke":"assets/3d/q_civ_tanke.webp","q_civ_tanke_l1":"assets/3d/q_civ_tanke_l1.webp","q_civ_tanke_l2":"assets/3d/q_civ_tanke_l2.webp","q_depot_l1":"assets/3d/q_depot_l1.webp","q_depot_l1#m":"assets/3d/q_depot_l1_m.webp","q_depot_l2":"assets/3d/q_depot_l2.webp","q_depot_l2#m":"assets/3d/q_depot_l2_m.webp","q_fabrikhalle_l1":"assets/3d/q_fabrikhalle_l1.webp","q_fabrikhalle_l1#m":"assets/3d/q_fabrikhalle_l1_m.webp","q_fabrikhalle_l2":"assets/3d/q_fabrikhalle_l2.webp","q_fabrikhalle_l2#m":"assets/3d/q_fabrikhalle_l2_m.webp","q_funkturm_l1":"assets/3d/q_funkturm_l1.webp","q_funkturm_l1#m":"assets/3d/q_funkturm_l1_m.webp","q_funkturm_l2":"assets/3d/q_funkturm_l2.webp","q_funkturm_l2#m":"assets/3d/q_funkturm_l2_m.webp","q_kraff_l1":"assets/3d/q_kraff_l1.webp","q_kraff_l1#m":"assets/3d/q_kraff_l1_m.webp","q_kraff_l2":"assets/3d/q_kraff_l2.webp","q_kraff_l2#m":"assets/3d/q_kraff_l2_m.webp","q_lm_bunker":"assets/3d/q_lm_bunker.webp","q_lm_lazarett":"assets/3d/q_lm_lazarett.webp","q_lm_pump":"assets/3d/q_lm_pump.webp","q_lm_radar":"assets/3d/q_lm_radar.webp","q_lm_umspann":"assets/3d/q_lm_umspann.webp","q_lm_wacht":"assets/3d/q_lm_wacht.webp","q_techlab_l1":"assets/3d/q_techlab_l1.webp","q_techlab_l1#m":"assets/3d/q_techlab_l1_m.webp","q_techlab_l2":"assets/3d/q_techlab_l2.webp","q_techlab_l2#m":"assets/3d/q_techlab_l2_m.webp","q_werkstatt_l1":"assets/3d/q_werkstatt_l1.webp","q_werkstatt_l1#m":"assets/3d/q_werkstatt_l1_m.webp","q_werkstatt_l2":"assets/3d/q_werkstatt_l2.webp","q_werkstatt_l2#m":"assets/3d/q_werkstatt_l2_m.webp","q_wohnblock_l1":"assets/3d/q_wohnblock_l1.webp","q_wohnblock_l1#m":"assets/3d/q_wohnblock_l1_m.webp","q_wohnblock_l2":"assets/3d/q_wohnblock_l2.webp","q_wohnblock_l2#m":"assets/3d/q_wohnblock_l2_m.webp"},"meta":{"p_bu_busch":{"frames":{"v0":[1819,0,131,75,-66.0,13.6],"v1":[0,111,131,75,-66.0,13.6],"v2":[1502,0,131,85,-66.0,1.6],"v3":[396,111,109,70,-60.0,20.6],"v4":[132,111,131,75,-66.0,13.6],"v5":[506,111,131,69,-66.0,17.6],"v6":[859,0,131,90,-66.0,3.6],"v7":[991,0,131,90,-66.0,3.6],"v8":[1370,0,131,86,-66.0,1.6],"v9":[1123,0,114,90,-65.0,3.6],"v10":[1238,0,131,90,-66.0,3.6],"v11":[264,111,131,74,-66.0,18.6],"v12":[159,0,174,93,-76.0,7.6],"v13":[334,0,174,93,-76.0,7.6],"v14":[0,0,158,110,-71.0,1.6],"v15":[509,0,174,93,-76.0,7.6],"v16":[684,0,174,93,-76.0,7.6],"v17":[1634,0,184,85,-93.0,16.6]},"res":4.0,"em":{}},"p_bu_gras":{"frames":{"v0":[1913,0,86,69,-19.0,8.6],"v1":[0,94,80,66,-43.0,6.6],"v2":[81,94,84,62,-36.0,12.6],"v3":[488,0,137,90,-67.0,14.6],"v4":[1244,0,75,83,-37.0,12.6],"v5":[1402,0,113,79,-75.0,7.6],"v6":[1724,0,103,76,-36.0,8.6],"v7":[1636,0,87,78,-43.0,6.6],"v8":[1828,0,84,72,-36.0,12.6],"v9":[626,0,137,90,-67.0,14.6],"v10":[1320,0,81,83,-37.0,12.6],"v11":[1516,0,119,79,-75.0,7.6],"v12":[333,0,154,91,-52.0,8.6],"v13":[0,0,154,93,-52.0,6.6],"v14":[934,0,154,87,-52.0,12.6],"v15":[764,0,169,90,-67.0,14.6],"v16":[1089,0,154,87,-52.0,12.6],"v17":[155,0,177,92,-75.0,7.6]},"res":4.0,"em":{}},"p_civ_haus_s":{"frames":{"v0":[217,0,216,182,-108.0,-75.0],"v1":[876,0,216,168,-108.0,-61.0],"v2":[1535,0,202,158,-101.0,-51.0],"v3":[434,0,216,182,-108.0,-75.0],"v4":[1093,0,216,168,-108.0,-61.0],"v5":[1738,0,202,158,-101.0,-51.0],"v6":[0,0,216,186,-108.0,-75.0],"v7":[651,0,224,169,-115.0,-61.0],"v8":[1310,0,224,159,-115.0,-51.0]},"res":4.0,"em":{}},"p_civ_schuppen_s":{"frames":{"v0":[576,0,195,126,-87.0,-26.31],"v1":[772,0,174,126,-87.0,-26.31],"v2":[947,0,174,126,-87.0,-26.31],"v3":[1122,0,195,126,-87.0,-26.31],"v4":[1318,0,174,126,-87.0,-26.31],"v5":[1493,0,174,126,-87.0,-26.31],"v6":[0,0,205,139,-97.0,-26.31],"v7":[206,0,184,139,-97.0,-26.31],"v8":[391,0,184,139,-97.0,-26.31]},"res":4.0,"em":{}},"p_cr_leer":{"frames":{"v0":[614,0,132,69,-66.0,29.6],"v1":[747,0,132,69,-66.0,29.6],"v2":[348,0,132,85,-66.0,29.6],"v3":[481,0,132,85,-66.0,29.6],"v4":[0,0,173,91,-107.0,17.6],"v5":[174,0,173,91,-107.0,17.6]},"res":4.0,"em":{}},"p_cr_saum":{"frames":{"v0":[0,0,138,94,-71.0,8.6],"v1":[504,0,123,87,-61.0,12.6],"v2":[139,0,186,94,-107.0,8.6],"v3":[628,0,186,87,-107.0,12.6],"v4":[326,0,177,94,-110.0,8.6],"v5":[815,0,176,87,-110.0,12.6]},"res":4.0,"em":{}},"p_cr_splitter":{"frames":{"v0":[308,0,120,88,-66.0,6.6],"v1":[587,0,131,75,-71.0,19.6],"v2":[429,0,157,88,-66.0,6.6],"v3":[719,0,162,75,-71.0,19.6],"v4":[0,0,153,103,-87.0,6.6],"v5":[154,0,153,95,-87.0,14.6]},"res":4.0,"em":{}},"p_ct_s":{"frames":{"v0":[1290,317,295,199,-82.0,-29.4],"v1":[1586,317,295,199,-82.0,-29.4],"v2":[0,569,295,199,-213.0,-29.4],"v3":[0,317,295,251,-82.0,-81.4],"v4":[296,317,295,218,-82.0,-29.4],"v5":[592,317,295,218,-82.0,-29.4],"v6":[888,317,401,218,-213.0,-29.4],"v7":[0,0,318,316,-105.0,-81.4],"v8":[688,0,423,258,-210.0,-29.4],"v9":[1112,0,423,258,-210.0,-29.4],"v10":[1536,0,356,258,-213.0,-29.4],"v11":[319,0,368,259,-134.0,-81.4]},"res":4.0,"em":{}},"p_cv_fass":{"frames":{"v0":[1742,0,56,70,-28.0,8.58],"v1":[1464,0,111,97,-51.0,-9.42],"v2":[914,0,122,106,-87.0,-9.42],"v3":[1218,0,73,98,-36.0,-3.42],"v4":[1576,0,165,89,-95.0,8.58],"v5":[769,0,144,107,-84.0,-9.42],"v6":[1037,0,180,106,-97.0,-9.42],"v7":[1292,0,171,98,-97.0,-3.42],"v8":[560,0,208,111,-101.0,5.58],"v9":[0,0,198,129,-110.0,-9.42],"v10":[199,0,208,126,-101.0,-9.42],"v11":[408,0,151,126,-95.0,-3.42]},"res":4.0,"em":{}},"p_cv_igel":{"frames":{"v0":[593,0,110,78,-55.0,5.77],"v1":[0,0,98,116,-49.0,-9.23],"v2":[704,0,177,78,-107.0,5.77],"v3":[99,0,177,116,-107.0,-9.23],"v4":[435,0,157,100,-71.0,5.77],"v5":[277,0,157,116,-71.0,-9.23]},"res":4.0,"em":{}},"p_cv_jersey":{"frames":{"v0":[354,0,158,101,-79.0,2.6],"v1":[513,0,158,101,-79.0,2.6],"v2":[1006,0,139,95,-79.0,2.6],"v3":[0,0,176,112,-97.0,2.6],"v4":[177,0,176,112,-97.0,2.6],"v5":[1146,0,181,95,-79.0,2.6],"v6":[672,0,166,101,-87.0,2.6],"v7":[839,0,166,101,-87.0,2.6],"v8":[1328,0,171,95,-87.0,2.6]},"res":4.0,"em":{}},"p_cv_kiste":{"frames":{"v0":[1762,0,113,96,-56.0,-6.43],"v1":[878,0,112,121,-60.0,-37.43],"v2":[350,0,194,136,-97.0,-45.43],"v3":[1445,0,142,105,-69.0,-11.43],"v4":[1139,0,131,115,-74.0,-6.43],"v5":[740,0,137,129,-85.0,-37.43],"v6":[155,0,194,147,-97.0,-45.43],"v7":[991,0,147,120,-74.0,-11.43],"v8":[1588,0,173,102,-78.0,-6.43],"v9":[0,0,154,160,-60.0,-37.43],"v10":[545,0,194,134,-97.0,-40.43],"v11":[1271,0,173,107,-78.0,-11.43]},"res":4.0,"em":{}},"p_cv_sandsack":{"frames":{"v0":[952,0,135,99,-70.0,-5.4],"v1":[814,0,137,100,-66.0,-5.4],"v2":[1239,0,122,75,-61.0,10.6],"v3":[332,0,159,110,-70.0,-5.4],"v4":[492,0,155,110,-66.0,-5.4],"v5":[1088,0,150,94,-61.0,10.6],"v6":[0,0,165,122,-87.0,-5.4],"v7":[166,0,165,122,-87.0,-5.4],"v8":[648,0,165,106,-87.0,10.6]},"res":4.0,"em":{}},"p_fn_beton":{"frames":{"v0":[1115,0,148,136,-74.0,-35.6],"v1":[1264,0,148,136,-74.0,-35.6],"v2":[509,166,148,104,-74.0,-3.6],"v3":[1413,0,148,136,-74.0,-35.6],"v4":[1562,0,148,136,-74.0,-35.6],"v5":[1711,0,148,136,-74.0,-35.6],"v6":[1860,0,159,136,-74.0,-35.6],"v7":[0,166,159,136,-74.0,-35.6],"v8":[658,166,185,104,-91.0,-3.6],"v9":[817,0,148,152,-74.0,-35.6],"v10":[966,0,148,152,-74.0,-35.6],"v11":[160,166,185,136,-91.0,-35.6],"v12":[0,0,159,165,-79.0,-35.6],"v13":[160,0,159,165,-79.0,-35.6],"v14":[346,166,162,133,-74.0,-3.6],"v15":[320,0,166,165,-86.0,-35.6],"v16":[487,0,166,165,-86.0,-35.6],"v17":[654,0,162,165,-74.0,-35.6]},"res":4.0,"em":{}},"p_fn_draht":{"frames":{"v0":[1073,0,137,148,-71.0,-49.48],"v1":[1211,0,138,148,-67.0,-49.48],"v2":[675,167,133,116,-67.0,-17.48],"v3":[1350,0,137,148,-71.0,-49.48],"v4":[1488,0,138,148,-67.0,-49.48],"v5":[0,167,177,143,-111.0,-44.48],"v6":[596,0,146,152,-80.0,-49.48],"v7":[743,0,151,152,-80.0,-49.48],"v8":[528,167,146,120,-80.0,-17.48],"v9":[1627,0,137,148,-71.0,-49.48],"v10":[1765,0,138,148,-67.0,-49.48],"v11":[178,167,210,143,-111.0,-44.48],"v12":[0,0,142,166,-71.0,-49.48],"v13":[143,0,138,166,-67.0,-49.48],"v14":[389,167,138,134,-67.0,-17.48],"v15":[282,0,158,160,-71.0,-49.48],"v16":[441,0,154,160,-67.0,-49.48],"v17":[895,0,177,149,-111.0,-44.48]},"res":4.0,"em":{}},"p_fn_holz":{"frames":{"v0":[1472,0,144,129,-73.0,-30.08],"v1":[1617,0,144,129,-71.0,-30.08],"v2":[867,134,142,97,-71.0,1.92],"v3":[1762,0,144,129,-73.0,-30.08],"v4":[0,134,144,129,-71.0,-30.08],"v5":[145,134,186,129,-117.0,-30.08],"v6":[372,0,166,131,-95.0,-30.08],"v7":[539,0,168,131,-95.0,-30.08],"v8":[1010,134,166,97,-95.0,1.92],"v9":[332,134,166,129,-95.0,-30.08],"v10":[499,134,168,129,-95.0,-30.08],"v11":[708,0,186,131,-117.0,-30.08],"v12":[895,0,185,131,-98.0,-30.08],"v13":[1081,0,185,131,-98.0,-30.08],"v14":[668,134,198,99,-98.0,1.92],"v15":[0,0,185,133,-98.0,-30.08],"v16":[186,0,185,133,-98.0,-30.08],"v17":[1267,0,204,131,-117.0,-30.08]},"res":4.0,"em":{}},"p_lt_doppel":{"frames":{"v0":[957,0,122,253,-61.0,-172.9],"v1":[1080,0,122,253,-61.0,-172.9],"v2":[1203,0,99,253,-38.0,-172.9],"v3":[0,0,122,279,-61.0,-163.9],"v4":[123,0,122,279,-61.0,-163.9],"v5":[834,0,122,267,-61.0,-163.9],"v6":[426,0,203,272,-104.0,-158.9],"v7":[630,0,203,272,-104.0,-158.9],"v8":[246,0,179,274,-104.0,-158.9]},"res":4.0,"em":{}},"p_lt_guss":{"frames":{"v0":[564,0,52,191,-26.0,-113.37],"v1":[617,0,52,191,-26.0,-113.37],"v2":[1010,0,75,159,-50.0,-55.37],"v3":[370,0,96,227,-26.0,-121.37],"v4":[467,0,96,227,-26.0,-121.37],"v5":[670,0,124,167,-72.0,-55.37],"v6":[0,0,184,234,-78.0,-133.37],"v7":[185,0,184,234,-78.0,-133.37],"v8":[795,0,214,166,-113.0,-55.37]},"res":4.0,"em":{}},"p_lt_holz":{"frames":{"v0":[884,0,54,175,-11.0,-104.79],"v1":[939,0,54,175,-11.0,-104.79],"v2":[994,0,55,175,-11.0,-104.79],"v3":[686,0,98,193,-21.0,-109.79],"v4":[785,0,98,193,-21.0,-109.79],"v5":[0,0,80,225,-27.0,-109.79],"v6":[81,0,213,204,-114.0,-81.79],"v7":[295,0,213,204,-114.0,-81.79],"v8":[509,0,176,199,-77.0,-87.79]},"res":4.0,"em":{}},"p_lt_strasse":{"frames":{"v0":[492,0,90,213,-28.0,-134.29],"v1":[583,0,90,213,-28.0,-134.29],"v2":[964,0,139,155,-67.0,-76.29],"v3":[284,0,103,241,-61.0,-134.29],"v4":[388,0,103,241,-61.0,-134.29],"v5":[828,0,135,185,-67.0,-78.29],"v6":[0,0,141,254,-55.0,-157.29],"v7":[142,0,141,254,-55.0,-157.29],"v8":[674,0,153,194,-67.0,-97.29]},"res":4.0,"em":{}},"p_pu_briefkasten":{"frames":{"v0":[1152,0,83,120,-41.0,-51.04],"v1":[679,0,80,138,-41.0,-69.04],"v2":[927,0,72,134,-36.0,-51.04],"v3":[1000,0,151,134,-113.0,-53.04],"v4":[512,0,166,153,-57.0,-72.04],"v5":[760,0,166,136,-57.0,-54.04],"v6":[175,0,161,170,-65.0,-52.04],"v7":[0,0,174,186,-78.0,-68.04],"v8":[337,0,174,168,-78.0,-50.04]},"res":4.0,"em":{}},"p_pu_brunnen":{"frames":{"v0":[147,0,144,176,-72.0,-79.28],"v1":[788,0,132,158,-66.0,-61.28],"v2":[1068,0,132,149,-66.0,-52.28],"v3":[292,0,156,176,-72.0,-79.28],"v4":[921,0,146,158,-80.0,-61.28],"v5":[1201,0,132,133,-66.0,-35.28],"v6":[0,0,146,195,-72.0,-79.28],"v7":[602,0,185,161,-93.0,-61.28],"v8":[449,0,152,166,-66.0,-52.28]},"res":4.0,"em":{}},"p_pu_fahrrad":{"frames":{"v0":[378,0,142,105,-71.0,-4.68],"v1":[521,0,142,105,-71.0,-4.68],"v2":[664,0,155,105,-71.0,-4.68],"v3":[820,0,147,105,-76.0,-4.68],"v4":[968,0,143,105,-71.0,-4.68],"v5":[1112,0,155,105,-71.0,-4.68],"v6":[0,0,188,125,-109.0,-4.68],"v7":[189,0,188,125,-109.0,-4.68],"v8":[1268,0,223,105,-109.0,-4.68]},"res":4.0,"em":{}},"p_pu_fontaene":{"frames":{"v0":[1346,0,278,164,-139.0,33.56],"v1":[1067,0,278,169,-139.0,28.56],"v2":[1625,0,364,164,-139.0,33.56],"v3":[0,0,278,195,-139.0,28.56],"v4":[279,0,393,176,-193.0,21.56],"v5":[673,0,393,170,-193.0,27.56]},"res":4.0,"em":{}},"p_pu_haltestelle":{"frames":{"v0":[640,0,300,265,-146.0,-65.87],"v1":[941,0,300,265,-146.0,-65.87],"v2":[1242,0,300,265,-146.0,-65.87],"v3":[1543,0,300,265,-146.0,-65.87],"v4":[0,0,319,275,-146.0,-65.87],"v5":[320,0,319,275,-146.0,-65.87]},"res":4.0,"em":{}},"p_pu_pflanzkasten":{"frames":{"v0":[478,0,134,109,-67.0,-12.96],"v1":[1002,0,124,104,-62.0,-10.96],"v2":[761,0,106,108,-53.0,-15.96],"v3":[613,0,147,109,-67.0,-12.96],"v4":[1127,0,154,104,-92.0,-10.96],"v5":[868,0,133,108,-53.0,-15.96],"v6":[158,0,171,115,-104.0,-12.96],"v7":[330,0,147,110,-85.0,-10.96],"v8":[0,0,157,118,-104.0,-15.96]},"res":4.0,"em":{}},"p_pu_spielgeruest":{"frames":{"v0":[621,0,311,224,-156.0,-17.29],"v1":[1593,0,236,199,-102.0,-26.29],"v2":[933,0,324,224,-169.0,-17.29],"v3":[1258,0,334,206,-200.0,-26.29],"v4":[279,0,341,252,-156.0,-17.29],"v5":[0,0,278,259,-138.0,-26.29]},"res":4.0,"em":{}},"p_pu_telefon":{"frames":{"v0":[167,0,119,184,-60.0,-90.11],"v1":[682,0,76,117,-38.0,-33.11],"v2":[287,0,125,182,-68.0,-87.11],"v3":[569,0,112,135,-61.0,-33.11],"v4":[0,0,166,203,-76.0,-78.11],"v5":[413,0,155,149,-98.0,-33.11]},"res":4.0,"em":{}},"p_rb_heap":{"frames":{"v0":[754,165,132,84,-71.0,8.08],"v1":[0,165,142,104,-68.0,10.08],"v2":[620,165,133,85,-74.0,17.08],"v3":[143,165,158,95,-74.0,15.08],"v4":[302,165,135,92,-65.0,13.08],"v5":[438,165,181,89,-98.0,16.08],"v6":[1885,0,161,115,-75.0,-20.92],"v7":[1119,0,127,133,-68.0,-20.92],"v8":[1740,0,144,118,-61.0,-22.92],"v9":[1247,0,160,128,-83.0,-22.92],"v10":[1572,0,167,120,-79.0,-30.92],"v11":[1408,0,163,128,-85.0,-26.92],"v12":[190,0,185,142,-73.0,-36.92],"v13":[917,0,201,136,-84.0,-37.92],"v14":[553,0,173,139,-68.0,-37.92],"v15":[376,0,176,142,-71.0,-40.92],"v16":[0,0,189,164,-83.0,-51.92],"v17":[727,0,189,138,-80.0,-32.92]},"res":4.0,"em":{}},"p_rk_m":{"frames":{"v0":[312,249,305,203,-156.0,-4.93],"v1":[618,249,311,198,-162.0,0.07],"v2":[0,249,311,204,-162.0,-4.93],"v3":[0,0,305,248,-156.0,-4.93],"v4":[618,0,333,230,-162.0,0.07],"v5":[306,0,311,248,-162.0,-4.93],"v6":[1278,0,305,217,-156.0,-4.93],"v7":[952,0,325,224,-162.0,0.07],"v8":[1584,0,311,217,-162.0,-4.93]},"res":4.0,"em":{}},"p_rk_s":{"frames":{"v0":[0,110,126,91,-71.0,4.79],"v1":[1306,0,124,99,-68.0,0.79],"v2":[276,110,137,88,-71.0,5.79],"v3":[833,0,123,101,-70.0,-1.21],"v4":[414,110,127,86,-67.0,7.79],"v5":[374,0,127,103,-72.0,-1.21],"v6":[1723,0,143,94,-88.0,4.79],"v7":[1431,0,144,99,-88.0,0.79],"v8":[542,110,147,86,-71.0,7.79],"v9":[1576,0,146,99,-70.0,0.79],"v10":[127,110,148,91,-88.0,7.79],"v11":[502,0,143,103,-88.0,-1.21],"v12":[646,0,186,103,-78.0,4.79],"v13":[187,0,186,107,-78.0,0.79],"v14":[1867,0,161,93,-89.0,5.79],"v15":[957,0,161,101,-89.0,-1.21],"v16":[1119,0,186,100,-78.0,7.79],"v17":[0,0,186,109,-78.0,-1.21]},"res":4.0,"em":{}},"p_st_ampel":{"frames":{"v0":[652,0,45,142,-18.0,-68.37],"v1":[698,0,45,142,-18.0,-68.37],"v2":[1071,0,97,106,-31.0,-32.37],"v3":[388,0,131,171,-63.0,-75.37],"v4":[520,0,131,171,-63.0,-75.37],"v5":[939,0,131,131,-63.0,-32.37],"v6":[0,0,193,179,-76.0,-79.37],"v7":[194,0,193,179,-76.0,-79.37],"v8":[744,0,194,140,-75.0,-32.37]},"res":4.0,"em":{}},"p_st_bank":{"frames":{"v0":[1036,0,113,80,-58.0,10.6],"v1":[1150,0,106,70,-53.0,20.6],"v2":[782,0,107,82,-55.0,12.6],"v3":[490,0,145,92,-62.0,10.6],"v4":[890,0,145,82,-62.0,20.6],"v5":[636,0,145,90,-62.0,12.6],"v6":[0,0,164,113,-109.0,10.6],"v7":[327,0,162,103,-109.0,20.6],"v8":[165,0,161,111,-109.0,12.6]},"res":4.0,"em":{}},"p_st_mast":{"frames":{"v0":[816,0,76,223,-38.0,-152.72],"v1":[893,0,76,223,-38.0,-152.72],"v2":[1104,0,114,193,-33.0,-133.72],"v3":[386,0,120,258,-82.0,-160.72],"v4":[507,0,120,258,-82.0,-160.72],"v5":[970,0,133,219,-32.0,-132.72],"v6":[0,0,192,260,-98.0,-152.72],"v7":[193,0,192,260,-98.0,-152.72],"v8":[628,0,187,252,-91.0,-135.72]},"res":4.0,"em":{}},"p_st_pylon":{"frames":{"v0":[744,0,150,327,-75.0,-224.64],"v1":[895,0,150,327,-75.0,-224.64],"v2":[392,0,175,333,-77.0,-233.64],"v3":[568,0,175,333,-77.0,-233.64],"v4":[0,0,195,334,-122.0,-217.64],"v5":[196,0,195,334,-122.0,-217.64]},"res":4.0,"em":{}},"p_st_schild":{"frames":{"v0":[601,0,45,124,-19.0,-56.17],"v1":[647,0,40,116,-21.0,-48.17],"v2":[1081,0,93,58,-32.0,-9.17],"v3":[0,0,107,178,-74.0,-59.17],"v4":[304,0,100,170,-74.0,-51.17],"v5":[866,0,214,96,-115.0,-9.17],"v6":[108,0,195,174,-86.0,-65.17],"v7":[405,0,195,166,-86.0,-57.17],"v8":[688,0,177,111,-67.0,-9.17]},"res":4.0,"em":{}},"p_st_tonne":{"frames":{"v0":[892,0,58,75,-29.0,4.0],"v1":[723,0,58,78,-29.0,1.0],"v2":[782,0,109,78,-42.0,20.0],"v3":[232,0,82,102,-31.0,4.0],"v4":[0,0,82,105,-31.0,1.0],"v5":[464,0,109,86,-42.0,20.0],"v6":[315,0,148,100,-61.0,4.0],"v7":[83,0,148,103,-61.0,1.0],"v8":[574,0,148,84,-61.0,20.0]},"res":4.0,"em":{}},"p_tr_laub":{"frames":{"v0":[1351,0,142,174,-71.0,-101.38],"v1":[953,0,112,188,-57.0,-115.38],"v2":[1208,0,142,180,-71.0,-107.38],"v3":[1637,0,142,153,-71.0,-80.38],"v4":[1066,0,141,185,-78.0,-97.38],"v5":[525,0,110,197,-64.0,-109.38],"v6":[636,0,142,191,-79.0,-103.38],"v7":[1494,0,142,167,-71.0,-80.38],"v8":[350,0,174,205,-77.0,-86.38],"v9":[0,0,174,213,-77.0,-94.38],"v10":[175,0,174,211,-77.0,-92.38],"v11":[779,0,173,190,-76.0,-80.38]},"res":4.0,"em":{}},"p_tr_s":{"frames":{"v0":[796,0,77,113,-37.0,-43.21],"v1":[1225,0,49,52,-24.0,36.79],"v2":[361,0,81,140,-44.0,-70.21],"v3":[443,0,139,133,-42.0,-40.21],"v4":[1087,0,137,73,-40.0,18.79],"v5":[213,0,147,159,-50.0,-66.21],"v6":[583,0,212,131,-104.0,-53.21],"v7":[874,0,212,90,-104.0,-1.21],"v8":[0,0,212,161,-104.0,-83.21]},"res":4.0,"em":{}},"p_wr_van":{"frames":{"v0":[0,0,160,140,-77.0,-38.32],"v1":[1029,0,159,110,-77.0,-8.32],"v2":[517,0,169,126,-84.0,-24.32],"v3":[161,0,176,140,-93.0,-38.32],"v4":[1189,0,175,110,-93.0,-8.32],"v5":[687,0,169,126,-84.0,-24.32],"v6":[338,0,178,140,-95.0,-38.32],"v7":[1365,0,177,110,-95.0,-8.32],"v8":[857,0,171,118,-83.0,-16.32]},"res":4.0,"em":{}},"q_civ_garage":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_garage_l1":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_garage_l2":{"frames":{"i":[0,0,516,322,-258.0,-63.56],"d":[517,0,516,322,-258.0,-63.56],"x":[1034,0,516,273,-258.0,-14.56]},"res":4.0,"em":{}},"q_civ_haus_l":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_l_l1":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_l_l2":{"frames":{"i":[0,0,772,513,-386.0,-126.99],"d":[773,0,772,513,-386.0,-126.99],"x":[0,514,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_haus_m":{"frames":{"i":[0,0,516,407,-258.0,-148.59],"d":[517,0,516,407,-258.0,-148.59],"x":[1034,0,516,267,-258.0,-8.59]},"res":4.0,"em":{}},"q_civ_haus_m_l1":{"frames":{"i":[0,0,516,407,-258.0,-148.59],"d":[517,0,516,407,-258.0,-148.59],"x":[1034,0,516,267,-258.0,-8.59]},"res":4.0,"em":{}},"q_civ_haus_m_l2":{"frames":{"i":[0,0,516,361,-258.0,-103.16],"d":[517,0,516,361,-258.0,-103.16],"x":[1034,0,516,267,-258.0,-9.16]},"res":4.0,"em":{}},"q_civ_scheune":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_scheune_l1":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_scheune_l2":{"frames":{"i":[0,0,772,486,-386.0,-99.99],"d":[773,0,772,486,-386.0,-99.99],"x":[0,487,772,395,-386.0,-8.99]},"res":4.0,"em":{}},"q_civ_tanke":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_civ_tanke_l1":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_civ_tanke_l2":{"frames":{"i":[0,0,772,462,-386.0,-75.6],"d":[773,0,772,462,-386.0,-75.6],"x":[0,463,772,396,-386.0,-9.6]},"res":4.0,"em":{}},"q_depot_l1":{"frames":{"i":[0,0,772,471,-386.0,-85.2],"d":[773,0,772,471,-386.0,-85.2]},"res":4.0,"em":{},"mask":1},"q_depot_l2":{"frames":{"i":[0,0,772,471,-386.0,-85.2],"d":[773,0,772,471,-386.0,-85.2]},"res":4.0,"em":{},"mask":1},"q_fabrikhalle_l1":{"frames":{"i":[0,0,1029,631,-515.0,-116.79],"d":[0,632,1029,631,-515.0,-116.79]},"res":4.0,"em":{},"mask":1},"q_fabrikhalle_l2":{"frames":{"i":[0,0,1029,631,-515.0,-116.79],"d":[0,632,1029,631,-515.0,-116.79]},"res":4.0,"em":{},"mask":1},"q_funkturm_l1":{"frames":{"i":[0,0,516,527,-258.0,-268.59],"d":[517,0,516,527,-258.0,-268.59]},"res":4.0,"em":{"i":[[16.0,-64.5,"E"]],"d":[[16.0,-64.5,"E"]]},"mask":1},"q_funkturm_l2":{"frames":{"i":[0,0,516,527,-258.0,-268.59],"d":[517,0,516,527,-258.0,-268.59]},"res":4.0,"em":{"i":[[16.0,-64.5,"E"]],"d":[[16.0,-64.5,"E"]]},"mask":1},"q_kraff_l1":{"frames":{"i":[0,0,516,363,-258.0,-104.99],"d":[517,0,516,363,-258.0,-104.99]},"res":4.0,"em":{"i":[[0.0,-7.1,"Y"]],"d":[[0.0,-7.1,"Y"]]},"mask":1},"q_kraff_l2":{"frames":{"i":[0,0,516,363,-258.0,-104.99],"d":[517,0,516,363,-258.0,-104.99]},"res":4.0,"em":{"i":[[0.0,-7.1,"Y"]],"d":[[0.0,-7.1,"Y"]]},"mask":1},"q_lm_bunker":{"frames":{"i":[0,0,772,455,-386.0,-69.2],"d":[773,0,772,455,-386.0,-69.2],"x":[0,456,772,395,-386.0,-9.2]},"res":4.0,"em":{}},"q_lm_lazarett":{"frames":{"i":[0,0,772,418,-386.0,-32.4],"d":[773,0,772,418,-386.0,-32.4],"x":[0,419,772,394,-386.0,-8.4]},"res":4.0,"em":{}},"q_lm_pump":{"frames":{"i":[0,0,772,445,-386.0,-59.0],"d":[773,0,772,445,-386.0,-59.0],"x":[0,446,772,395,-386.0,-9.0]},"res":4.0,"em":{}},"q_lm_radar":{"frames":{"i":[0,0,516,408,-258.0,-149.51],"d":[517,0,516,408,-258.0,-149.51],"x":[1034,0,516,267,-258.0,-8.51]},"res":4.0,"em":{}},"q_lm_umspann":{"frames":{"i":[0,0,772,414,-386.0,-28.2],"d":[773,0,772,414,-386.0,-28.2],"x":[0,415,772,395,-386.0,-9.2]},"res":4.0,"em":{}},"q_lm_wacht":{"frames":{"i":[0,0,772,567,-386.0,-180.79],"d":[773,0,772,567,-386.0,-180.79],"x":[0,568,772,395,-386.0,-8.79]},"res":4.0,"em":{}},"q_techlab_l1":{"frames":{"i":[0,0,516,417,-258.0,-159.19],"d":[517,0,516,417,-258.0,-159.19]},"res":4.0,"em":{"i":[[-26.2,33.2,"B"],[26.2,33.2,"B"]],"d":[[-26.2,33.2,"B"],[26.2,33.2,"B"]]},"mask":1},"q_techlab_l2":{"frames":{"i":[0,0,516,417,-258.0,-159.19],"d":[517,0,516,417,-258.0,-159.19]},"res":4.0,"em":{"i":[[-26.2,33.2,"B"],[26.2,33.2,"B"]],"d":[[-26.2,33.2,"B"],[26.2,33.2,"B"]]},"mask":1},"q_werkstatt_l1":{"frames":{"i":[0,0,516,369,-258.0,-110.91],"d":[517,0,516,369,-258.0,-110.91]},"res":4.0,"em":{},"mask":1},"q_werkstatt_l2":{"frames":{"i":[0,0,516,369,-258.0,-110.91],"d":[517,0,516,369,-258.0,-110.91]},"res":4.0,"em":{},"mask":1},"q_wohnblock_l1":{"frames":{"i":[0,0,516,498,-258.0,-239.93],"d":[517,0,516,498,-258.0,-239.93]},"res":4.0,"em":{},"mask":1},"q_wohnblock_l2":{"frames":{"i":[0,0,516,498,-258.0,-239.93],"d":[517,0,516,498,-258.0,-239.93]},"res":4.0,"em":{},"mask":1}},"n":{"bu_busch":18,"bu_gras":18,"civ_haus_s":9,"civ_schuppen_s":9,"cr_leer":6,"cr_saum":6,"cr_splitter":6,"ct_s":12,"cv_fass":12,"cv_igel":6,"cv_jersey":9,"cv_kiste":12,"cv_sandsack":9,"fn_beton":18,"fn_draht":18,"fn_holz":18,"lt_doppel":9,"lt_guss":9,"lt_holz":9,"lt_strasse":9,"pu_briefkasten":9,"pu_brunnen":9,"pu_fahrrad":9,"pu_fontaene":6,"pu_haltestelle":6,"pu_pflanzkasten":9,"pu_spielgeruest":6,"pu_telefon":6,"rb_heap":18,"rk_m":9,"rk_s":18,"st_ampel":9,"st_bank":9,"st_mast":9,"st_pylon":6,"st_schild":9,"st_tonne":9,"tr_laub":12,"tr_s":9,"wr_van":9},"looks":{"civ_garage":3,"civ_haus_l":3,"civ_haus_m":3,"civ_scheune":3,"civ_tanke":3,"depot":3,"fabrikhalle":3,"funkturm":3,"kraff":3,"lm_bunker":1,"lm_lazarett":1,"lm_pump":1,"lm_radar":1,"lm_umspann":1,"lm_wacht":1,"techlab":3,"werkstatt":3,"wohnblock":3}};
 
 // ===== 0.16.0-dev36 – neutral assets: new map props, civil buildings / landmarks, look variants of the capturable buildings =====
 // Purely visual (nothing here is simulated, saved or synced). In the 3D art mode:
@@ -13987,7 +14009,8 @@ if(typeof A3D_N36!=='undefined'&&typeof A3D_DATA!=='undefined'){Object.assign(A3
 {const FB={lt_strasse:'lampe',lt_doppel:'lampe',lt_guss:'lampe',lt_holz:'lampe',st_ampel:'lampe',st_schild:'lampe',st_mast:'lampe',st_pylon:'fass',
   fn_draht:'schutt',fn_holz:'schutt',fn_beton:'schutt',cv_kiste:'fass',cv_fass:'fass',cv_sandsack:'schutt',cv_igel:'schutt',cv_jersey:'schutt',
   ct_s:'pkw',wr_van:'pkw',rk_s:'schutt',rk_m:'schutt',tr_s:'baumtot',tr_laub:'baum',bu_gras:'schutt',bu_busch:'baumtot',cr_splitter:'schutt',
-  cr_saum:'schutt',cr_leer:'schutt',civ_haus_s:'schutt',civ_schuppen_s:'schutt',st_bank:'schutt',st_tonne:'fass'};
+  cr_saum:'schutt',cr_leer:'schutt',civ_haus_s:'schutt',civ_schuppen_s:'schutt',st_bank:'schutt',st_tonne:'fass',
+  pu_brunnen:'fass',pu_fontaene:'schutt',pu_haltestelle:'schutt',pu_briefkasten:'fass',pu_spielgeruest:'schutt',pu_telefon:'fass',pu_pflanzkasten:'schutt',pu_fahrrad:'schutt',rb_heap:'schutt'};
  for(const k in FB)if(!BM[k]&&BM[FB[k]])BM[k]=BM[FB[k]];
  const FBB={civ_haus_m:'hof',civ_garage:'halle',civ_scheune:'hof',civ_haus_l:'platte',civ_tanke:'tanke',lm_umspann:'halle',lm_bunker:'halle',
   lm_radar:'wasser',lm_wacht:'halle',lm_pump:'wasser',lm_lazarett:'klinik'};
@@ -14005,6 +14028,18 @@ function n36Look(b,rt){if(typeof A3D_N36==='undefined'||!b)return 0;const n=A3D_
 // procedural fallback for the deco-house props (non-3D art modes / missing sheet): the matching procedural ruin model
 {const _b=bldSpr;bldSpr=function(model,fac,seed,tier){if(typeof model==='string'&&model.slice(0,5)==='n36b_'&&!BM[model]){const rt=model.slice(5),fb=BM['r_'+rt]?('r_'+rt):'ruine';
    const s=a3dProp(model,seed);if(s)return s;return _b(BM[fb]?fb:'ruine',fac,seed,tier);}return _b(model,fac,seed,tier);};}
+
+// ---- dev37 props-states: every n36 prop sheet holds 3 condition states, state-major (seed % (3*variants); see data-n36-0.16.js n36St) ----
+// ---- dev37 ruined maps: rock tiles are drawn as angular rubble heaps (broken walls, concrete chunks, rebar) instead of pale boulders ----
+// Purely visual: G.doods / G.ter / blocking / pathing are untouched. Only the sprite of the 'fels' dood changes, on the ruined maps.
+const RUBBLE_MAPS=new Set(['ruinen','city_crossing','city_districts','city_quarters']);
+const RUBBLE_FORCE={v:0};   // test hook: draw-independent check of the rubble choice
+function rubbleOn(){return typeof G!=='undefined'&&G&&RUBBLE_MAPS.has(G.mapId)&&typeof A3D_N36!=='undefined'&&A3D_N36.n.rb_heap&&(RUBBLE_FORCE.v||(a3dOn()&&a3dThemeOk()));}
+{const _ds=doodSeed;doodSeed=function(d){if(d.t===2||!rubbleOn())return _ds(d);
+  // 18 frames = 3 tiers x 6: tier 2 = block interior (tall wall remains + rebar), tier 1 = block edge (heap + low wall), tier 0 = corners / lone rubble
+  const x=d.x|0,y=d.y|0;let n=0;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if((xx!==x||yy!==y)&&inb(xx,yy)){const t=G.ter[idx(xx,yy)];if(t===1||t===2)n++;}}
+  const h=(((x*73856093)^(y*19349663))>>>0)%1000/1000,tier=n>=8?2:n>=4?(h<.55?1:0):0;return tier*6+(((d.v|0)*7+x*3+y*5)%6+6)%6;};}
+{const _b=bldSpr;bldSpr=function(model,fac,seed,tier){if(model==='fels'&&fac==='neu'&&rubbleOn()&&typeof seed==='number'&&seed<18){const s=a3dProp('rb_heap',seed);if(s)return s;}return _b(model,fac,seed,tier);};}
 
 // GENERATED by art/models/scripts/pack_ground.py – do not edit. Phase 3 batch 3: dark 3D ground textures (seamless,
 // rendered top-down in Blender), flat ground decals, the roof-fan overlay and the Resistance building-life anchors;
@@ -15818,7 +15853,7 @@ function cmPutBld(e,ghost){const [id,x,y,rot,va,mode,eff]=e;const R=cmReg('blds'
  return b;}
 // prop [id,x,y,rot,variant] -> game prop (or null). A blocking prop sets its tile to T=4 like the generator's props.
 function cmPutProp(e,ghost){const [m,x,y,rot,va]=e;const R=cmReg('props',m);if(!R)return null;const T=G.ter,i=idx(x|0,y|0);if(!ghost&&(T[i]||G.occ[i]||G.ore[i]||G.wv[i]))return null;
- const sv=va?(va-1)%9:(((x*13+y*7)|0)%9+9)%9;const p=Object.assign({m,x,y,s:sv,ph:((x*3.1+y*1.7)%6.28)},R.o);if(rot)p.rot=rot;G.props.push(p);if(ghost)p.edGhost=1;else if(R.path)T[i]=4;return p;}
+ const sv=va?(R.o.st?(va-1)%(3*R.o.st):(va-1)%(R.o.rb?18:9)):(((x*13+y*7)|0)%9+9)%9%(R.o.st||(R.o.rb?18:9));const p=Object.assign({m,x,y,s:sv,ph:((x*3.1+y*1.7)%6.28)},R.o);delete p.st;delete p.rb;if(R.o.st&&typeof n36St==='function'&&n36St(m,sv)===2)delete p.lamp;if(rot)p.rot=rot;G.props.push(p);if(ghost)p.edGhost=1;else if(R.path)T[i]=4;return p;}
 function cmDelBld(b){removeBuilding(b);G.byId.delete(b.id);const k=G.blds.indexOf(b);if(k>=0)G.blds.splice(k,1);}
 function cmDelProp(p){const k=G.props.indexOf(p);if(k>=0)G.props.splice(k,1);if(!p.edGhost){const R=cmReg('props',p.m),i=idx(p.x|0,p.y|0);if(R&&R.path&&G.ter[i]===4)G.ter[i]=0;}}
 function cmBuild(E){if(E.n!==MW)throw new Error('custom map size mismatch');const T=G.ter,R=mulberry(((G.opts.seed|0)^0xed35)>>>0);
@@ -15885,14 +15920,22 @@ function cmTiles(){if(!G||!G.opts)return null;if(G.opts.cmap)return G.opts.cmap;
 const N36D={on:1,maxProps:900,laneClear:0,edgeMin:0,propBld:1};
 function n36H(a,b,c){return ((((a|0)*73856093)^((b|0)*19349663)^((c|0)*83492791))>>>0)%1000/1000;}
 function n36Dress(H){if(!N36D.on||typeof RUINS==='undefined'||!RUINS.civ_haus_m)return;
- const S=MW/64,T=G.ter,g=hand18Group(H.sym),spots=(G.startPos||[]).filter(Boolean);let nP=0;const stat={blds:0,bldsRm:0,props:0};
+ const S=MW/64,T=G.ter,g=hand18Group(H.sym),spots=(G.startPos||[]).filter(Boolean);let nP=0;const stat={blds:0,bldsRm:0,props:0,st:[0,0,0]};
  const nearStart=(x,y,r)=>spots.some(s=>(s.x-x)*(s.x-x)+(s.y-y)*(s.y-y)<r*r);
  const nearWell=(x,y,r)=>G.wells.some(w=>(w.x+.5-x)*(w.x+.5-x)+(w.y+.5-y)*(w.y+.5-y)<r*r);
  const tileOk=(x,y)=>{if(!inb(x|0,y|0))return false;const i=idx(x|0,y|0);return !(T[i]||G.occ[i]||G.ore[i]||G.wv[i]||G.deco[i]===3)&&!nearStart(x,y,HAND18.baseR)&&!nearWell(x,y,4);};
  const taken=new Set(G.props.map(p=>((p.x|0)+','+(p.y|0))));
+// condition state of a prop (0 good / 1 a bit broken / 2 run-down): deterministic from the canonical position; run-down gets likelier
+ // the more rock/ruin tiles lie around it and on the ruined maps (ruinen, asche), good condition near the start bases of tidy maps
+ const wearBase=G.mapId==='ruinen'?.3:G.mapId==='asche'?.22:(typeof BIOME_OF!=='undefined'&&BIOME_OF[G.mapId]==='urban')?.08:0;
+ const wearOf=(m,px,py,x,y)=>{if(!N36.nv[m])return 0;let r=0;const tx=px|0,ty=py|0;for(let yy=ty-3;yy<=ty+3;yy++)for(let xx=tx-3;xx<=tx+3;xx++)if(inb(xx,yy)){const t=T[idx(xx,yy)];if(t===1||t===2)r++;}
+  const dens=r/49,p2=Math.min(.85,.10+wearBase+1.1*dens),u=n36H(x*10,y*10,m.length+11);return u<p2?2:u<p2+.30?1:0;};
  // one canonical prop (64-grid coordinates) -> all symmetric copies, only when every copy fits
- const prop=(m,x,y,o)=>{if(N36D.noProp)return false;if(nP>=N36D.maxProps)return false;const Q=g.P.map(f=>f([x*S,y*S]));if(!Q.every(c=>tileOk(c[0],c[1])&&!taken.has((c[0]|0)+','+(c[1]|0))))return false;
-  const sv=Math.floor(n36H(x*10,y*10,m.length)*9);for(const [px,py] of Q){taken.add((px|0)+','+(py|0));G.props.push(Object.assign({m,x:px,y:py,s:sv,ph:((px*3.1+py*1.7)%6.28),n36:1},o||{}));nP++;}stat.props+=Q.length;return true;};
+ const prop=(m,x,y,o)=>{if(N36D.noProp)return false;if(nP>=N36D.maxProps)return false;const big=N36.big[m]||1;const Q=g.P.map(f=>f([x*S,y*S]));
+  if(!Q.every(c=>{for(let a=0;a<big;a++)for(let b=0;b<big;b++)if(!tileOk(c[0]+a,c[1]+b)||taken.has(((c[0]|0)+a)+','+((c[1]|0)+b)))return false;return true;}))return false;
+  const sv=Math.floor(n36H(x*10,y*10,m.length)*9),st=wearOf(m,Q[0][0],Q[0][1],x,y),sd=N36.nv[m]?n36Seed(m,st,sv):sv;
+  for(const [px,py] of Q){taken.add((px|0)+','+(py|0));if(big&&big>1)for(let a=0;a<big;a++)for(let b=0;b<big;b++)taken.add(((px|0)+a)+','+((py|0)+b));
+   const pr=Object.assign({m,x:px,y:py,s:sd,ph:((px*3.1+py*1.7)%6.28),n36:1},o||{});if(st===2&&pr.lamp)delete pr.lamp;G.props.push(pr);nP++;stat.st[st]++;}stat.props+=Q.length;return true;};
  // reachability (ground units) from start 0 to every start and every field
  const lanes=[];if(N36D.laneClear){const SP=(G.startPos||[]).filter(Boolean);for(const a of SP)for(const b of SP){if(a===b)continue;const P=findPath(a.x|0,a.y|0,b.x|0,b.y|0,b.x|0,b.y|0)||[];for(const q of P)lanes.push([q.x,q.y]);}for(const a of SP)for(const w of G.wells){const P=findPath(a.x|0,a.y|0,w.x|0,w.y|0,w.x|0,w.y|0)||[];for(const q of P)lanes.push([q.x,q.y]);}}
  const reachOk=()=>{if(!spots.length)return true;const seen=new Uint8Array(NT),q=[];const s0=spots[0],i0=idx(s0.x|0,s0.y|0);seen[i0]=1;q.push(i0);
@@ -15914,10 +15957,13 @@ function n36Dress(H){if(!N36D.on||typeof RUINS==='undefined'||!RUINS.civ_haus_m)
   // yard: fence line on one side, small props, bushes (canonical 64-grid units)
   const fx=x+(k%2?3.4:-1.6),fy=y-1.4;for(let j=0;j<4;j++)prop(k%3===0?'fn_holz':k%3===1?'fn_draht':'fn_beton',fx+j*.9,fy);
   prop(YARD[k%4],x+2.6,y+2.8);prop(YARD[(k+1)%4],x-1.2,y+2.4);prop('bu_busch',x+3.2,y-1.0);prop('bu_gras',x-1.6,y+3.2);
-  if(k%2)prop('civ_schuppen_s',x-2.2,y-2.2);else prop('civ_haus_s',x+3.6,y+3.4);});
+  if(k%2)prop('civ_schuppen_s',x-2.2,y-2.2);else prop('civ_haus_s',x+3.6,y+3.4);
+  // dev37 street furniture: mailbox at the fence, planter / bike rack by the house, well, playground, fountain on some settlements
+  prop('pu_briefkasten',fx-.8,fy+.3);prop(k%2?'pu_pflanzkasten':'pu_fahrrad',x+1.2,y-2.8);
+  if(k%3===0)prop('pu_brunnen',x-3.4,y+.6);if(k%4===1)prop('pu_spielgeruest',x+5.2,y-1.4);if(k%5===2)prop('pu_fontaene',x-5.2,y+.4);if(k%3===2)prop('pu_telefon',x+4.6,y+.2);});
  // 2) road verges: fences and poles alternate sides, signs at both ends
  (H.roads||[]).forEach(([x0,y0,x1,y1,w],k)=>{const L=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,off=w/2+1.1;
-  prop('st_schild',x0+nx*off+ux*1.2,y0+ny*off+uy*1.2);prop('st_schild',x1-nx*off-ux*1.2,y1-ny*off-uy*1.2);
+  prop('st_schild',x0+nx*off+ux*1.2,y0+ny*off+uy*1.2);if(k%3===1)prop('pu_haltestelle',x0+nx*(off+.8)+ux*3.4,y0+ny*(off+.8)+uy*3.4);prop('st_schild',x1-nx*off-ux*1.2,y1-ny*off-uy*1.2);
   for(let t=3;t<L-2;t+=6.5){const side=(Math.floor(t/6.5)+k)%2?1:-1;prop('st_mast',x0+ux*t+nx*(off+.6)*side,y0+uy*t+ny*(off+.6)*side);
    if(n36H(k,t*10,7)<.45)for(let j=0;j<3;j++)prop('fn_draht',x0+ux*(t+1.2+j*.8)-nx*(off+.4)*side,y0+uy*(t+1.2+j*.8)-ny*(off+.4)*side);
    else if(n36H(k,t*10,9)<.35)prop(n36H(k,t,3)<.5?'cv_jersey':'st_tonne',x0+ux*(t+2)+nx*off*side,y0+uy*(t+2)+ny*off*side);}});
@@ -15927,7 +15973,7 @@ function n36Dress(H){if(!N36D.on||typeof RUINS==='undefined'||!RUINS.civ_haus_m)
   const p=rockN?.55:.22;if(h>=p)continue;const jx=x+(n36H(x,y,5)-.5)*2,jy=y+(n36H(x,y,6)-.5)*2;
   const m=rockN?(h<.2?'rk_s':h<.4?'bu_gras':'bu_busch'):(h<.12?'bu_gras':h<.18?'bu_busch':'rk_s');prop(m,jx,jy);if(h<.08)prop('bu_gras',jx+.8,jy+.6);}
  // 4) map-specific variety: some old debris props become crates / barrels / sandbags (same tile, purely visual)
- for(const p of G.props)if(p.m==='schutt'&&!p.n36&&!N36D.noSwap){const h=n36H(p.x*10,p.y*10,3);if(h<.25)p.m='cv_kiste';else if(h<.4)p.m='cv_sandsack';}
+ for(const p of G.props)if(p.m==='schutt'&&!p.n36&&!N36D.noSwap){const h=n36H(p.x*10,p.y*10,3);if(h<.25)p.m='cv_kiste';else if(h<.4)p.m='cv_sandsack';if(p.m!=='schutt'){const st=wearOf(p.m,p.x,p.y,p.x,p.y);p.s=n36Seed(p.m,st,(p.s|0)%9);}}
  G.n36dress=stat;}
 {const _hb=hand18Build;hand18Build=function(H){const r=_hb(H);try{n36Dress(H);}catch(e){console.warn('n36Dress',e);}return r;};}
 
@@ -16021,7 +16067,7 @@ function edPlacePanel(opt){const Rg=cmReg('blds',ED.bld)||cmReg('blds',CMAP_REG.
  if(ED.tool!=='prop')return h;
  const Pr=cmReg('props',ED.prop)||cmReg('props',CMAP_REG.props[0][0]);
  h+='<div style="border:1px solid #2c3a48;padding:4px;margin:4px 0"><label>'+edEsc(TX('ed.t.prop'))+' <select id="ed-pr">'+opt(CMAP_REG.props.map(e=>e[0]),ED.prop,edPLabel)+'</select></label>';
- h+='<label>'+edEsc(TX('ed.variant'))+' <select id="ed-pv">'+opt(vopt(Pr.vars),String(ED.pvar),k=>k==='0'?TX('ed.auto'):k)+'</select></label>';
+ h+='<label>'+edEsc(TX('ed.variant'))+' <select id="ed-pv">'+opt(vopt(Pr.vars),String(ED.pvar),k=>k==='0'?TX('ed.auto'):Pr.o.st?TX('ed.st'+Math.floor((k-1)/Pr.o.st))+' '+((k-1)%Pr.o.st+1):k)+'</select></label>';
  h+='<label>'+edEsc(TX('ed.rot'))+' <select id="ed-pt">'+opt(rot,String(ED.prot),k=>(k*90)+'°')+'</select></label></div>';
  return h;}
 function edTop(){const E=ED.E;if(!E)return;const $e=id=>document.getElementById(id);$e('ed-mt').value=E.meta.title;$e('ed-au').value=E.meta.author;
