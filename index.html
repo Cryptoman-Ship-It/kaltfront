@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev43</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev44</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -2307,6 +2307,44 @@ MODEL.men.flughalle='hall42_men';MODEL.mas.drohnenhalle='hall42_mas';
 // AI: base planning role like every production building
 AI_ROLE.flughalle='front';AI_ROLE.drohnenhalle='front';
 
+// ===== dev44: Battle Colossus (Resistance) and Big Endoskeleton (Machines) – the two heavy walkers of the Robot Hall =====
+// User decision 2026-12-13 (concept arts v2, units/res-kampfkoloss.png + units/mas-gross-endo.png). Stats are set by the lead developer (owner gave a free hand).
+// Both are built in the Robot Hall (UT.<t>.prod = 'robhalle', like the Construction Titan / Assimilator) and need Robot Hall + Computing Core ('labor'), the late-game tech gate.
+// Values are DATA only: graphics in art-heavy-dev44-0.16.js, muzzle / walk / fire animation in fx-heavy-dev44-0.16.js, AI in ai-heavy-dev44-0.16.js, texts in i18n/vheavy44.js.
+// Simulation relevant (two new unit types) -> NET_V 24 -> 25 (net.js).
+//
+// STAT RATIONALE (final table of the build, dps = dmg / rof; costs in credits, build time = cost / 58 s):
+//   unit               cost  hp    armour  speed  weapons (dps nominal)
+//   Moloch (mas)       3000  1500  hv      1.15   gauss 145 / 2.1 s = 69 + laser 49          (benchmark heavy, Colossus Forge)
+//   Bulwark (men)      3500  1250  hv      1.5    ap 155 / 1.2 s = 129 (slow rof, splash when deployed)
+//   Primus (mas hero)  3000  1200  cy      1.25   laser 85 / 1.1 s = 77
+//   Construction Titan 3500  1050  cy      1.15   demolition fist 53 (engineer, no ranged weapon)
+//   Fortress Endo.     1800   650  cy      1.0    bullets 18 (deployed: 3 x laser 42 / .7 s)
+//   Battle Tank (men)  1600   680  hv      2.0    ap 58
+//   -> the new walkers sit right next to the Moloch / Bulwark as top-tier heavies: slowest of their faction (speed < 1.1), most HP of their faction after the base-
+//      building units, ~3500-3800 credits (more than a Moloch because each one also brings anti-air), tech-gated behind the Computing Core like Primus / Assimilator.
+//   Battle Colossus    3800  1700  hv      0.95   plasma minigun 14 / .13 s = 108 (wh 'en': x1.1 vs robots, no air) + anti-drone missiles 48 / .8 s = 60 (aaOnly rkt, x.8 vs air = 48)
+//   Big Endoskeleton   3500  1500  cy      1.05   core laser 52 / .55 s = 95 (wh 'laser') + anti-air laser 34 / .8 s = 42 (aaOnly 'aal', x1.4 vs air = 59)  robo (EMP / hack), Machines regen
+//   Reasoning: the Colossus gets slightly more HP and a longer build time because its main weapon is a sustained short-range (6) gun; the Endoskeleton is 300 cheaper and
+//   150 HP lighter because it is 'cy' (energy weapons deal x1.5 to it as to every robot), is hackable / EMP-able and regenerates inside the Machines net like all Machines units.
+//   Neither unit can attack buildings well (en x.5 / laser x.7 vs buildings, no splash): they are army killers, not siege units; the Bulwark stays the siege unit.
+const HEAVY44={
+ men:{type:'kampfkoloss',model:'kampfkoloss'},
+ mas:{type:'grossendo',model:'grossendo'},
+ vs:.032,                // render: voxel size of both walkers (a ~70 voxel walker is ~65 px tall at zoom 1: about twice the Construction Titan, 2.5x infantry)
+ walkSpd:1.6,            // render: walk cycle speed factor (u.anim * walkSpd -> 4 frames), as infantry
+ clear:.12               // sim (sim-heavy-dev44-0.16.js): free space (tiles) between a freshly built walker's body and the hall wall
+};
+UT.kampfkoloss={fac:'men',cat:'veh',insp:'Kampfkoloss',cost:3800,hp:1700,arm:'hv',spd:.95,sight:8,req:['robhalle','labor'],prod:'robhalle',big:1,sz:1.9,walk44:1,
+ wpn:{dmg:14,rng:6,rof:.13,wh:'en',fx:'en',noAir:1},                      // plasma minigun (ground only, sustained fire)
+ wpn2:{dmg:48,rng:8,rof:.8,wh:'rkt',fx:'rkt',aaOnly:1},                    // anti-drone missiles (air only, longer reach than Rotorcraft / Wing Hunter 5.5)
+ model:'kampfkoloss'};
+UT.grossendo={fac:'mas',cat:'veh',insp:'Großes Endoskelett',cost:3500,hp:1500,arm:'cy',spd:1.05,sight:8,req:['robhalle','labor'],prod:'robhalle',robo:1,big:1,sz:1.7,walk44:1,
+ wpn:{dmg:52,rng:6.5,rof:.55,wh:'laser',fx:'laser',noAir:1},              // rib-cage core laser (existing Machines laser, ground only)
+ wpn2:{dmg:34,rng:7.5,rof:.8,wh:'aal',fx:'laser',aaOnly:1},                // anti-air laser (existing Machines 'aal' type as in the Interceptor Nest)
+ model:'grossendo'};
+VOICE.kampfkoloss=VOICE.kampfkoloss||[];VOICE.grossendo=VOICE.grossendo||[];
+
 // ===== 0.16.0-dev41: numbers for the HUD pass (subgroups need none) – minimap markers, team pings, positional sound gate =====
 // Render / UI / sound only. The only protocol change is the ping message (k:'pg' / 'pgr'), which is why NET_V is 23.
 const HUD41={
@@ -2713,7 +2751,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev43 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev44 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2765,7 +2803,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev43",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev44",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2773,7 +2811,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev43",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev44",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3152,7 +3190,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev43",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev44",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3221,7 +3259,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev43",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev44",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3613,7 +3651,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev43 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev44 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3665,7 +3703,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev43",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev44",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3673,7 +3711,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev43",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev44",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4052,7 +4090,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev43",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev44",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4121,7 +4159,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev43",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev44",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4513,7 +4551,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev43 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev44 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4565,7 +4603,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev43",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev44",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4573,7 +4611,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev43",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev44",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -4952,7 +4990,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev43",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev44",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -5021,7 +5059,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev43",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev44",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5413,7 +5451,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev43 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev44 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5465,7 +5503,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev43",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev44",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5473,7 +5511,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev43",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev44",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5852,7 +5890,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev43",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev44",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5921,7 +5959,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev43",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev44",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6661,6 +6699,26 @@ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);for(const l of ['it','fr'])i
   D['BT.flughalle.n.men']=X.hm;D['BT.drohnenhalle.n.mas']=X.dm;D['INFO_B.flughalle.men']=X.hi;D['INFO_B.drohnenhalle.mas']=X.di;
   D['ROLE_B.flughalle']=X.hr;D['ROLE_B.drohnenhalle']=X.dr;
   if(D['INFO_B.fabrik.men'])D['INFO_B.fabrik.men']+=X.fm;if(D['INFO_B.fabrik.mas'])D['INFO_B.fabrik.mas']+=X.fd;}}
+
+// ===== dev44: Battle Colossus (Resistance) / Big Endoskeleton (Machines) texts (en, de, it, fr) =====
+// Keys follow the data paths (UT.<type>.name / UT.<type>.role / VOICE.<type>.<n>). Voice lines are short generic acknowledgements (no new lore).
+{const T={
+ en:{kn:'Battle Colossus',kr:'Eight-metre walking mech: the plasma minigun shreds ground targets, the shoulder pods fire anti-drone missiles at helicopters and drones. Slow and expensive – needs Robot Hall and Tinkerers\' Lab',
+  gn:'Big Endoskeleton',gr:'Seven-metre grown-metal endoskeleton: the rib-cage core laser burns ground targets, a second laser shoots down air units. Slow and expensive, can be hacked and EMP-ed – needs Robot Hall and Computing Core',
+  kv:['Colossus online.','Weapons hot.'],gv:['Heavy frame active.','Targets acquired.'],km:' The Battle Colossus is built here too (needs the Computing Core).',gm:' The Big Endoskeleton is built here too (needs the Computing Core).'},
+ de:{kn:'Kampfkoloss',kr:'Acht Meter großer Laufmech: Plasma-Minigun zerfetzt Bodenziele, die Schulter-Raketenwerfer schießen Antidrohnen-Raketen auf Hubschrauber und Drohnen. Langsam und teuer – braucht Roboterhalle und Tüftlerlabor',
+  gn:'Großes Endoskelett',gr:'Sieben Meter großes Endoskelett aus gewachsenem Metall: der Rippenkäfig-Kernlaser brennt Bodenziele nieder, ein zweiter Laser holt Lufteinheiten herunter. Langsam und teuer, hackbar und EMP-anfällig – braucht Roboterhalle und Rechenkern',
+  kv:['Koloss einsatzbereit.','Waffen scharf.'],gv:['Schwerer Rahmen aktiv.','Ziele erfasst.'],km:' Hier entsteht auch der Kampfkoloss (braucht das Tüftlerlabor).',gm:' Hier entsteht auch das Große Endoskelett (braucht den Rechenkern).'},
+ it:{kn:'Colosso da battaglia',kr:'Mech bipede alto otto metri: la minigun al plasma falcia i bersagli a terra, i lanciatori sulle spalle sparano missili antidrone contro elicotteri e droni. Lento e costoso – richiede Sala robot e Laboratorio degli inventori',
+  gn:'Grande endoscheletro',gr:"Endoscheletro di metallo cresciuto alto sette metri: il laser al centro della gabbia toracica brucia i bersagli a terra, un secondo laser abbatte i velivoli. Lento e costoso, hackerabile e vulnerabile agli EMP – richiede Sala robot e Nucleo di calcolo",
+  kv:['Colosso operativo.','Armi pronte.'],gv:['Telaio pesante attivo.','Bersagli individuati.'],km:' Qui nasce anche il Colosso da battaglia (richiede il Laboratorio degli inventori).',gm:' Qui nasce anche il Grande endoscheletro (richiede il Nucleo di calcolo).'},
+ fr:{kn:'Colosse de combat',kr:"Méca marcheur de huit mètres : la minigun à plasma déchiquette les cibles au sol, les lanceurs d'épaule tirent des missiles anti-drones sur hélicoptères et drones. Lent et coûteux – nécessite le Hall des robots et le Labo des bricoleurs",
+  gn:'Grand endosquelette',gr:"Endosquelette de métal grandi de sept mètres : le laser du cœur de cage thoracique brûle les cibles au sol, un second laser abat les appareils volants. Lent et coûteux, piratable et sensible aux IEM – nécessite le Hall des robots et le Noyau de calcul",
+  kv:['Colosse en ligne.','Armes chaudes.'],gv:['Châssis lourd actif.','Cibles acquises.'],km:" Le Colosse de combat y est aussi construit (nécessite le Laboratoire des bricoleurs).",gm:' Le Grand endosquelette y est aussi construit (nécessite le Noyau de calcul).'}};
+ for(const l of ['en','de','it','fr']){const D=I18N[l],X=T[l];
+  D['UT.kampfkoloss.name']=X.kn;D['UT.kampfkoloss.role']=X.kr;D['UT.grossendo.name']=X.gn;D['UT.grossendo.role']=X.gr;
+  X.kv.forEach((t,i)=>{D['VOICE.kampfkoloss.'+i]=t;});X.gv.forEach((t,i)=>{D['VOICE.grossendo.'+i]=t;});
+  if(D['INFO_B.robhalle.men'])D['INFO_B.robhalle.men']+=X.km;if(D['INFO_B.robhalle.mas'])D['INFO_B.robhalle.mas']+=X.gm;}}
 
 // ===== dev41 HUD pass: subgroups, team pings (EN / DE / IT / FR) =====
 {const EN={"sub41.tip":"click: make active subgroup · Ctrl+click: select only this type · Shift+click: remove from selection","sub41.hint":"Active subgroup: {0} – Tab / Shift+Tab switches it. Abilities act on it only.",
@@ -8515,6 +8573,18 @@ function hgOrderTgt(u){const o=u.o;if(!o||o.tid==null||(o.t!=='attack'&&o.t!=='a
  return r;};}
 {const _tc=tickClouds;tickClouds=function(dt){_tc(dt);if(G.hgRev&&G.hgRev.length){for(const r of G.hgRev)r.t+=dt;G.hgRev=G.hgRev.filter(r=>r.t<r.life);}};}
 
+// ===== dev44: exit clearance for the heavy walkers (simulation: part of NET_V 25) =====
+// spawnFrom (sim.js) puts a new unit on the first free exit tile, i.e. at the centre of the tile right next to the hall wall (0.5 tiles from the footprint edge).
+// A walker's body radius (unitRad = .32 x sz) is .54 (Big Endoskeleton) / .61 (Battle Colossus) tiles, so it would stand 0.04-0.11 tiles inside the wall.
+// Fix: heavy walkers (data flag walk44) are moved outwards along the exit direction until their body clears the wall by HEAVY44.clear tiles. Still the same tile
+// (the shift is < 0.5), so walkability / the exit animation (render only, glides from the facade to u.x / u.y) are unaffected. Pure function of the state, no rnd().
+{const _sf=spawnFrom;spawnFrom=function(o,type){const u=_sf(o,type);
+  if(u&&UT[type]&&UT[type].walk44&&u.exitB!=null){const b=ent(u.exitB);
+   if(b&&!b.dead&&b.kind==='b'){const d=ROT_DIRS[b.rot==null?ROT_DEF:b.rot],rad=unitRad(u),need=rad+HEAVY44.clear;
+    if(d[0]){const edge=d[0]>0?b.tx+b.w:b.tx,dist=(u.x-edge)*d[0];if(dist<need){const nx=edge+d[0]*need;if(walkT(Math.floor(nx),Math.floor(u.y)))u.x=nx;}}
+    else if(d[1]){const edge=d[1]>0?b.ty+b.h:b.ty,dist=(u.y-edge)*d[1];if(dist<need){const ny=edge+d[1]*need;if(walkT(Math.floor(u.x),Math.floor(ny)))u.y=ny;}}}}
+  return u;};}
+
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
 const AI_TECH_RESERVE=300;
@@ -9152,6 +9222,13 @@ function ai28Stats(o){const A=(G.ais||[]).find(a=>a.o===o);return A?Object.assig
 {const _aw=aiWants;aiWants=function(A,cnt,done,f,armyN){const W=_aw(A,cnt,done,f,armyN);const h=HALL42.hall[f],o=A.o;
   if(h&&HALL42.aiGate&&!cnt[h]&&done.fabrik&&done.radar&&G.t>=A.D.techT/A.P.techBias&&canProduce(o,h)&&!W.some(w=>w.t===h)){W.push({t:h,pri:1.9});W.dsort((a,b)=>a.pri-b.pri);}
   return W;};}
+
+// ===== dev44: AI picks the Battle Colossus / Big Endoskeleton from the Robot Hall at LOW weight =====
+// They are 3500-3800 credit top-tier walkers: the AI considers them only when they are unlocked and affordable (aiPickUnit gating), at ~45 % of a normal weight,
+// and after the first one the weight drops further so the AI does not mass them. aiUnitWeight itself (ai.js) is untouched.
+{const _w=aiUnitWeight;aiUnitWeight=function(t,o,f,en,nOwn){let w=_w(t,o,f,en,nOwn);
+  if(t==='kampfkoloss'||t==='grossendo'){w*=.45;if(nOwn>=1)w*=.4;}
+  return w;};}
 
 // ===== H1 (branch terrain-heights): AI on height maps =====
 // Ramps need nothing special (ground pathfinding already walks over ramp tiles and around cliffs). The army rally / gather point prefers
@@ -10994,6 +11071,80 @@ BM.hall42_mas=()=>{const v=new VB();
 // the hall models are procedural: register them for the build icon / placement ghost like every other building
 if(typeof GN2!=='undefined'&&GN2.order){/* build menu order is taken from BT (data-halls-dev42-0.16.js), GN2.order only drives the old preview sheets */}
 
+// ===== dev44: placeholder voxel models of the Battle Colossus (Resistance, ~8 m) and the Big Endoskeleton (Machines, ~7 m) – render only =====
+// "A real Blender pass comes later": these are procedural stand-ins in the engine's voxel style (like the dev42 halls). No A3D sprite sheet exists for them, so the 3D layer
+// falls back to these voxel sprites automatically (assets-3d.js). Frame = pose*4 + walk step: walk step 0-3 = walk cycle (u.anim, see walkFrame44 in fx-heavy-dev44-0.16.js), pose 0 = idle / walking, 1 and 2 = main weapon
+// firing (alternating barrel / flash), 3 = anti-air weapon firing. Coordinates: x = forward, y = sideways (y>0 = the weapon arm), z = up, 1 voxel = HEAVY44.vs tiles (~1.2 px at zoom 1).
+// Concept references: art v2 units/res-kampfkoloss.png (plasma minigun arm, shoulder missile pods, sensor head, power cell on the back, hazard stripes)
+// and units/mas-gross-endo.png ("grown metal": rib cage with red core, vein cables, scale plates, clawed long arms, skull head; no flesh).
+const WALK44=(f)=>[0,1,0,-1][f%4];
+UM.kampfkoloss=f=>{const v=new VB(),pose=f>>2,w=f&3,fire=pose===1||pose===2,aa=pose===3,st=WALK44(w)*4,bob=(w&1)+6;
+ // legs: thick hydraulic legs with knee guards and big flat feet
+ for(const s of [-1,1]){const ph=s*st,lift=ph>0?2:0,hip=[0,s*7,35],knee=[Math.round(ph*.5)+4,s*9,19+lift],foot=[ph,s*9,3+lift];
+  limb(v,hip,knee,7,'M');limb(v,knee,foot,6,'m');
+  v.box(knee[0]+1,knee[1]-4,knee[2]-3,knee[0]+6,knee[1]+4,knee[2]+4,'T');v.box(knee[0]+5,knee[1]-3,knee[2]-2,knee[0]+6,knee[1]+3,knee[2]+3,'Y');
+  v.box(foot[0]-5,foot[1]-5,lift,foot[0]+8,foot[1]+5,lift+3,'d');v.box(foot[0]+4,foot[1]-4,lift+3,foot[0]+8,foot[1]+4,lift+4,'M');v.box(foot[0]-4,foot[1]-3,lift+3,foot[0]+1,foot[1]+3,lift+5,'k');}
+ const z0=bob;
+ // pelvis + torso
+ v.box(-7,-10,28+z0,7,10,34+z0,'M');v.box(-6,-9,34+z0,6,9,36+z0,'d');
+ v.box(-10,-13,36+z0,10,13,46+z0,'m');v.box(-9,-12,46+z0,9,12,55+z0,'M');v.box(-6,-10,55+z0,6,10,57+z0,'m');
+ v.box(10,-7,38+z0,11,7,52+z0,'T');v.box(10,-3,44+z0,11,3,45+z0,'B');v.box(10,-1,41+z0,11,1,48+z0,'B');          // front plate with the cyan emblem
+ for(let x=-8;x<8;x+=4){v.box(x,13,38+z0,x+2,14,40+z0,'Y');v.box(x,-14,38+z0,x+2,-13,40+z0,'Y');v.box(x+2,13,38+z0,x+4,14,40+z0,'k');v.box(x+2,-14,38+z0,x+4,-13,40+z0,'k');}   // hazard stripes
+ v.box(-3,13,46+z0,3,14,53+z0,'l');v.box(-3,-14,46+z0,3,-13,53+z0,'l');
+ // back: power cell + vents
+ v.box(-16,-8,36+z0,-10,8,54+z0,'d');for(let y=-6;y<7;y+=4){v.box(-17,y,38+z0,-16,y+2,52+z0,'B');}v.box(-16,-9,52+z0,-10,9,55+z0,'k');
+ v.box(-13,-12,56+z0,-8,-8,62+z0,'k');v.box(-13,8,56+z0,-8,12,62+z0,'k');   // exhaust stacks
+ // head: sensor head with a cyan visor band
+ v.box(2,-5,57+z0,9,5,63+z0,'d');v.box(9,-4,58+z0,10,4,60+z0,'B');v.box(3,-6,59+z0,8,-5,62+z0,'T');v.box(3,5,59+z0,8,6,62+z0,'T');v.box(0,-1,63+z0,1,1,68+z0,'l');v.set(0,0,68+z0,'Y');
+ // shoulders
+ v.box(-6,13,52+z0,6,22,60+z0,'M');v.box(-6,-22,52+z0,6,-13,60+z0,'M');v.box(-7,14,60+z0,7,21,62+z0,'T');v.box(-5,-21,60+z0,5,-14,62+z0,'T');
+ // left arm (y<0): closed fist, swings against the right leg
+ {const sw=Math.round(-st*.5),sh=[0,-18,50+z0],el=[sw+2,-21,38+z0],fi=[sw+4,-20,27+z0];limb(v,sh,el,6,'M');limb(v,el,fi,6,'m');v.box(fi[0]-3,fi[1]-3,fi[2]-5,fi[0]+4,fi[1]+4,fi[2]+2,'d');v.box(fi[0]+3,fi[1]-3,fi[2]-3,fi[0]+4,fi[1]+3,fi[2]+1,'k');v.box(el[0]-1,el[1]-4,el[2]-1,el[0]+4,el[1]-3,el[2]+4,'Y');}
+ // shoulder missile pods on the left shoulder (anti-drone missiles); raised in the AA firing pose (frame 6)
+ {const up=aa?5:0,bz=62+z0;v.box(-6,-23,bz,10,-14,bz+4,'d');
+  for(let k=0;k<2;k++)for(let j=0;j<3;j++){const y=-22+j*3,z=bz+k*2;v.box(10,y,z,11+(aa?0:0),y+2,z+2,'k');v.box(8,y,z,10,y+2,z+2,aa?'E':'Y');}
+  if(aa){for(let k=0;k<2;k++)for(let j=0;j<3;j++){const y=-22+j*3,z=bz+k*2+up;v.box(11,y,z,13,y+1,z+1,'E');}v.box(-6,-23,bz+4,10,-14,bz+6,'T');}
+  else v.box(-6,-23,bz+4,10,-14,bz+5,'T');}
+ // right arm (y>0): plasma minigun – forearm housing + six rotating barrels
+ {const sw=Math.round(st*.3),sh=[0,18,50+z0],el=[sw+4,21,40+z0];limb(v,sh,el,6,'M');v.box(el[0]-3,el[1]-4,el[2]-6,el[0]+11,el[1]+4,el[2]+2,'M');v.box(el[0]-2,el[1]-4,el[2]+2,el[0]+9,el[1]+4,el[2]+3,'T');
+  const rc=fire?1:0,gx=el[0]+11-rc,gy=el[1],gz=el[2]-2;                                   // recoil: barrel group slides back 1 voxel while firing
+  v.cylx(gx,gx+4,gy,gz,4.2,'d');v.cylx(gx+4,gx+7,gy,gz,3.6,'l');
+  for(let k=0;k<6;k++){const a=k*Math.PI/3+(pose===2?Math.PI/6:0),by=gy+Math.round(Math.cos(a)*3),bz=gz+Math.round(Math.sin(a)*3);v.box(gx+7,by,bz,gx+17,by+1,bz+1,k%2?'k':'d');v.set(gx+17,by,bz,fire?'B':'m');}
+  v.cylx(gx+17,gx+18,gy,gz,3.2,'k');if(fire){v.cylx(gx+18,gx+20,gy,gz,2.2,'B');}
+  v.box(el[0]-2,el[1]+4,el[2]-4,el[0]+4,el[1]+5,el[2]+1,'Y');}
+ return v;};
+UM.grossendo=f=>{const v=new VB(),pose=f>>2,w=f&3,fire=pose===1||pose===2,aa=pose===3,st=WALK44(w)*4,bob=w&1,z0=bob;
+ // legs: digitigrade-looking skeleton legs with vein cables and three-toed claw feet
+ for(const s of [-1,1]){const ph=s*st,lift=ph>0?3:0,hip=[-2,s*6,28],knee=[Math.round(ph*.5)+5,s*8,15+lift],foot=[ph+1,s*8,3+lift];
+  limb(v,hip,knee,5,'d');limb(v,knee,foot,4,'d');limb(v,[hip[0]+1,hip[1]+s,hip[2]-1],[knee[0]+1,knee[1]+s,knee[2]+1],1,'R');limb(v,[knee[0]+1,knee[1]+s,knee[2]],[foot[0]+1,foot[1]+s,foot[2]+2],1,'R');
+  v.box(knee[0]-1,knee[1]-3,knee[2]-2,knee[0]+4,knee[1]+3,knee[2]+3,'M');v.box(hip[0]-3,hip[1]-3,hip[2]-3,hip[0]+3,hip[1]+3,hip[2]+2,'d');
+  limb(v,[foot[0],foot[1],foot[2]],[foot[0]+9,foot[1],lift],2,'k');limb(v,[foot[0],foot[1],foot[2]],[foot[0]+8,foot[1]-3,lift],2,'k');limb(v,[foot[0],foot[1],foot[2]],[foot[0]+8,foot[1]+3,lift],2,'k');limb(v,[foot[0],foot[1],foot[2]],[foot[0]-5,foot[1],lift],2,'d');}
+ // pelvis + spine
+ v.box(-6,-9,27+z0,3,9,32+z0,'d');v.box(-5,-8,32+z0,2,8,33+z0,'R');
+ for(let z=33;z<52;z+=2){v.box(-3,-2,z+z0,0,2,z+2+z0,z%4===1?'d':'d');}
+ v.box(-4,-1,33+z0,-3,1,52+z0,'R');
+ // rib cage: open rings around the spine, sternum in front, glowing core inside
+ for(let z=35;z<50;z+=3){const rw=11-Math.abs(z-43)*.28,rd=7-Math.abs(z-43)*.12;for(let a=-150;a<=150;a+=9){const t=a*Math.PI/180;v.set(-1+Math.cos(t)*rd,Math.sin(t)*rw,z+z0,a%18===0?'M':'d');}}
+ v.box(6,-1,36+z0,7,1,50+z0,'d');for(let z=37;z<49;z+=3)v.box(5,-2,z+z0,7,2,z+1+z0,'M');
+ v.box(0,-2,39+z0,4,2,45+z0,'E');v.box(-1,-1,40+z0,5,1,44+z0,fire?'s':'E');
+ if(fire){v.box(5,-1,40+z0,10,1,44+z0,'E');v.box(8,-1,41+z0,12,1,43+z0,pose===2?'M':'E');}
+ // shoulders: stacked scale plates, left and right (vein cables run over them)
+ for(const s of [-1,1]){const up=aa?4:0;for(let i=0;i<4;i++){const y0=s>0?9+i*2:-(9+i*2)-4,z=53-i*2+z0+(i===0?up:0);v.box(-5,y0,z,5,y0+4,z+2,i%2?'M':'d');if(i===0&&aa){v.box(-1,y0+1,z+2,1,y0+3,z+6,'E');}}
+  v.box(-1,s*9,52+z0,1,s*9+(s>0?3:-3),56+z0,'R');}
+ // head: skull with jaw and red eyes, leaning forward
+ v.box(-1,-2,52+z0,2,2,54+z0,'d');v.box(0,-4,54+z0,8,4,60+z0,'M');v.box(1,-3,60+z0,7,3,62+z0,'d');v.box(7,-3,51+z0,9,3,54+z0,'d');v.box(8,-3,55+z0,9,-1,57+z0,'E');v.box(8,1,55+z0,9,3,57+z0,'E');v.box(1,-4,54+z0,2,4,58+z0,'d');
+ // long clawed arms, swinging against the legs
+ for(const s of [-1,1]){const sw=Math.round(-s*st*.5),sh=[0,s*12,51+z0],el=[sw+4,s*16,34+z0],wr=[sw+7,s*15,17+z0];
+  limb(v,sh,el,4,'d');limb(v,el,wr,4,'d');limb(v,[sh[0]+1,sh[1],sh[2]-1],[el[0]+1,el[1],el[2]],1,'R');limb(v,[el[0]+1,el[1]+s,el[2]],[wr[0]+1,wr[1]+s,wr[2]+1],1,'R');
+  v.box(el[0]-2,el[1]-3,el[2]-2,el[0]+3,el[1]+3,el[2]+3,'M');v.box(wr[0]-2,wr[1]-2,wr[2]-2,wr[0]+3,wr[1]+3,wr[2]+2,'d');
+  for(const dy of [-3,0,3])limb(v,[wr[0]+1,wr[1]+dy*.4,wr[2]-1],[wr[0]+4,wr[1]+dy,wr[2]-9],2,'k');}
+ return v;};
+UMS.kampfkoloss=HEAVY44.vs;UMS.grossendo=HEAVY44.vs;TPIV.kampfkoloss=[0,0];TPIV.grossendo=[0,0];
+// muzzle points (voxels, relative to the model origin; render-muzzle-0.15.5.js): k = main weapon barrels, sec = anti-air launcher tubes
+{const gx=26+4-1,gy=21,gz=38;const ring=[];for(let k=0;k<6;k++){const a=k*Math.PI/3;ring.push([gx+17+4,gy+Math.cos(a)*3,gz+Math.sin(a)*3]);}
+ MUZ15.u.kampfkoloss={k:ring,sec:[[12,-21,64],[12,-18,64],[12,-15,64],[12,-21,66],[12,-18,66],[12,-15,66]]};
+ MUZ15.u.grossendo={k:[[10,0,42]],sec:[[0,-14,60],[0,14,60]]};}
+
 // ===== 0.16.0-dev25: new selection portraits for the Fighter (kaempfer) and the Hunter (jaeger) =====
 // The painted 0.14 portraits still showed the old designs (Hunter skull face, old Fighter helmet; redesign decided 07.12.2026)
 // and looked alike with Combat Android / Fortress / Assimilator. Self-made: Blender close-up of the current Phase-2 models
@@ -11181,7 +11332,7 @@ function drawQfx(c,x,y,k,Z,t){c.save();c.translate(x,y);c.scale(Z,Z);c.lineCap='
 function hpBar(c,x,y,w,k,col){c.fillStyle='rgba(0,0,0,.75)';c.fillRect(x-w/2-1,y-1,w+2,5);c.fillStyle=col||(k>.5?'#3cdc3c':k>.25?'#f0d030':'#f03a2a');c.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,k)),3);}
 function drawUnit(c,u,sx,sy){const Z=G.zoom,t=G.t,D=UT[u.type],fac=D.fac;
  if(D.spy&&u.disg&&G.pl.includes(ME)&&hostile(u.owner,ME))return drawUnit(c,spyProxy(u,ME),sx,sy);// 0.11: Chamäleon erscheint dem Gegner als eigene Einheit
- const[m,st]=unitModel(u);const inf=D.cat==='inf';let frame=st!==null?st:inf?((u.anim*1.6|0)%4):0;const SZ=D.sz||1;
+ const[m,st]=unitModel(u);const inf=D.cat==='inf';let frame=st!==null?st:inf?((u.anim*1.6|0)%4):D.walk44?walkFrame44(u):0;const SZ=D.sz||1;
  if(u.qfx&&u.qfx.k==='phase'&&t<u.qfx.until)return;
  if(u.type==='sklave'&&st===null&&u.o.t==='idle'&&(Math.sin(t*2.3+u.id)>.93))frame=(t*20|0)%2?1:3;// Zucken
  if(u.qfx&&u.qfx.k==='spasm'&&t<u.qfx.until){sx+=Math.sin(t*40+u.id)*3;sy+=Math.cos(t*52+u.id)*2;}
@@ -12880,7 +13031,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=24,/* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev43',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=25,/* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev44',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -14067,6 +14218,10 @@ const A3D_ICONS_DARK={
 // dev42 (generated by tools/d42/gen-icons.cjs): placeholder build-bar icons for the Hangar / Drone Hall, rendered from the placeholder voxel models.
 // 3D model pending concept art approval; replace with Blender-rendered icons then.
 (function(){const I={"flughalle|men":"data:image/webp;base64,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","drohnenhalle|mas":"data:image/webp;base64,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"};for(const k in I){A3D_ICONS[k]=I[k];A3D_ICONS_DARK[k]=I[k];}})();
+
+// dev44 (generated by tools/d44/gen-icons.cjs): placeholder build-bar icons for the Battle Colossus / Big Endoskeleton, rendered from the placeholder voxel models.
+// A real Blender pass comes later; replace with Blender-rendered icons then.
+(function(){const I={"kampfkoloss|men":"data:image/webp;base64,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","grossendo|mas":"data:image/webp;base64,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"};for(const k in I){A3D_ICONS[k]=I[k];A3D_ICONS_DARK[k]=I[k];}})();
 
 // GENERATED by art/models/scripts/pack_props.py – do not edit. Phase 3 batch 1: pre-rendered 3D map props
 // (one view per variant, sheets shared by every instance); used by assets-3d-props-0.16.js in the 3D art mode only.
@@ -16927,6 +17082,14 @@ const HALL_TYPES42={flughalle:1,drohnenhalle:1};
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,[x,y]=w2s(b.x+Math.cos(a)*R,b.y+Math.sin(a)*R,pz);const on=lift?(Math.floor(t*10)%2===0):(((t*5-i)%8+8)%8<1.6);glow(c,x,y,(on?8:3)*Z,rgb,on?.95:.3);}
   if(lift){const e=(t-b.exitT)/HALL42.liftT,[x,y]=w2s(b.x,b.y,pz);c.globalAlpha=Math.max(0,.55*(1-e));c.strokeStyle='rgba('+rgb+',.8)';c.lineWidth=2*Z;c.beginPath();c.ellipse(x,y,(10+e*34)*Z,(5+e*17)*Z,0,0,7);c.stroke();}
   c.restore();};}
+
+// ===== dev44: walk cycle + firing pose of the Battle Colossus / Big Endoskeleton (render only: reads sim state u.anim / u.fire / u.fire2, writes nothing, no rnd()) =====
+// drawUnit (render.js) asks walkFrame44(u) for the sprite frame of units with data flag walk44: pose*4 + walk step (see art-heavy-dev44-0.16.js).
+// u.anim only advances on real steps (a unit that stands still keeps the step it stopped on); u.fire / u.fire2 are the sim's 0.12 s / 0.1 s weapon timers.
+function walkFrame44(u){const w=((u.anim*HEAVY44.walkSpd)|0)&3;
+ if(u.fire>0&&UT[u.type].wpn)return 4+(((G.t*14+u.id)|0)&1)*4+w;   // main weapon: alternate pose 1 / 2 about 14 times a second (minigun barrels turning), legs keep their step
+ if(u.fire2>0)return 12+w;                                          // anti-air launcher / laser: pose 3
+ return w;}
 
 // ===== 0.16.0-dev41: StarCraft-style subgroups in a multi-type selection =====
 // The unit panel lists the selected own units grouped by type. One type is the ACTIVE subgroup (highlighted). Tab / Shift+Tab cycles it, a click on a type icon
