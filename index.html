@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev50</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev51</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -326,7 +326,6 @@ body.fac-men #selinfo{color:#e8dcc0}
 <script>
 (()=>{
 "use strict";
-const SKIN_DEFAULT="pop3d";
 // ===== Determinismus 0.7: gleiche Mathematik in jedem Browser (Lockstep-Mehrspieler) =====
 // sin/cos/atan2/hypot sind in JS-Engines nicht bitgleich spezifiziert. Für die Simulation werden sie hier
 // aus reinen IEEE-Grundrechenarten (+ − × ÷ √) gebaut (fdlibm-Polynome) – damit rechnen Firefox, Chromium
@@ -2426,6 +2425,30 @@ const FLAK50={barrels:4,share:.5,airBarrels:2,scan:.35,hold:.6,soundBarrel:0,per
 UT.flakpz.wpn.quad=1;delete UT.flakpz.wpn.twin;
 RESEARCH.gefechtsturm={cost:1200,time:60,fac:'men',at:'fabrik',icon:'turret'};
 
+// ===== dev51: energy-ammo look (data only; drawn by render-energy-dev51-0.16.js, heard via snd-energy-dev51-0.16.js) =====
+// Lore (owner, 2026-12-14): all Kaltfront units fire energy ammunition, which is why shot effects carry a silver-blue shimmer.
+// Render / sound only: nothing here is sim state, hashed or sent over the net (NET_V stays 30). 'r,g,b' strings like the rest of the effect data.
+// Every shot shares a silver-blue core (centre + body); only the halo / muzzle / impact sparks carry the faction:
+//   Resistance: warmer cyan halo, slight flicker.   Machines: colder, whiter body + halo, steady, with a thin red fringe.
+// Only the Flame Tower (kind 'fire', fuel fire) and melee ('bite') are not energy and keep their own look.
+const ENAMMO={
+ core:'245,250,255',   // #f5faff hot centre of every shot
+ body:'196,222,255',   // #c4deff silver-blue body (Resistance)
+ fac:{
+  men:{body:'196,222,255',halo:'120,214,255',muz:'150,225,255',fringe:null,flick:.12,w:1.12},                  // halo #78d6ff
+  mas:{body:'222,234,255',halo:'176,200,255',muz:'176,200,255',fringe:'255,70,80',flick:0,w:.9}},              // body #deeaff, halo #b0c8ff, fringe #ff4650
+ // Machines' red fringe alpha per kind (thin edge under the halo); Resistance has none
+ fringeA:{bul:.22,en:.26,zap:.26,laser:.34,plas:.34,rail:.3,gauss:.3,shell:.28,rkt:.24,art:.24,gren:.24,nano:.2,sing:.24},
+ // kinds that get the energy look (kind = projectile kind = weapon fx). tint = ordnance / special hue that stays as the OUTER halo (core + body are still silver-blue)
+ kinds:{bul:{},en:{},zap:{},laser:{},plas:{},shell:{},rail:{},gauss:{},rkt:{},art:{},gren:{},nano:{tint:'60,255,170'},sing:{tint:'200,60,255'}},
+ // not energy: keeps its fire colours
+ off:{fire:1,bite:1},
+ // sim 'hit' particles carry a hard-coded colour (sim.js); remapped at draw time (never edited in the sim): plasma / gauss / shell+rail -> silver-blue
+ hit:{'255,70,40':1,'200,230,255':1,'255,220,140':1},
+ // impact spark mix (core, body, halo, +fringe for Machines)
+ sparkMix:true
+};
+
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
 const LANGS=[{id:'de',name:'Deutsch'},{id:'en',name:'English'},{id:'it',name:'Italiano'},{id:'fr',name:'Français'}];
@@ -2821,7 +2844,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev50 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2873,7 +2896,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev50",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev51",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2881,7 +2904,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev50",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev51",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3252,7 +3275,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev50",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev51",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3321,7 +3344,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev50",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev51",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3713,7 +3736,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev50 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3765,7 +3788,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev50",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev51",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3773,7 +3796,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev50",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev51",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4144,7 +4167,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev50",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev51",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4213,7 +4236,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev50",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev51",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4605,7 +4628,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev50 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4657,7 +4680,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev50",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev51",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4665,7 +4688,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev50",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev51",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -5036,7 +5059,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev50",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev51",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -5105,7 +5128,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev50",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev51",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5497,7 +5520,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev50 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5549,7 +5572,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev50",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev51",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5557,7 +5580,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev50",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev51",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5928,7 +5951,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev50",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev51",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -5997,7 +6020,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev50",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev51",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -11495,7 +11518,7 @@ function drawUnit(c,u,sx,sy){const Z=G.zoom,t=G.t,D=UT[u.type],fac=D.fac;
  else{c.save();c.globalCompositeOperation='lighter';glow(c,sx,yy-10*Z,14*Z*SZ,'80,200,255',.25+.2*Math.random());c.restore();}
  if(hk)drawFist(c,sx-4*Z*SZ,yy-(inf?14:9)*Z*SZ,.9*Z*Math.min(1.6,SZ),.85);
  if(u.type==='bautitan')drawFist(c,sx-5*Z,yy-30*Z,1.1*Z,.9);
- if(u.fire>0&&D.wpn&&!MUZ15.u[u.type]&&!(typeof mz31Has==='function'&&mz31Has())){const a=u.tface;const[mx,my]=w2s(u.x+Math.cos(a)*.4*SZ,u.y+Math.sin(a)*.4*SZ,inf?12:10*SZ);c.save();c.globalCompositeOperation='lighter';glow(c,mx,my,(D.wpn.fx==='gauss'?14:7)*Z,D.wpn.fx==='gauss'?'200,230,255':'255,220,140',.8);c.restore();}
+ if(u.fire>0&&D.wpn&&!MUZ15.u[u.type]&&!(typeof mz31Has==='function'&&mz31Has())){const a=u.tface;const[mx,my]=w2s(u.x+Math.cos(a)*.4*SZ,u.y+Math.sin(a)*.4*SZ,inf?12:10*SZ);c.save();c.globalCompositeOperation='lighter';glow(c,mx,my,(D.wpn.fx==='gauss'?14:7)*Z,enMuz(D.wpn.fx,u.owner,D.wpn.fx==='gauss'?'200,230,255':'255,220,140'),.8);c.restore();}
  if(u.fire2>0&&!MUZ15.u[u.type]&&!(typeof mz31Has==='function'&&mz31Has())){const a=u.face+1.2;const[mx,my]=w2s(u.x+Math.cos(a)*.6,u.y+Math.sin(a)*.6,12);c.save();c.globalCompositeOperation='lighter';glow(c,mx,my,6*Z,pal==='masH'?ACC.men:ACC.mas,.8);c.restore();}
  if(D.builder&&u.o.t==='build'&&u.working===G.t){const[dx,dy]=w2s(u.x+Math.cos(t*3+u.id)*.4,u.y+Math.sin(t*3+u.id)*.4,24+Math.sin(t*5)*2);c.fillStyle='#2a2a22';c.fillRect(dx-3*Z,dy-1*Z,6*Z,2*Z);c.save();c.globalCompositeOperation='lighter';glow(c,dx,dy+1*Z,3*Z,ACC.men,.8);c.restore();}
  const top=yy-(s.oy-4)*Z;
@@ -11522,7 +11545,7 @@ function drawLinks(c){const Z=G.zoom,t=G.t;c.save();c.globalCompositeOperation='
   glow(c,bx,by,8*Z,ACC.men,.35+.2*Math.sin(t*6));}}
  c.restore();}
 // ---- Projektile & Partikel ----
-function beamCol(P){const f=isP(P.owner)?fOf(P.owner):'mas';if(P.kind==='laser')return f==='mas'?ACC.mas:ACC.men;if(P.kind==='zap'||P.kind==='en')return'110,210,255';if(P.kind==='sing')return'200,60,255';return'255,230,160';}
+function beamCol(P){const E51=enOf(P);if(E51)return E51.halo;/* dev51: energy palette (data-energy-dev51); old colours below only for kinds without it */const f=isP(P.owner)?fOf(P.owner):'mas';if(P.kind==='laser')return f==='mas'?ACC.mas:ACC.men;if(P.kind==='zap'||P.kind==='en')return'110,210,255';if(P.kind==='sing')return'200,60,255';return'255,230,160';}
 function drawFx(c){const Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
  for(const P of G.fx){const[sx,sy]=w2s(P.sx,P.sy,P.z),[tx,ty]=w2s(P.tx,P.ty,P.tz||6);
   if(P.kind==='gauss'){const k=1-Math.min(1,P.t/.3);c.strokeStyle=`rgba(160,210,255,${.35*k})`;c.lineWidth=9*Z;c.beginPath();c.moveTo(sx,sy);c.lineTo(tx,ty);c.stroke();c.strokeStyle=`rgba(255,255,255,${.95*k})`;c.lineWidth=2.4*Z;c.stroke();
@@ -11530,9 +11553,9 @@ function drawFx(c){const Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
    glow(c,sx,sy,14*Z*k,'200,230,255',.9*k);glow(c,tx,ty,12*Z,'220,240,255',.9*k);continue;}
   if(['laser','en','zap','sing','rail'].includes(P.kind)){const col=beamCol(P);c.strokeStyle=`rgba(${col},.9)`;c.lineWidth=(P.kind==='sing'?4:2)*Z;c.beginPath();c.moveTo(sx,sy);
     if(P.kind==='zap'){for(let k=1;k<6;k++){const q=k/6;c.lineTo(sx+(tx-sx)*q+(Math.random()-.5)*12*Z,sy+(ty-sy)*q+(Math.random()-.5)*12*Z);}}c.lineTo(tx,ty);c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=Z;c.stroke();glow(c,tx,ty,8*Z,col,.8);continue;}
-  if(P.kind==='bul'||P.kind==='fire'){c.strokeStyle=P.kind==='fire'?'rgba(255,140,40,.9)':'rgba(255,230,150,.9)';c.lineWidth=(P.kind==='fire'?4:1.2)*Z;c.beginPath();c.moveTo(sx,sy);c.lineTo(tx,ty);c.stroke();continue;}
+  if(P.kind==='bul'||P.kind==='fire'){c.strokeStyle=P.kind==='fire'?'rgba(255,140,40,.9)':'rgba('+((enOf(P)||{}).body||'255,230,150')+',.9)';c.lineWidth=(P.kind==='fire'?4:1.2)*Z;c.beginPath();c.moveTo(sx,sy);c.lineTo(tx,ty);c.stroke();continue;}
   const k=Math.min(1,P.t/P.dur);const arc=(P.kind==='art'||P.kind==='gren'||P.kind==='rkt')?Math.sin(k*Math.PI)*(P.kind==='art'?90:30):0;const[x,y]=w2s(P.x,P.y,P.z+((P.tz||6)-P.z)*k+arc);
-  if(P.kind==='plas')glow(c,x,y,7*Z,'255,90,40',.9);else if(P.kind==='nano')glow(c,x,y,6*Z,'60,255,170',.9);else if(P.kind==='gren')glow(c,x,y,5*Z,'80,200,255',.9);else{c.fillStyle='#ffd080';c.fillRect(x-1.5*Z,y-1.5*Z,3*Z,3*Z);glow(c,x,y,4*Z,'255,180,80',.5);}}
+  const E51=enOf(P)||{halo:'255,180,80',core:'255,208,128'};if(P.kind==='plas')glow(c,x,y,7*Z,E51.halo,.9);else if(P.kind==='nano')glow(c,x,y,6*Z,E51.halo,.9);else if(P.kind==='gren')glow(c,x,y,5*Z,E51.halo,.9);else{c.fillStyle='rgb('+E51.core+')';c.fillRect(x-1.5*Z,y-1.5*Z,3*Z,3*Z);glow(c,x,y,4*Z,E51.halo,.5);}}
  c.restore();
  for(const p of G.parts){const[x,y]=w2s(p.x,p.y,p.z);if(!onScr(x,y))continue;const k=p.t/p.life;
   if(p.k==='smoke'){c.fillStyle=`rgba(40,36,34,${.45*(1-k)})`;c.beginPath();c.arc(x,y,(6+k*14)*(p.s||1)*Z,0,7);c.fill();}
@@ -11541,7 +11564,7 @@ function drawFx(c){const Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
    if(p.k==='boom'){glow(c,x,y,(18+k*30)*p.s*Z,'255,150,60',1-k);glow(c,x,y,(8+k*8)*p.s*Z,'255,240,200',1-k);}
    else if(p.k==='spark'||p.k==='fire'){c.fillStyle=p.k==='fire'?`rgba(255,120,30,${1-k})`:`rgba(255,200,120,${1-k})`;c.fillRect(x,y,2*Z,2*Z);}
    else if(p.k==='spark2'){c.strokeStyle=`rgba(120,220,255,${1-k})`;c.lineWidth=Z;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*10*Z,y+(Math.random()-.5)*10*Z);c.stroke();}
-   else if(p.k==='hit')glow(c,x,y,10*(p.s||.5)*Z*(1+k),p.c||'255,220,140',1-k);
+   else if(p.k==='hit')glow(c,x,y,10*(p.s||.5)*Z*(1+k),enHit(p.c||'255,220,140'),1-k);
    else if(p.k==='emp'){const r=p.s*(.3+k*.7);const[a,b]=w2s(p.x+r,p.y,4);const rx=Math.abs(a-x)*1.4;c.strokeStyle=`rgba(${ACC.men},${1-k})`;c.lineWidth=3*Z;c.beginPath();c.ellipse(x,y,rx,rx/2,0,0,7);c.stroke();c.fillStyle=`rgba(60,160,255,${.18*(1-k)})`;c.fill();}
    else if(p.k==='ring'){const[a2]=w2s(p.x+p.s*(.3+k),p.y,p.z);const rx=Math.abs(a2-x)*1.3;c.strokeStyle=`rgba(200,230,255,${1-k})`;c.lineWidth=2*Z;c.beginPath();c.ellipse(x,y,rx,rx/2,0,0,7);c.stroke();}
    else if(p.k==='singb')glow(c,x,y,40*p.s*Z*(1-k*.5),'190,50,255',.9*(1-k));
@@ -11750,7 +11773,7 @@ function drawTurret14(c,b,sx,sy){const m=_bldModel13(b),T=TURRET14[m];if(!T||b.b
  const fr=(Math.floor(b._sp)%MG14.spinFrames)+(b.hp<b.maxhp*.35?MG14.dmgFrame:0);
  const pal=bldPal(b);const s=unitSpr(T.head,pal,b._ra,fr);const[hx,hy]=w2s(b.x,b.y,T.z*BZ);drawSpr(c,s,hx,hy,Z);
  if(firing&&(b._vb15||((now*30|0)%2===0))){const ca=Math.cos(b._ra),sa=Math.sin(b._ra),k0=b._vb15?Math.min(1,b.fire/.12):1;c.save();c.globalCompositeOperation='lighter';// 0.15.5: Feuer nur am gerade benutzten Rohr (wechselt je Schuss)
-  for(const [mx,my,mz] of T.muzzle.filter((q,i)=>!b._vb15||i===b._vb15.m)){const wx=b.x+(mx*ca-my*sa)/16,wy=b.y+(mx*sa+my*ca)/16;const[px,py]=w2s(wx,wy,(T.z+mz)*BZ);glow(c,px,py,7*Z,'255,210,120',.9*k0);c.fillStyle='#fff6c0';c.globalAlpha=k0;c.beginPath();c.arc(px,py,1.6*Z,0,7);c.fill();}
+  for(const [mx,my,mz] of T.muzzle.filter((q,i)=>!b._vb15||i===b._vb15.m)){const wx=b.x+(mx*ca-my*sa)/16,wy=b.y+(mx*sa+my*ca)/16;const[px,py]=w2s(wx,wy,(T.z+mz)*BZ);glow(c,px,py,7*Z,enMuz((BT[b.type].wpn||{}).fx,b.owner,'255,210,120'),.9*k0);c.fillStyle=enFor((BT[b.type].wpn||{}).fx,b.owner)?'rgb('+ENAMMO.core+')':'#fff6c0';c.globalAlpha=k0;c.beginPath();c.arc(px,py,1.6*Z,0,7);c.fill();}
   c.restore();}}
 
 // 0.14-dev: Darstellung der Modell-Tore und der bewegten Gebäudeteile (reine Darstellung, keine Simulation, kein rnd()).
@@ -11835,12 +11858,12 @@ function muzAssign15(P,src){const list=muzList15(src,P);if(!list){P._k15=-1;retu
   if(!['laser','en','zap','bul','fire','sing','rail','gauss'].includes(P.kind)){const k=Math.min(1,P.t/P.dur);P.x=o.x+(P.tx-o.x)*k;P.y=o.y+(P.ty-o.y)*k;}}
  G.fx=vis;try{_df(c);}finally{G.fx=real;for(const [P,a,b,z,x,y] of sv){P.sx=a;P.sy=b;P.z=z;P.x=x;P.y=y;}}};}
 // Mündungsfeuer: nur am zuletzt benutzten Rohr (wechselt mit jedem Schuss)
-function muzFlash15(c,src,list,k,k0,col,R){const o=muzPos15(src,list,k),[x,y]=w2s(o.x,o.y,o.z),Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
- glow(c,x,y,R*Z,col,.95*k0);c.fillStyle='#fff6c0';c.globalAlpha=k0;c.beginPath();c.arc(x,y,1.7*Z,0,7);c.fill();c.restore();}
+function muzFlash15(c,src,list,k,k0,col,R,core){const o=muzPos15(src,list,k),[x,y]=w2s(o.x,o.y,o.z),Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
+ glow(c,x,y,R*Z,col,.95*k0);c.fillStyle=core?'rgb('+core+')':'#fff6c0';c.globalAlpha=k0;c.beginPath();c.arc(x,y,1.7*Z,0,7);c.fill();c.restore();}
 {const _du=drawUnit;drawUnit=function(c,u,sx,sy){_du(c,u,sx,sy);if(u.dead||u.inside||!MUZ15.u[u.type]||!u._vb15||(typeof mz31Has==='function'&&mz31Has()))return;// fx31: 3D muzzle data winsconst E=MUZ15.u[u.type];
- if(u.fire>0)muzFlash15(c,u,E.k,u._vb15.m,Math.min(1,u.fire/.12),UT[u.type].wpn&&UT[u.type].wpn.fx==='gauss'?'200,230,255':'255,210,120',UT[u.type].wpn&&UT[u.type].wpn.fx==='gauss'?11:7);
- if(E.sec&&u.fire2>0)muzFlash15(c,u,E.sec,u._vb15.s,Math.min(1,u.fire2/.1),fOf(u.owner)==='mas'?ACC.mas:ACC.men,6);};}
-{const _db=drawBld;drawBld=function(c,b,sx,sy){_db(c,b,sx,sy);if(b.dead||b.built<1||!MUZ15.b[b.type]||!b._vb15||!(b.fire>0)||(BT[b.type].needPow&&lowPower(b.owner))||b.emp>0)return;muzFlash15(c,b,MUZ15.b[b.type].k,b._vb15.m,Math.min(1,b.fire/.12),'255,210,120',7);};}
+ if(u.fire>0)muzFlash15(c,u,E.k,u._vb15.m,Math.min(1,u.fire/.12),enMuz((UT[u.type].wpn||{}).fx,u.owner,UT[u.type].wpn&&UT[u.type].wpn.fx==='gauss'?'200,230,255':'255,210,120'),UT[u.type].wpn&&UT[u.type].wpn.fx==='gauss'?11:7,enCore((UT[u.type].wpn||{}).fx,u.owner));
+ if(E.sec&&u.fire2>0)muzFlash15(c,u,E.sec,u._vb15.s,Math.min(1,u.fire2/.1),enMuz((UT[u.type].wpn2||{}).fx,u.owner,fOf(u.owner)==='mas'?ACC.mas:ACC.men),6,enCore((UT[u.type].wpn2||{}).fx,u.owner));};}
+{const _db=drawBld;drawBld=function(c,b,sx,sy){_db(c,b,sx,sy);if(b.dead||b.built<1||!MUZ15.b[b.type]||!b._vb15||!(b.fire>0)||(BT[b.type].needPow&&lowPower(b.owner))||b.emp>0)return;muzFlash15(c,b,MUZ15.b[b.type].k,b._vb15.m,Math.min(1,b.fire/.12),enMuz((BT[b.type].wpn||{}).fx,b.owner,'255,210,120'),7,enCore((BT[b.type].wpn||{}).fx,b.owner));};}
 
 // ===== 0.16.0-dev4 (Phase 1c item 6): Storm Lance visuals =====
 // Pure drawing – no gameplay change (timing, damage, radius are untouched in sim.js). The beam still falls from above.
@@ -13180,7 +13203,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=30,/* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev50',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=30,/* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev51',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -13889,22 +13912,37 @@ function popBeam(c,ax,ay,bx,by,col,Z,w,flick){const f=flick?(.85+.15*Math.random
  c.strokeStyle=`rgba(${col},${.22*f})`;c.lineWidth=11*w*Z;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
  c.strokeStyle=`rgba(${col},${.85*f})`;c.lineWidth=4*w*Z;c.stroke();
  c.strokeStyle=`rgba(255,255,255,${.95*f})`;c.lineWidth=1.6*w*Z;c.stroke();}
+// dev51: thin red fringe of the Machines' shots = two fine lines beside the shot (offset off px each side), not a wide red glow underneath (which would turn the shot pink)
+function popFringe(c,ax,ay,bx,by,E,Z,off,lw,f){const dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy)||1,nx=-dy/l*off*Z,ny=dx/l*off*Z;c.lineCap='round';c.strokeStyle='rgba('+E.fringe+','+Math.min(1,E.fa*1.9*f)+')';c.lineWidth=lw*Z;
+ c.beginPath();c.moveTo(ax+nx,ay+ny);c.lineTo(bx+nx,by+ny);c.moveTo(ax-nx,ay-ny);c.lineTo(bx-nx,by-ny);c.stroke();}
+// dev51: energy beam: Machines get a thin red fringe beside the halo, Resistance flickers slightly (render-only Math.random)
+function popBeamE(c,ax,ay,bx,by,E,Z,w,flick){const f=(flick&&E.flick)?(1-E.flick+E.flick*Math.random()):1;c.lineCap='round';w*=E.w;
+ if(E.fringe)popFringe(c,ax,ay,bx,by,E,Z,5.4*w,1.5*w,f);
+ c.strokeStyle='rgba('+E.halo+','+(.22*f)+')';c.lineWidth=11*w*Z;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();
+ c.strokeStyle='rgba('+E.body+','+(.85*f)+')';c.lineWidth=4*w*Z;c.stroke();
+ c.strokeStyle='rgba('+E.core+','+(.95*f)+')';c.lineWidth=1.6*w*Z;c.stroke();}
 function popStar(c,x,y,r,col,a){c.strokeStyle=`rgba(${col},${a})`;c.lineWidth=Math.max(1,r*.18);c.lineCap='round';c.beginPath();for(let k=0;k<4;k++){const q=k*Math.PI/4+.4;c.moveTo(x-Math.cos(q)*r,y-Math.sin(q)*r*.6);c.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r*.6);}c.stroke();}
 function drawFxPop(c){const Z=G.zoom;c.save();c.globalCompositeOperation='lighter';
  for(const P of G.fx){const[sx,sy]=w2s(P.sx,P.sy,P.z),[tx,ty]=w2s(P.tx,P.ty,P.tz||6);
-  if(P.kind==='gauss'){const k=1-Math.min(1,P.t/.3);popBeam(c,sx,sy,tx,ty,'150,210,255',Z,1.4*k+.2,false);
-   for(let q=.15;q<1;q+=.17){const x=sx+(tx-sx)*q,y=sy+(ty-sy)*q;c.strokeStyle=`rgba(190,230,255,${.7*k*(1-q)})`;c.lineWidth=1.6*Z;c.beginPath();c.ellipse(x,y,6*Z,10*Z,Math.atan2(ty-sy,tx-sx),0,7);c.stroke();}
-   popGlow(c,sx,sy,18*Z*k,'200,230,255',.9*k);popGlow(c,tx,ty,16*Z,'220,240,255',.9*k);popStar(c,tx,ty,14*Z*k,'230,245,255',.9*k);continue;}
-  if(['laser','en','zap','sing','rail'].includes(P.kind)){const col=beamCol(P);
+  if(P.kind==='gauss'){const k=1-Math.min(1,P.t/.3),E=enOf(P);popBeamE(c,sx,sy,tx,ty,E,Z,1.4*k+.2,false);
+   for(let q=.15;q<1;q+=.17){const x=sx+(tx-sx)*q,y=sy+(ty-sy)*q;c.strokeStyle=`rgba(${E.body},${.7*k*(1-q)})`;c.lineWidth=1.6*Z;c.beginPath();c.ellipse(x,y,6*Z,10*Z,Math.atan2(ty-sy,tx-sx),0,7);c.stroke();}
+   popGlow(c,sx,sy,18*Z*k,E.halo,.9*k);popGlow(c,tx,ty,16*Z,E.body,.9*k);popStar(c,tx,ty,14*Z*k,E.core,.9*k);if(E.fringe)popGlow(c,tx,ty,20*Z*k,E.fringe,E.fa*k);continue;}
+  if(['laser','en','zap','sing','rail'].includes(P.kind)){const E=enOf(P),col=E.halo;
    if(P.kind==='zap'){const pts=[[sx,sy]];for(let k=1;k<7;k++){const q=k/7;pts.push([sx+(tx-sx)*q+(Math.random()-.5)*14*Z,sy+(ty-sy)*q+(Math.random()-.5)*14*Z]);}pts.push([tx,ty]);
-    for(const [lw,a,cl] of [[10,.2,col],[3.5,.85,col],[1.3,1,'255,255,255']]){c.strokeStyle=`rgba(${cl},${a})`;c.lineWidth=lw*Z;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();}}
-   else popBeam(c,sx,sy,tx,ty,col,Z,P.kind==='sing'?1.7:1,true);
-   popGlow(c,sx,sy,7*Z,col,.8);popGlow(c,tx,ty,13*Z,col,.95);popGlow(c,tx,ty,5*Z,'255,255,255',.9);popStar(c,tx,ty,9*Z,col,.8);continue;}
-  if(P.kind==='bul'){const dx=tx-sx,dy=ty-sy;c.strokeStyle='rgba(255,210,90,.35)';c.lineWidth=4*Z;c.lineCap='round';c.beginPath();c.moveTo(sx+dx*.35,sy+dy*.35);c.lineTo(tx,ty);c.stroke();c.strokeStyle='rgba(255,250,200,.95)';c.lineWidth=1.6*Z;c.beginPath();c.moveTo(sx+dx*.6,sy+dy*.6);c.lineTo(tx,ty);c.stroke();popGlow(c,tx,ty,5*Z,'255,220,120',.8);popGlow(c,sx,sy,6*Z,'255,200,90',.7);continue;}
+    for(const [lw,a,cl] of [[10,.2,E.halo],[3.5,.85,E.body],[1.3,1,E.core]]){c.strokeStyle=`rgba(${cl},${a})`;c.lineWidth=lw*Z;c.lineJoin='round';c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();}}
+   else popBeamE(c,sx,sy,tx,ty,E,Z,P.kind==='sing'?1.7:1,true);
+   popGlow(c,sx,sy,7*Z,E.halo,.8);popGlow(c,tx,ty,13*Z,E.halo,.95);popGlow(c,tx,ty,5*Z,E.core,.9);popStar(c,tx,ty,9*Z,E.body,.8);if(E.fringe)popGlow(c,tx,ty,16*Z,E.fringe,E.fa*.7);continue;}
+  if(P.kind==='bul'){const E=enOf(P),dx=tx-sx,dy=ty-sy,f=E.flick?(1-E.flick+E.flick*Math.random()):1;c.lineCap='round';// dev51: silver-blue core + faction halo (+ thin red fringe for Machines)
+   if(E.fringe)popFringe(c,sx+dx*.4,sy+dy*.4,tx,ty,E,Z,2.6*E.w,.9,f);
+   c.strokeStyle='rgba('+E.halo+','+(.38*f)+')';c.lineWidth=4*E.w*Z;c.beginPath();c.moveTo(sx+dx*.35,sy+dy*.35);c.lineTo(tx,ty);c.stroke();
+   c.strokeStyle='rgba('+E.body+','+(.95*f)+')';c.lineWidth=2*E.w*Z;c.beginPath();c.moveTo(sx+dx*.55,sy+dy*.55);c.lineTo(tx,ty);c.stroke();
+   c.strokeStyle='rgba('+E.core+',.95)';c.lineWidth=1*Z;c.beginPath();c.moveTo(sx+dx*.7,sy+dy*.7);c.lineTo(tx,ty);c.stroke();
+   popGlow(c,tx,ty,5*Z,E.halo,.8);popGlow(c,sx,sy,6*Z,E.halo,.7);continue;}
   if(P.kind==='fire'){for(let q=0;q<1;q+=.14){const x=sx+(tx-sx)*q,y=sy+(ty-sy)*q-Math.sin(q*3)*3*Z,r=(3+q*7)*Z;popGlow(c,x,y,r*1.8,'255,110,30',.5);popGlow(c,x,y,r,'255,220,90',.7);}continue;}
   const k=Math.min(1,P.t/P.dur);const arc=(P.kind==='art'||P.kind==='gren'||P.kind==='rkt')?Math.sin(k*Math.PI)*(P.kind==='art'?90:30):0;const[x,y]=w2s(P.x,P.y,P.z+((P.tz||6)-P.z)*k+arc);
-  if(P.kind==='plas'){popGlow(c,x,y,11*Z,'255,90,40',.9);popGlow(c,x,y,4*Z,'255,240,200',1);}else if(P.kind==='nano')popGlow(c,x,y,8*Z,'60,255,170',.95);else if(P.kind==='gren'){popGlow(c,x,y,8*Z,'80,200,255',.9);popGlow(c,x,y,3*Z,'255,255,255',1);}
-  else{const[px,py]=w2s(P.x,P.y,P.z+((P.tz||6)-P.z)*Math.max(0,k-.08)+(arc?Math.sin(Math.max(0,k-.08)*Math.PI)*(P.kind==='art'?90:30):0));c.strokeStyle='rgba(255,170,70,.6)';c.lineWidth=3*Z;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();popGlow(c,x,y,6*Z,'255,190,90',.8);popGlow(c,x,y,2.4*Z,'255,255,230',1);}}
+  const E=enOf(P)||EN_OLD;// dev51: energy look (melee 'bite' keeps the old look); plasma / grenade / nano keep their size, ordnance streaks get the shared silver-blue core
+  if(P.kind==='plas'){popGlow(c,x,y,11*Z,E.halo,.9);if(E.fringe)popGlow(c,x,y,13*Z,E.fringe,E.fa);popGlow(c,x,y,6*Z,E.body,.9);popGlow(c,x,y,3.5*Z,E.core,1);}else if(P.kind==='nano'){popGlow(c,x,y,8*Z,E.halo,.95);if(E.fringe)popGlow(c,x,y,10*Z,E.fringe,E.fa);popGlow(c,x,y,3.5*Z,E.core,1);}else if(P.kind==='gren'){popGlow(c,x,y,8*Z,E.halo,.9);if(E.fringe)popGlow(c,x,y,10*Z,E.fringe,E.fa);popGlow(c,x,y,3*Z,E.core,1);}
+  else{const[px,py]=w2s(P.x,P.y,P.z+((P.tz||6)-P.z)*Math.max(0,k-.08)+(arc?Math.sin(Math.max(0,k-.08)*Math.PI)*(P.kind==='art'?90:30):0));if(E.fringe)popFringe(c,px,py,x,y,E,Z,3,1,1);c.strokeStyle='rgba('+E.halo+',.6)';c.lineWidth=3*Z;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();c.strokeStyle='rgba('+E.body+',.9)';c.lineWidth=1.4*Z;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();popGlow(c,x,y,6*Z,E.halo,.8);popGlow(c,x,y,2.4*Z,E.core,1);}}
  c.restore();
  // particles: smoke first (normal blend), then glowing stuff
  for(const p of G.parts){if(p.k!=='smoke'&&p.k!=='dust'&&p.k!=='puff')continue;const[x,y]=w2s(p.x,p.y,p.z);if(!onScr(x,y))continue;const k=p.t/p.life;
@@ -13927,7 +13965,7 @@ function drawFxPop(c){const Z=G.zoom;c.save();c.globalCompositeOperation='lighte
   c.save();c.globalCompositeOperation='lighter';
   if(p.k==='spark'||p.k==='fire'){const col=p.k==='fire'?'255,120,30':'255,210,110';c.strokeStyle=`rgba(${col},${1-k})`;c.lineWidth=1.8*Z;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x-(p.vx||0)*3*Z,y+((p.vz||10)*.08)*Z);c.stroke();popGlow(c,x,y,(p.k==='fire'?7:3.5)*Z,col,.7*(1-k));}
   else if(p.k==='spark2'){c.strokeStyle=`rgba(120,230,255,${1-k})`;c.lineWidth=1.5*Z;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*12*Z,y+(Math.random()-.5)*12*Z);c.stroke();popGlow(c,x,y,4*Z,'120,230,255',.6*(1-k));}
-  else if(p.k==='hit'){const r=10*(p.s||.5)*Z*(1+k);popGlow(c,x,y,r*1.4,p.c||'255,220,140',1-k);popStar(c,x,y,r,p.c||'255,230,160',(1-k));}
+  else if(p.k==='hit'){const r=10*(p.s||.5)*Z*(1+k),hc=enHit(p.c||'255,220,140');popGlow(c,x,y,r*1.4,hc,1-k);popStar(c,x,y,r,hc,(1-k));}
   else if(p.k==='emp'){const r=p.s*(.3+k*.7);const[a]=w2s(p.x+r,p.y,4);const rx=Math.abs(a-x)*1.4;c.strokeStyle=`rgba(${ACC.men},${1-k})`;c.lineWidth=5*Z;c.beginPath();c.ellipse(x,y,rx,rx/2,0,0,7);c.stroke();c.strokeStyle=`rgba(255,255,255,${.8*(1-k)})`;c.lineWidth=1.5*Z;c.stroke();c.fillStyle=`rgba(60,180,255,${.16*(1-k)})`;c.fill();}
   else if(p.k==='ring'){const[a2]=w2s(p.x+p.s*(.3+k),p.y,p.z);const rx=Math.abs(a2-x)*1.3;c.strokeStyle=`rgba(200,235,255,${1-k})`;c.lineWidth=3*Z;c.beginPath();c.ellipse(x,y,rx,rx/2,0,0,7);c.stroke();}
   else if(p.k==='singb'){popGlow(c,x,y,44*p.s*Z*(1-k*.5),'200,60,255',.9*(1-k));popGlow(c,x,y,14*p.s*Z,'255,220,255',.8*(1-k));}
@@ -15383,22 +15421,22 @@ const A3D_MUZZLE={"base":{"assim":{"walk0_d00":{"w1":[[4.1,-14.2]]},"walk1_d00":
 // ===== fx31: muzzle flash look per weapon effect (data only; drawn by render-muzzle-fx31-0.16.js) =====
 // Keyed by the weapon's fx (UT[..].wpn.fx / wpn2.fx). col: 'r,g,b' (null = owner faction accent, like beamCol for lasers).
 // r: glow radius, len: forward streak length, core: hot centre radius (all in engine screen px, scaled by zoom),
-// a: peak alpha. Neon-pop palette from drawFx (bullet tracer 255,230,150 / plasma 255,90,40 / energy 110,210,255 / gauss 200,230,255).
+// a: peak alpha. dev51: col 'energy' = the silver-blue energy-ammo palette of the shooter's faction (data-energy-dev51-0.16.js, enFor); only fire (Flame Tower) keeps its own colour.
 // Drawn additively ('lighter') and kept subtle; fades over the weapon's fire timer (u.fire .12 s, u.fire2 .1 s).
 const FLASH31={
- bul:  {col:'255,205,110',r:6, len:7, core:1.4,a:.85},
- laser:{col:null,         r:5, len:4, core:1.2,a:.8},
- plas: {col:'255,90,40',  r:8, len:5, core:1.8,a:.85},
- en:   {col:'110,210,255',r:7, len:4, core:1.5,a:.8},
- zap:  {col:'110,210,255',r:9, len:0, core:2.0,a:.75},
- gauss:{col:'200,230,255',r:12,len:9, core:2.2,a:.9},
- rail: {col:'200,230,255',r:9, len:8, core:1.8,a:.85},
- shell:{col:'255,170,70', r:11,len:10,core:2.2,a:.9},
- art:  {col:'255,170,70', r:10,len:8, core:2.0,a:.85},
- rkt:  {col:'255,150,60', r:8, len:6, core:1.6,a:.8},
+ bul:  {col:'energy',r:6, len:7, core:1.4,a:.85},
+ laser:{col:'energy',r:5, len:4, core:1.2,a:.8},
+ plas: {col:'energy',r:8, len:5, core:1.8,a:.85},
+ en:   {col:'energy',r:7, len:4, core:1.5,a:.8},
+ zap:  {col:'energy',r:9, len:0, core:2.0,a:.75},
+ gauss:{col:'energy',r:12,len:9, core:2.2,a:.9},
+ rail: {col:'energy',r:9, len:8, core:1.8,a:.85},
+ shell:{col:'energy',r:11,len:10,core:2.2,a:.9},
+ art:  {col:'energy',r:10,len:8, core:2.0,a:.85},
+ rkt:  {col:'energy',r:8, len:6, core:1.6,a:.8},
  fire: {col:'255,140,40', r:7, len:6, core:1.4,a:.8},
- sing: {col:'200,60,255', r:10,len:0, core:2.0,a:.8},
- _:    {col:'255,210,120',r:6, len:5, core:1.4,a:.8}};
+ sing: {col:'energy',r:10,len:0, core:2.0,a:.8},
+ _:    {col:'energy',r:6, len:5, core:1.4,a:.8}};
 const NOFLASH31={bite:1};   // melee: no muzzle flash, no muzzle start
 
 // ===== fx31: muzzle points from the Blender pipeline (render only) =====
@@ -15430,11 +15468,11 @@ function mz31Pts(rec,Z){const out={},used=new Set(),tur=[],hull=[];
  for(const grp of [tur,hull]){const got={};for(const [s,x,y] of grp)for(const w in s.mzw){if(out[w]&&!got[w])continue;got[w]=1;(out[w]||(out[w]=[])).push(...s.mzw[w].map(p=>[x+p[0]*Z,y+p[1]*Z]));}}
  return out;}
 function mz31Flash(c,u,w,pts,k0,dir){const W=mz31Wpn(u,w);if(!W||NOFLASH31[W.fx])return;const F=FLASH31[W.fx]||FLASH31._,Z=G.zoom;
- const col=F.col||(fOf(u.owner)==='mas'?ACC.mas:ACC.men),n=pts.length,base=(u.shots||0)%n,list=W.twin?pts:[pts[base]];
+ const E=F.col==='energy'?(enFor(W.fx,u.owner)||enFor('bul',u.owner)):null,col=E?E.muz:(F.col||(fOf(u.owner)==='mas'?ACC.mas:ACC.men)),n=pts.length,base=(u.shots||0)%n,list=W.twin?pts:[pts[base]];
  c.save();c.globalCompositeOperation='lighter';
- for(const [x,y] of list){const k=k0*F.a;glow(c,x,y,F.r*Z*(.7+.3*k0),col,k);
-  if(F.len){const L=F.len*Z*(.6+.4*k0);c.strokeStyle='rgba('+col+','+(.7*k)+')';c.lineWidth=1.6*Z;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+dir[0]*L,y+dir[1]*L);c.stroke();}
-  c.fillStyle='rgba(255,248,225,'+Math.min(1,k*1.1)+')';c.beginPath();c.arc(x,y,F.core*Z,0,7);c.fill();}
+ for(const [x,y] of list){const k=k0*F.a;glow(c,x,y,F.r*Z*(.7+.3*k0),col,k);if(E&&E.fringe)glow(c,x,y,F.r*Z*(.95+.3*k0),E.fringe,k*E.fa*.8);
+  if(F.len){const L=F.len*Z*(.6+.4*k0);c.strokeStyle='rgba('+(E?E.body:col)+','+(.7*k)+')';c.lineWidth=1.6*Z;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x+dir[0]*L,y+dir[1]*L);c.stroke();}
+  c.fillStyle='rgba('+(E?E.core:'255,248,225')+','+Math.min(1,k*1.1)+')';c.beginPath();c.arc(x,y,F.core*Z,0,7);c.fill();}
  c.restore();}
 function mz31Dbg(c,u,sx,sy,pts,rec){const Z=G.zoom;c.save();c.lineWidth=1;
  for(const [s,x,y] of rec){c.strokeStyle='rgba(255,210,80,.9)';c.strokeRect(x-2,y-2,4,4);}
@@ -15476,6 +15514,25 @@ const FL50=new WeakMap();
   let r=FL50.get(u);if(!r){r={s:-1,t:[-9,-9,-9,-9]};FL50.set(u,r);}const n=pts.length,sh=u.shots||0;
   if(r.s!==sh){r.s=sh;r.t[sh%n]=G.t;}
   for(let b=0;b<n;b++){const age=G.t-r.t[b];if(age>=0&&age<FLASH50.life)_mf(c,u,w,[pts[b]],Math.max(.15,1-age/FLASH50.life),dir);}};}
+
+// ===== dev51: energy-ammo look, helper layer (render only; pure functions of ENAMMO + faction, no sim state, no RNG) =====
+// enFor(kind, owner) -> palette {core, body, halo, muz, fringe, fa, flick, w, sparks[]} or null when the kind is not energy (Flame Tower fire, melee).
+// owner can be a player index or a faction id ('men' / 'mas'); unknown / neutral = Resistance. One cached object per kind x faction.
+const EN51={c:new Map(),n:0};
+function enFacOf(o){if(o==='mas'||o==='men')return o;try{return(typeof isP==='function'&&isP(o))?fOf(o):'men';}catch(_){return'men';}}
+function enFor(kind,owner){const E=ENAMMO;if(!kind||E.off[kind]||!E.kinds[kind])return null;const f=enFacOf(owner)==='mas'?'mas':'men',key=kind+'|'+f;let p=EN51.c.get(key);if(p)return p;
+ const F=E.fac[f],K=E.kinds[kind],fa=f==='mas'?(E.fringeA[kind]||.25):0;
+ p={kind,fac:f,core:E.core,body:F.body,halo:K.tint||F.halo,muz:K.tint||F.muz,fringe:fa?F.fringe:null,fa,flick:F.flick,w:F.w,tint:!!K.tint};
+ p.sparks=[E.core,F.body,K.tint||F.halo];if(p.fringe)p.sparks.push(p.fringe);EN51.c.set(key,p);EN51.n++;return p;}
+const EN_OLD={core:'255,255,230',body:'255,190,90',halo:'255,190,90',muz:'255,190,90',fringe:null,fa:0,flick:0,w:1,sparks:['255,226,150']};// melee 'bite' (not energy): old look
+function enOf(P){return enFor(P.kind,P.owner);}
+// muzzle colour for a weapon fx of a unit / building owner; fb = fallback string when the fx is not energy
+function enMuz(fx,owner,fb){const e=enFor(fx,owner);return e?e.muz:fb;}
+function enCore(fx,owner,fb){const e=enFor(fx,owner);return e?e.core:fb;}
+// sim 'hit' particle colour -> silver-blue (the energy dissipating); repair pulses and other hues are untouched
+function enHit(c){return c&&!ENAMMO.hit[c]?c:ENAMMO.body;}
+// debug / tests
+if(typeof window!=='undefined')window.__EN51={enFor,table:()=>ENAMMO,cache:()=>EN51.n};
 
 // ===== fx32: effects pool, multi-stage explosions, hit flash + impact sparks, damage smoke, dust, tracers (render only) =====
 // Everything here is drawn on top of the existing pop-skin effects and only reads sim state. It never calls the sim rnd(), never edits
@@ -15550,9 +15607,9 @@ function f32Explode(ev){const L=FX32.L,s=ev.s,n=L.n*f32Burst(),x=ev.x,y=ev.y,bw=
    f32Puffs(px,py,10,1,5,11,1.6,16,0,.55,.05,d);}}}
 // ---- impacts ----
 function f32Impact(ev){const L=FX32.L,st=FX32D.impact[ev.kind]||FX32D.impact._,H=FX32D.heavy,n0=L.n*f32Burst(),hv=!!ev.heavy;
- const col=st.col||(typeof ACC!=='undefined'&&ACC[ev.fac])||'255,230,170';let dx=ev.dx,dy=ev.dy;const l=Math.hypot(dx,dy)||1;dx=-dx/l;dy=-dy/l;// sparks fly back towards the shooter
- if(st.fl)f32Glow(F32_FLS,ev.x,ev.y,ev.z,st.fl*(hv?1.3:1),.1,col,.9);
- const n=Math.round(st.sp*n0*(hv?H.sparkMul:1));if(n>0)f32Sparks(ev.x,ev.y,ev.z,n,st.v*(hv?1.25:1),55,col,.4,(hv?H.sparkSize:1)*1.2,dx,dy,.75);
+ const E=enFor(ev.kind,ev.fac),col=st.col||(typeof ACC!=='undefined'&&ACC[ev.fac])||'255,230,170',sc=E?E.sparks:col;/* dev51: energy impacts = silver-blue sparks (+ faction halo, Machines red fringe) */let dx=ev.dx,dy=ev.dy;const l=Math.hypot(dx,dy)||1;dx=-dx/l;dy=-dy/l;// sparks fly back towards the shooter
+ if(st.fl)f32Glow(F32_FLS,ev.x,ev.y,ev.z,st.fl*(hv?1.3:1),.1,E?E.halo:col,.9);
+ const n=Math.round(st.sp*n0*(hv?H.sparkMul:1));if(n>0)f32Sparks(ev.x,ev.y,ev.z,n,st.v*(hv?1.25:1),55,sc,.4,(hv?H.sparkSize:1)*1.2,dx,dy,.75);
  if(st.puff&&L.smoke>.4)f32Puffs(ev.x,ev.y,3,1,2.5,6.5,.7,8,2,.4*st.puff+.1,.1,0);
  if(hv){const pal=ev.tb?FX32D.deb.bld:(FX32D.deb[ev.tf]||FX32D.deb.bld),c=Math.min(H.chipMax,H.chips+Math.round((ev.frac||0)*10));if(L.deb>0)f32Debris(ev.x,ev.y,ev.z,Math.round(c*L.deb),1.4,80,pal,1.2,0,.1);
   if(FX32.hooks.heavyHit){try{FX32.hooks.heavyHit(ev.t||null,{kind:ev.kind,frac:ev.frac||0,x:ev.x,y:ev.y});}catch(e){f32Err(e);}}}}
@@ -15637,12 +15694,13 @@ function f32Tracers(c){const Z=G.zoom,T=FX32D.tracer,L=FX32.L;if(!G.fx.length)re
   const h=at(k);
   if(P.kind==='bul'){const[x,y]=w2s(h.x,h.y,h.z);if(!onScr(x,y,60))continue;const b=at(Math.max(0,k-.4)),[bx,by]=w2s(b.x,b.y,b.z);
    if(!open){c.save();c.globalCompositeOperation='lighter';c.lineCap='round';open=true;}
-   c.strokeStyle='rgba('+tr.col+',.7)';c.lineWidth=1.6*Z;c.globalAlpha=1;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();popGlow(c,x,y,tr.head*Z,tr.col,.9);continue;}
+   const E=enOf(P);c.globalAlpha=1;if(E&&E.fringe)popFringe(c,bx,by,x,y,E,Z,2.4,.9,.8);
+   c.strokeStyle='rgba('+(E?E.body:tr.col)+',.7)';c.lineWidth=1.6*Z;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();popGlow(c,x,y,tr.head*Z,E?E.halo:tr.col,.9);continue;}
   // projectiles with a flight time: trail particles along the way travelled since the last frame
-  let m=FX32.tr.get(P);if(!m){m={k:Math.max(0,k-.001)};FX32.tr.set(P,m);}
+  let m=FX32.tr.get(P);if(!m){m={k:Math.max(0,k-.001)};FX32.tr.set(P,m);}const E2=enOf(P);
   if(k>m.k&&L.tracer>0){const dist=Math.hypot(P.tx-o.x,P.ty-o.y)*(k-m.k),n=Math.min(6,Math.max(1,Math.round(dist/.35*L.tracer)));
    for(let i=1;i<=n;i++){const q=at(m.k+(k-m.k)*i/n),[sx,sy]=w2s(q.x,q.y,q.z);if(!onScr(sx,sy,60))break;
-    f32Glow(F32_TRL,q.x,q.y,q.z,P.kind==='plas'?7:5,.3,tr.col,.7);if(tr.smoke&&L.smoke>.4&&f32R()<tr.smoke*.6)f32Puffs(q.x,q.y,q.z,1,2.5,6,.8,5,1,.35,.03,0);}
+    f32Glow(F32_TRL,q.x,q.y,q.z,P.kind==='plas'?7:5,.3,E2?E2.halo:tr.col,.7);if(tr.smoke&&L.smoke>.4&&f32R()<tr.smoke*.6)f32Puffs(q.x,q.y,q.z,1,2.5,6,.8,5,1,.35,.03,0);}
    m.k=k;}}
  if(open)c.restore();}
 // ---- frame hook ----
@@ -15683,7 +15741,7 @@ function f33G(c,x,y,r,col,a){if(r<FX33D.minR||a<=.004)return;if(r>FX33D.maxR.any
 // ---- projectiles + boom + hit bursts: additive pass after the pop-skin effects ----
 function f33Fx(c,K){const Z=G.zoom,D=FX33D,P0=D.proj;
  for(const P of G.fx){const kind=P.kind;
-  if(kind==='gauss'||kind==='laser'||kind==='en'||kind==='zap'||kind==='sing'||kind==='rail'){const col=kind==='gauss'?'150,210,255':beamCol(P);
+  if(kind==='gauss'||kind==='laser'||kind==='en'||kind==='zap'||kind==='sing'||kind==='rail'){const col=beamCol(P);
    const[sx,sy]=w2s(P.sx,P.sy,P.z),[tx,ty]=w2s(P.tx,P.ty,P.tz||6);if(!onScr(sx,sy,120)&&!onScr(tx,ty,120))continue;
    if(kind==='gauss'){const k=1-Math.min(1,P.t/.3);f33G(c,sx,sy,D.boom.r*10*Z,col,.22*K*k);f33G(c,tx,ty,30*Z,col,.22*K*k);continue;}
    const fade=P.hit?Math.max(0,1-(P.t-P.dur)/.16):1,L=Math.hypot(tx-sx,ty-sy),n=Math.max(1,Math.min(P0.beam.maxN,Math.round(L/P0.beam.step)+1));
@@ -15695,14 +15753,14 @@ function f33Fx(c,K){const Z=G.zoom,D=FX33D,P0=D.proj;
    for(let q=.14;q<1;q+=.28)f33G(c,sx+(tx-sx)*q,sy+(ty-sy)*q-Math.sin(q*3)*3*Z,(6+q*14)*Z,'255,120,40',.16*K);continue;}
   if(P.hit&&!['laser','en'].includes(kind))continue;const k=Math.min(1,P.t/P.dur);const arc=(kind==='art'||kind==='gren'||kind==='rkt')?Math.sin(k*Math.PI)*(kind==='art'?90:30):0;const[x,y]=w2s(P.x,P.y,P.z+((P.tz||6)-P.z)*k+arc);
   if(!onScr(x,y,80))continue;
-  const col=kind==='plas'?'255,90,40':kind==='nano'?'60,255,170':kind==='gren'?'80,200,255':'255,190,90',r=Math.min(P0.max,(kind==='plas'?11:kind==='nano'||kind==='gren'?8:6)*P0.halo)*Z;
+  const col=(enOf(P)||{halo:'255,190,90'}).halo,r=Math.min(P0.max,(kind==='plas'?11:kind==='nano'||kind==='gren'?8:6)*P0.halo)*Z;
   f33G(c,x,y,r,col,P0.a*K);}
  for(const p of G.parts){const k=p.t/p.life;
   if(p.k==='boom'){const s=p.s||1;const[x,y]=w2s(p.x,p.y,p.z);if(!onScr(x,y,160))continue;const[gx,gy]=w2s(p.x,p.y,0);
    if(k<.75){const q=k/.75,R=(14+16*Math.sin(Math.min(1,q*1.6)*Math.PI/2))*s*Z*(1-q*.45);f33G(c,x,y-q*14*s*Z,Math.min(FX33D.maxR.boom,R*D.boom.r),k<.18?'255,235,190':'255,150,60',D.boom.a*K*(1-q)*(.6+.4*(1-Math.min(1,k/.18))));}
    if(k<.5)f33G(c,gx,gy,Math.min(FX33D.maxR.gnd,D.boom.gnd*22*s*Z*(.6+k)),'255,130,50',D.boom.gndA*K*(1-k/.5));continue;}
   if(p.k==='hit'||p.k==='emp'||p.k==='ring'||p.k==='singb'){const[x,y]=w2s(p.x,p.y,p.z);if(!onScr(x,y,160))continue;const P=D.part[p.k];
-   if(p.k==='hit'){const r=10*(p.s||.5)*Z*(1+k);f33G(c,x,y,r*P.r,p.c||'255,220,140',P.a*K*(1-k));}
+   if(p.k==='hit'){const r=10*(p.s||.5)*Z*(1+k);f33G(c,x,y,r*P.r,enHit(p.c||'255,220,140'),P.a*K*(1-k));}
    else if(p.k==='singb')f33G(c,x,y,44*p.s*Z*(1-k*.5)*P.r,'200,60,255',P.a*K*(1-k));
    else{const rr=p.k==='emp'?p.s*(.3+k*.7):p.s*(.3+k);const[a]=w2s(p.x+rr,p.y,p.z);const rx=Math.min(FX33D.maxR.ring,Math.abs(a-x)*1.4*P.r);f33G(c,x,y,rx,p.k==='emp'?ACC.men:'200,235,255',P.a*K*(1-k));}}}}
 {const _df=drawFx;drawFx=function(c){_df(c);const K=f33K();if(K<=0)return;FX33.calls++;const n0=FX33.drawn;c.save();c.globalCompositeOperation='lighter';
@@ -16257,6 +16315,27 @@ if(typeof window!=='undefined')window.__SNDW={classes:()=>Object.keys(SNDW_P),st
   // spectral centroid of the first 120 ms via a naive DFT on 64 bands
   const m=Math.min(n,(sr*.12)|0);let num=0,den=0;for(let k2=1;k2<64;k2++){const f=k2*350;let re=0,im=0;const w=2*Math.PI*f/sr;for(let i=0;i<m;i++){re+=a[i]*Math.cos(w*i);im+=a[i]*Math.sin(w*i);}const mag=Math.hypot(re,im);num+=mag*f;den+=mag;}
   return {cls,dur:+dur.toFixed(2),peak:+pk.toFixed(3),rms:+Math.sqrt(e/n).toFixed(4),len40:+(last/sr).toFixed(2),centroid:den?Math.round(num/den):0,data:o.data?Array.from(a.subarray(0,(sr*1.2)|0)):null};}};
+
+// ===== dev51: energy-ammo sound: a fine electric crackle layered on top of the real weapon recordings (sound only, no sim state, no sim RNG, NET_V unaffected) =====
+// Lore: all units fire energy ammunition. The firearm / cannon recordings of dev48 stay the body of every shot; this adds a thin synthesised layer on top
+// (a short chirp + a few tiny high-passed noise ticks; Machines: lower chirp, a glass shimmer and a faint force-field hum when the shot is close). Subtle by design:
+// about -18 dB under the recording, only on non-lite voices, so the voice count / CPU stay the same order. Procedural only (oscillators + noise) plus the
+// already credited CC0 clips 'glass' / 'ffield' (docs/SOUND-CREDITS.md). Fully synthesised energy classes (laser*, plasma*, rail, gauss, sing, en*, zap) already
+// sound electric and get nothing; the Flame Tower ('fire') is not energy and gets nothing. Math.random here is audio only (never the sim rnd()).
+const SNDC51={on:true,
+ // Resistance: chirp 3600 -> 1100 Hz over 50 ms; Machines: one octave lower start (2400 -> 800) so the two do not sound alike
+ fac:{men:{f0:3600,f1:1100,g:.12,hp:5200,tick:.06,nz:.07},mas:{f0:2400,f1:800,g:.11,hp:4200,tick:.06,nz:.06}},
+ // per recording class: faction + weight (heavier guns get a lower, quieter crackle)
+ cls:{rifle:['men',1],rifleH:['men',1],smg:['men',.9],hmg:['men',1],flak:['men',.9],cannon:['men',.8],cannonXL:['men',.7],siege:['men',.6],rocket:['men',.6],mrifle:['mas',1]}};
+function snd51Crackle(H,fac,w,cls){if(!SNDC51.on||H.lite)return 0;const C=SNDC51.fac[fac],heavy=w<.85;let d=0;
+ d=Math.max(d,H.osc('sine',(heavy?C.f0*.7:C.f0),(heavy?C.f1*.7:C.f1),.05,C.g*w,.07,.004));
+ const n=3+((Math.random()*3)|0);for(let i=0;i<n;i++)d=Math.max(d,H.nz('highpass',C.hp+Math.random()*1500,.9,C.tick*w,.005+Math.random()*.006,.004+Math.random()*.07));
+ if(H.near){d=Math.max(d,H.nz('highpass',6200,.7,C.nz*w,.018,.002));
+  if(fac==='mas'){d=Math.max(d,H.smp(H.pick('glass',2),.16*w,1.1,{len:.2,off:.004}));d=Math.max(d,H.smp('ffield',.07*w,1,{len:.12}));}
+  if(heavy)d=Math.max(d,H.osc('sawtooth',700,120,.12,.07*w,.14,.005,1600));}
+ return d;}
+for(const k in SNDC51.cls){const [fac,w]=SNDC51.cls[k],prev=SNDW_X[k];SNDW_X[k]=H=>{const d=prev?(prev(H)||0):0;return Math.max(d,snd51Crackle(H,fac,w,k));};}
+if(typeof window!=='undefined')window.__SNDC51={cfg:SNDC51,set:v=>{SNDC51.on=v!==false;}};
 
 // ===== H1 prototype (branch terrain-heights): terrain heights – look (render only, placeholder quality, self-made, no assets) =====
 // Raised blocks per height component (plateau tops, cliff faces, ramps with chevrons), baked once per map into small canvases (one per
