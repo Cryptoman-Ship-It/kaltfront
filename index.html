@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev53</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev54</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -193,6 +193,8 @@ body.fac-men #selinfo{color:#e8dcc0}
 #end-gsel{display:flex;gap:6px;justify-content:center;margin:6px 0}#end-gsel button{padding:3px 9px;font-size:12px;opacity:.7}#end-gsel button.on{opacity:1;outline:1px solid #ffd040}#end-graph{display:block;margin:0 auto;border:1px solid #2a2e34;max-width:100%}
 #lb-list{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}#lb-list th{color:#ffd040;text-align:left;font-size:12px;padding:3px 6px}#lb-list td{padding:4px 6px;border-top:1px solid #34485c}#lb-list td.lb-j{text-align:right}#lb-list button{margin:0;padding:4px 16px;font-size:13px}#lb-list .lb-na{color:#9ab;font-size:11px}.lb-choice{display:flex;gap:16px;justify-content:center;margin-top:14px}.lb-choice button{min-width:250px;font-size:19px;padding:16px 26px}.lb-vis{margin:6px 0}
 #escmenu{z-index:40}#escmenu .card{min-width:380px;max-width:560px;text-align:center}#escmenu .esc-l button{display:block;width:300px;margin:9px auto 0}#escmenu .esc-why{display:block;font-size:11px;color:#9ab;margin-top:2px}#escmenu .esc-note{color:#ffb060;margin:4px 0 6px}#escmenu .esc-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:7px 0;text-align:left}#escmenu .esc-row input[type=range]{width:180px;accent-color:#8ac}#escmenu .esc-slot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #34485c;padding:6px 0;text-align:left;font-size:13px}#escmenu .esc-slot button{margin:0;padding:5px 16px;font-size:13px}#escmenu .esc-msg{color:#ffd040;min-height:18px;margin-top:8px;font-size:13px}#escmenu button:disabled{opacity:.45;cursor:not-allowed}
+/* dev54: the main menu texts are filled by script (ui-early-dev34); keep the buttons hidden until then (class kf-t) so no empty buttons flash while the 4 MB page loads. CSS fallback after 8 s in case the script fails. */
+#mainmenu:not(.kf-t)>*{visibility:hidden;animation:kfbootshow 0s 8s forwards}@keyframes kfbootshow{to{visibility:visible}}
 </style></head><body>
 <canvas id="view"></canvas>
 <div id="side">
@@ -2870,7 +2872,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev53 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev54 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2922,7 +2924,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev53",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev54",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2930,7 +2932,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev53",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev54",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3301,7 +3303,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev53",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev54",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3370,7 +3372,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev53",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev54",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3762,7 +3764,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev53 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev54 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3814,7 +3816,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev53",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev54",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3822,7 +3824,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev53",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev54",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4193,7 +4195,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev53",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev54",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4262,7 +4264,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev53",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev54",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4654,7 +4656,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev53 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev54 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4706,7 +4708,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev53",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev54",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4714,7 +4716,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev53",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev54",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -5085,7 +5087,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev53",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev54",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -5154,7 +5156,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev53",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev54",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5546,7 +5548,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev53 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev54 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5598,7 +5600,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev53",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev54",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5606,7 +5608,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev53",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev54",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5977,7 +5979,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev53",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev54",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -6046,7 +6048,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev53",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev54",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -12260,6 +12262,7 @@ function exitVisPos(u){if(u.exitT==null)return null;const k=(G.t-u.exitT)/EXIT_A
 const $=s=>document.querySelector(s);
 const mouse={x:0,y:0,in:false};let drag=null,tab='bld',actx=null,muted=false,lastPick={t:0,type:null,x:0,y:0};
 let SFXG41=1;// dev41: gain 0..1 set by the positional-sound gate (snd-gate41) while a world sound is played
+function setMuted(v){if(typeof sndpSetMute==='function')sndpSetMute(v);else muted=!!v;}// dev54: the single mute state lives in snd-pop.js (SNDP.cfg.mute)
 function sfx(k){if(muted||!actx)return;try{const t=actx.currentTime;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
  const P={bul:[900,120,.02,.04],shell:[160,60,.06,.15],rkt:[400,200,.05,.2],laser:[1400,500,.03,.18],plas:[500,180,.04,.2],en:[1100,700,.03,.15],zap:[300,1400,.05,.2],art:[120,60,.06,.3],sing:[80,40,.08,.5],fire:[200,90,.03,.1],rail:[2000,300,.04,.2],boom:[90,30,.12,.5],click:[700,700,.04,.05],ready:[660,990,.06,.25],place:[300,500,.06,.15],err:[200,150,.06,.15],alarm:[500,900,.08,.8]}[k];if(!P)return;
  o.type=k==='boom'||k==='shell'||k==='art'?'sawtooth':k==='bul'?'square':'triangle';o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[3]);g.gain.setValueAtTime(P[2]*SFXG41,t);g.gain.exponentialRampToValueAtTime(.0001,t+P[3]);o.start(t);o.stop(t+P[3]+.02);}catch(e){}}
@@ -12580,7 +12583,7 @@ function initInput(){
   else if(b&&b.style==='mas'&&BT[b.type].wall&&(k==='f'||k==='l')){cmd('wallup',{b:b.id,t:{f:'flammer',l:'laser'}[k]});}
   else if(k==='a'){if(G.sel.length)G.mode={t:'amove'};}
   else if(k==='v'){G.mode={t:'sell'};}else if(k==='r'){G.mode={t:'repair'};}
-  else if(k==='m'){muted=!muted;msg(muted?TX('ui.ton_aus'):TX('ui.ton_an'));}});
+  else if(k==='m'){setMuted(!muted);msg(muted?TX('ui.ton_aus'):TX('ui.ton_an'));}});
  addEventListener('keyup',e=>{delete keys[e.key];});
  return keys;}
 // ---- Mauszeiger (fraktionsgestaltet) & Karten-Tooltip ----
@@ -12644,7 +12647,7 @@ function initMenu(){
 // dev41: client point -> minimap pixel (logical 210x110) through the canvas CONTENT box (fractional: scaled size, a frame border does not count)
 function miniPt41(el,e){const r=el.getBoundingClientRect(),cs=getComputedStyle(el),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,br=parseFloat(cs.borderRightWidth)||0,bb=parseFloat(cs.borderBottomWidth)||0;
  const w=Math.max(1,r.width-bl-br),h=Math.max(1,r.height-bt-bb),kx=MMW/((MW+MH)*32),ky=MMH/((MW+MH)*16);return [(e.clientX-r.left-bl)*(MMW/w)/kx,(e.clientY-r.top-bt)*(MMH/h)/ky];}
-function boot(){cv=$('#view');ctx=cv.getContext('2d');hoverT={e:null,t:0};mm=$('#mini');mmc=mm.getContext('2d');resize();addEventListener('resize',resize);
+function boot(){{const mm=document.getElementById('mainmenu');if(mm)mm.classList.add('kf-t');}cv=$('#view');ctx=cv.getContext('2d');hoverT={e:null,t:0};mm=$('#mini');mmc=mm.getContext('2d');resize();addEventListener('resize',resize);
  applyLang(LANG);initMenu();initI18nUi();initLobby();keysDown=initInput();requestAnimationFrame(loop);
  window.__RTS={get G(){return G;},start,step:n=>{for(let i=0;i<n;i++)step();},render:()=>{render();renderMini();updateSide();},
   list:(q)=>[...G.units,...G.blds].filter(e=>(!q.type||e.type===q.type)&&(q.owner===undefined||e.owner===q.owner)&&(!q.kind||e.kind===q.kind)),
@@ -12678,7 +12681,7 @@ function initMainMenu(){
  mz.innerHTML=Object.keys(MAP_SIZES).map(k=>`<option value="${k}"${k===b?' selected':''}>${MAP_SIZES[k].name} (${MAP_SIZES[k].n}×${MAP_SIZES[k].n})</option>`).join('');};mapOpts();
  const md=()=>{$('#m-mapd').textContent=MAPS[ms.value].desc+TX('ui.fuer_2_oder_4');};ms.onchange=md;md();onLang(()=>{mapOpts();md();});
  for(const f of ['mas','men']){const c=$('#cp-'+f);if(c)emblem(c.getContext('2d'),40,40,3.4,f);}
- $('#o-sound').checked=!muted;$('#o-sound').onchange=e=>{muted=!e.target.checked;};$('#o-zoom').onchange=e=>{OPTS.zoom=+e.target.value||1;};
+ $('#o-sound').checked=!muted;$('#o-sound').onchange=e=>{setMuted(!e.target.checked);};$('#o-zoom').onchange=e=>{OPTS.zoom=+e.target.value||1;};
  menuShow('mainmenu');}
 // ===================== 0.8: Einheitenfenster (eigenes, schwebendes Fenster) =====================
 let uwSig='';
@@ -13198,8 +13201,10 @@ function escSlotMeta(i){try{return JSON.parse(localStorage.getItem(ESCMENU.saveK
 function escSave(i){if(!escSP())return false;let snap;try{snap=kfSnapshot();}catch(e){ESC.msg=TX('esc.save_fail');escRender();return false;}
  if(snap.skipped.length)console.warn('save: skipped non-data fields',snap.skipped.slice(0,20));
  const meta={fmt:snap.fmt,ver:snap.ver,ts:Date.now(),map:G.mapId||G.opts.map,size:G.opts.size,t:G.t,fac:fOf(ME)};
- try{localStorage.setItem(ESCMENU.saveKey+i,JSON.stringify(snap));localStorage.setItem(ESCMENU.saveKey+i+'.meta',JSON.stringify(meta));}
- catch(e){try{localStorage.removeItem(ESCMENU.saveKey+i);localStorage.removeItem(ESCMENU.saveKey+i+'.meta');}catch(_){}ESC.msg=TX('esc.save_full');escRender();return false;}
+ // dev54: a failed write must never cost the previous valid save: keep the old strings and put them back (a failed setItem leaves the old value in place, only a half-written pair needs repair)
+ const kS=ESCMENU.saveKey+i,kM=kS+'.meta';let oldS=null,oldM=null;try{oldS=localStorage.getItem(kS);oldM=localStorage.getItem(kM);}catch(_){}
+ try{localStorage.setItem(kS,JSON.stringify(snap));localStorage.setItem(kM,JSON.stringify(meta));}
+ catch(e){try{if(oldS===null)localStorage.removeItem(kS);else localStorage.setItem(kS,oldS);if(oldM===null)localStorage.removeItem(kM);else localStorage.setItem(kM,oldM);}catch(_){}ESC.msg=TX('esc.save_full');escRender();return false;}
  ESC.msg=TX('esc.saved',[i]);escRender();return true;}
 // returns '' on success or the reason shown to the player (never throws)
 function escLoad(i){if(!escSP())return TX('esc.na_mp');let snap;try{snap=JSON.parse(localStorage.getItem(ESCMENU.saveKey+i)||'null');}catch(_){snap=undefined;}
@@ -13318,7 +13323,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=31,/* dev52: gas tanks (new neutral building, explicit attack, chain detonations, random-map + editor placement) -> 31; */ /* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev53',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=31,/* dev52: gas tanks (new neutral building, explicit attack, chain detonations, random-map + editor placement) -> 31; */ /* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev54',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -16162,6 +16167,11 @@ const SNDP={on:true,ready:false,ctx:null,buf:{},bus:{},voices:{},last:{},seen:ne
  cfg:{master:.8,sfx:.8,ui:.7,mute:false}};
 try{const c=JSON.parse(localStorage.getItem('kf.snd')||'null');if(c)Object.assign(SNDP.cfg,c);}catch(_){}
 function sndpSave(){try{localStorage.setItem('kf.snd',JSON.stringify(SNDP.cfg));}catch(_){}}
+// dev54: ONE source of truth for mute = SNDP.cfg.mute. M key, Options checkbox (#o-sound) and the SOUND button all go through sndpSetMute(); it also keeps the legacy muted flag (ui.js / ui-fx-0.14.js synth sfx) and every label in step.
+function sndpSyncMute(){const m=!!SNDP.cfg.mute;if(typeof muted!=='undefined')muted=m;if(typeof document==='undefined')return;
+ const b=document.getElementById('sndbtn');if(b)b.textContent=m?'SOUND: OFF':'SOUND: ON';
+ const c=document.querySelector('#sndpanel input[data-k="mute"]');if(c)c.checked=m;const o=document.getElementById('o-sound');if(o)o.checked=!m;}
+function sndpSetMute(v){SNDP.cfg.mute=!!v;sndpApply();sndpSave();sndpSyncMute();return SNDP.cfg.mute;}
 function sndpApply(){if(!SNDP.ctx)return;const c=SNDP.cfg,t=SNDP.ctx.currentTime;SNDP.bus.master.gain.setTargetAtTime(c.mute?0:c.master,t,.02);SNDP.bus.sfx.gain.setTargetAtTime(c.sfx,t,.02);SNDP.bus.ui.gain.setTargetAtTime(c.ui,t,.02);
  if(typeof muted!=='undefined')muted=!!c.mute;}
 function sndpB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
@@ -16236,17 +16246,17 @@ addEventListener('keydown',e=>{if(/^[a-zA-Z]$/.test(e.key))SNDP.lastCmd=performa
  const _r=render;render=function(){_r();try{if(SNDP.on)sndpObserve();}catch(e){}};}
 // --- settings panel (master / SFX / UI + mute), persisted ----------------------------------------------
 if(typeof document!=='undefined'){
- const css=document.createElement('style');css.textContent=`#sndbtn{position:fixed;left:150px;top:8px;z-index:40;font:900 11px 'Arial Black',Verdana,sans-serif;padding:5px 10px;border-radius:9px;border:2px solid #1a0c20;background:linear-gradient(#b8fbff,#34c8e0);color:#12303a;box-shadow:0 3px 0 #0a5a6a;cursor:pointer;opacity:.9}
-#sndpanel{position:fixed;left:8px;top:40px;z-index:41;width:230px;padding:10px 12px;border-radius:12px;border:3px solid #1a0c20;background:linear-gradient(#3a2240,#22142a);box-shadow:0 0 0 2px #ff9a3c,0 8px 24px rgba(0,0,0,.5);color:#fff3e0;font:bold 11px Verdana}
+ const css=document.createElement('style');css.textContent=`#sndbtn{position:fixed;right:326px;top:8px;z-index:40;font:900 11px 'Arial Black',Verdana,sans-serif;padding:5px 10px;border-radius:9px;border:2px solid #1a0c20;background:linear-gradient(#b8fbff,#34c8e0);color:#12303a;box-shadow:0 3px 0 #0a5a6a;cursor:pointer;opacity:.9}
+#sndpanel{position:fixed;right:326px;top:40px;z-index:41;width:230px;padding:10px 12px;border-radius:12px;border:3px solid #1a0c20;background:linear-gradient(#3a2240,#22142a);box-shadow:0 0 0 2px #ff9a3c,0 8px 24px rgba(0,0,0,.5);color:#fff3e0;font:bold 11px Verdana}
 #sndpanel.hidden{display:none}#sndpanel label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}#sndpanel input[type=range]{width:120px;accent-color:#ff9a3c}#sndpanel b{font:900 12px 'Arial Black',Verdana;color:#ffd66a}`;document.head.appendChild(css);
  const init=()=>{const b=document.createElement('button');b.id='sndbtn';const P=document.createElement('div');P.id='sndpanel';P.className='hidden';
   const row=(k,lab)=>`<label>${lab}<input type="range" min="0" max="100" data-k="${k}" value="${Math.round(SNDP.cfg[k]*100)}"></label>`;
   P.innerHTML=`<b>SOUND</b>${row('master','Master')}${row('sfx','Effects')}${row('ui','Interface')}<label>Mute<input type="checkbox" data-k="mute" ${SNDP.cfg.mute?'checked':''}></label>`;
-  const lab=()=>{b.textContent=SNDP.cfg.mute?'SOUND: OFF':'SOUND: ON';};lab();
+  const lab=sndpSyncMute;
   b.onclick=e=>{e.stopPropagation();sndpUnlock();P.classList.toggle('hidden');};
-  P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;SNDP.cfg[k]=k==='mute'?e.target.checked:e.target.value/100;sndpApply();sndpSave();lab();if(k==='ui'||k==='master')sndpPlay('click');});
+  P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(k==='mute')sndpSetMute(e.target.checked);else{SNDP.cfg[k]=e.target.value/100;sndpApply();sndpSave();}if(k==='ui'||k==='master')sndpPlay('click');});
   P.addEventListener('pointerdown',e=>e.stopPropagation());
-  document.body.appendChild(b);document.body.appendChild(P);};
+  document.body.appendChild(b);document.body.appendChild(P);lab();};
  if(document.body)init();else document.addEventListener('DOMContentLoaded',init);}
 if(typeof window!=='undefined')window.__SND={play:sndpPlay,cfg:SNDP.cfg,state:()=>({ready:SNDP.ready,ctx:SNDP.ctx&&SNDP.ctx.state,bufs:Object.keys(SNDP.buf).length,voices:Object.fromEntries(Object.entries(SNDP.voices).map(([k,v])=>[k,v.length]))}),unlock:sndpUnlock,set:(k,v)=>{SNDP.cfg[k]=v;sndpApply();sndpSave();}};
 
@@ -16632,7 +16642,8 @@ if(typeof window!=='undefined')window.__D34={force:o=>{D34.forceO=o==null?null:+
 // the language lists and the menu emblems right away. boot() still does everything else on 'load' (it calls applyLang / langSelects again, which is harmless).
 function earlyMenu34(){try{applyLang(LANG);}catch(e){console.error(e);}
  try{langSelects();}catch(e){console.error(e);}
- try{for(const f of ['men','mas']){const c=document.getElementById('mme-'+f);if(c&&typeof drawMenuEmblem==='function')drawMenuEmblem(c,f);}}catch(e){console.error(e);}}
+ try{for(const f of ['men','mas']){const c=document.getElementById('mme-'+f);if(c&&typeof drawMenuEmblem==='function')drawMenuEmblem(c,f);}}catch(e){console.error(e);}
+ const mm=document.getElementById('mainmenu');if(mm)mm.classList.add('kf-t');}// dev54: texts are in, show the menu (see shell.html #mainmenu:not(.kf-t))
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',earlyMenu34);else earlyMenu34();}
 
 // ===== 0.16.0-dev35: custom maps – schema, codec (.kfmap file + map code) and validation. Pure logic, no game state (data: data-editor-ed.js;
