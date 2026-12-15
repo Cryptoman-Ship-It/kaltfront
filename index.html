@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev51</title>
+<html lang="de"><head><meta charset="utf-8"><title>Kaltfront – Prototyp 0.16.0-dev52</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Verdana,Tahoma,sans-serif;color:#d8e4ec;user-select:none}
@@ -2449,6 +2449,28 @@ const ENAMMO={
  sparkMix:true
 };
 
+// ===== 0.16.0-dev52: Gas tanks (data only; sim in sim-gastank-dev52-0.16.js, AI in ai-gastank-dev52-0.16.js, render in render-gastank-dev52-0.16.js) =====
+// Owner spec (2026-12-14): destructible map props. Units NEVER auto-target them and normal combat (splash, stray shots) never sets them off; they are attacked
+// only by an explicit attack command (click). On detonation the tank flies up (launch + explosion), deals area damage to units and buildings and sets the
+// infantry nearby on fire with the EXISTING burn system (humans burn to charred corpses, robots melt to slag, dev29 / dev48). Detonations chain to adjacent tanks.
+// They sit on random maps (point-symmetric clusters) and in the map editor. The AI only shoots one when the blast would hurt the enemy.
+// ALL NUMBERS BELOW ARE "PICK FOR OWNER REVIEW" (set by the lead dev, not by the owner; tune here only, nothing is hard-coded elsewhere).
+const GAS52={
+ hp:240,                    // a tank pops after ~240 damage at FULL weapon damage (any weapon, no armour class): ~20 rifle shots, 7 laser shots, 2-3 tank shells
+ blast:{r:3.0,dmg:300,fall:.5,bld:1.5},   // area (tiles): damage at the centre 300 (units), falling to 50 % at the edge; buildings take x1.5 (a tank next to a building = 450)
+ ig:{r:4.0,dur:6,dps:20},   // infantry (humans + robots) up to 4 tiles away catch fire for 6 s, 20 fire damage / s (before the fire armour table: humans x1.4, robots x0.5)
+ chain:{r:3.0,delay:.35,perTile:.08},    // a tank within 3 tiles of a detonating one goes off after .35 s + .08 s per tile of distance (a visible ripple)
+ map:{pairs:{klein:1,mittel:2,gross:3},size:[3,4],gap:2,startGap:15,wellGap:7,ring:1,tries:4000},   // random maps: point-symmetric cluster PAIRS per map size, 3-4 tanks per cluster, 2 tiles apart
+ ai:{scan:1,enemyR:2.6,minEnemies:2,safe:.4,rngMin:4.3},  // AI: checks every 1 s; wants >= 2 enemy units (or 1 enemy building) within 2.6 tiles of the tank, no own / allied unit or building within the ignite radius + 0.4,
+                                                          // and shoots from a unit that is already in weapon range and at least 4.3 tiles away (outside the blast and the ignite radius)
+ fx:{fly:1.25,apex:84,spin:5.5,crater:1}  // render only: launch flight time (s), apex height (px at zoom 1), spin (rad / s)
+};
+// own armour table: every class takes full damage (the blast does not care about armour classes); air is not hit
+VS.gas52={inf:1,cy:1,lt:1,hv:1,bld:1,wall:1,bunk:1,air:0};
+// the death of a unit killed by the blast uses the existing blast death (explosive list); units that burn to death use the existing 'fire' death types (burn / melt)
+DEATH29.explosive.push('gas52');
+BT.gastank={fac:'neu',n:{get neu(){return TX('gas52.name');}},w:1,h:1,cost:0,hp:GAS52.hp,pow:0,req:[],cat:null,sight:0,arm:'bld',ruin:0};
+
 // ===== 0.9: Sprachen (Daten). Jede Sprache liegt in i18n/<id>.js als I18N.<id>={schlüssel:text}.
 // Neue Sprache: Datei anlegen, hier eintragen, in files.txt aufnehmen. dir:'rtl' schaltet Rechts-nach-links für die Oberflächen-Panels.
 const LANGS=[{id:'de',name:'Deutsch'},{id:'en',name:'English'},{id:'it',name:'Italiano'},{id:'fr',name:'Français'}];
@@ -2844,7 +2866,7 @@ I18N.de={
 "sh.technik":"Technik",
 "sh.pause":"PAUSE",
 "sh.gefecht":"GEFECHT",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Gefecht gegen Computer oder Mitspieler einrichten",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev52 · Gefecht gegen Computer oder Mitspieler einrichten",
 "sh.fraktion_waehlen":"Fraktion wählen",
 "sh.gegner_computer":"Gegner (Computer)",
 "sh.leicht":"Leicht",
@@ -2896,7 +2918,7 @@ I18N.de={
 "sh.optionen_2":"OPTIONEN",
 "sh.mitwirkende":"MITWIRKENDE",
 "sh.f1_hilfe_im_spiel":"F1 = Hilfe · F2 = Steuerung",
-"sh.prototyp_ver":"PROTOTYP 0.16.0-dev51",
+"sh.prototyp_ver":"PROTOTYP 0.16.0-dev52",
 "sh.kampagne":"KAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">IN ARBEIT</span>",
 "sh.die_geschichte_von_kaltfront":"Die Geschichte von Kaltfront wird noch geschrieben. Zwei Feldzüge sind geplant:",
@@ -2904,7 +2926,7 @@ I18N.de={
 "sh.der_sektor_ist_fast":"Der Sektor ist fast gesäubert. Fast. Ein Funksignal aus den Ruinen stört das Kollektiv – PRIMUS will wissen, wer es sendet.",
 "sh.der_widerstand_funkenflug":"Der Widerstand – „Funkenflug“",
 "sh.mara_funke_vogt_hat":"Mara „Funke“ Vogt hat einen alten Bau-Titan gehackt. Mit ihm will sie die Kernfabrik im Norden erreichen, bevor der Winter kommt.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev51",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometrischer Strategie-Prototyp 0.16.0-dev52",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Entwickelt mit KI</b>",
 "sh.alle_namen_einheiten_grafiken":"Alle Namen, Einheiten, Grafiken und Texte sind eigene Erfindungen.",
@@ -3275,7 +3297,7 @@ I18N.de={
 "ui9.ctl.h":"STEUERUNG",
 "ui9.ctl.sub":"Alle Tasten und Mausbefehle · F2 öffnet und schließt diese Übersicht (im Offline-Spiel pausiert sie)",
 "ui9.close":"Schließen",
-"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev51",
+"ui9.help.h":"Hilfe – Kaltfront 0.16.0-dev52",
 "ui9.help.ctl":"Alle Tasten und Mausbefehle stehen in der Steuerungsübersicht (F2).",
 "ctl.sel":"Auswahl",
 "ctl.sel.click":"Einheit oder Gebäude auswählen · Klick ins Leere hebt die Auswahl auf",
@@ -3344,7 +3366,7 @@ I18N.de={
 "key.MINIL":"Minikarte: Linksklick",
 "key.MINIR":"Minikarte: Rechtsklick",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototyp 0.16.0-dev51",
+"ui9.title":"Kaltfront – Prototyp 0.16.0-dev52",
 };
 
 // Kaltfront – Texte: en. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -3736,7 +3758,7 @@ I18N.en={
 "sh.technik":"Tech",
 "sh.pause":"PAUSED",
 "sh.gefecht":"SKIRMISH",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Set up a skirmish against the computer or other players",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev52 · Set up a skirmish against the computer or other players",
 "sh.fraktion_waehlen":"Choose faction",
 "sh.gegner_computer":"Opponent (computer)",
 "sh.leicht":"Easy",
@@ -3788,7 +3810,7 @@ I18N.en={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CREDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Help · F2 = Controls",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev51",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev52",
 "sh.kampagne":"CAMPAIGN",
 "sh.in_arbeit":"<span class=\"wip\">IN DEVELOPMENT</span>",
 "sh.die_geschichte_von_kaltfront":"The story of Kaltfront is still being written. Two campaigns are planned:",
@@ -3796,7 +3818,7 @@ I18N.en={
 "sh.der_sektor_ist_fast":"The sector is almost cleansed. Almost. A radio signal from the ruins is disturbing the Collective – PRIMUS wants to know who is sending it.",
 "sh.der_widerstand_funkenflug":"The Resistance – “Flying Sparks”",
 "sh.mara_funke_vogt_hat":"Mara “Spark” Vogt has hacked an old Construction Titan. With it she wants to reach the Core Factory in the north before winter comes.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev51",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – isometric strategy prototype 0.16.0-dev52",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Developed with AI</b>",
 "sh.alle_namen_einheiten_grafiken":"All names, units, graphics and texts are original creations.",
@@ -4167,7 +4189,7 @@ I18N.en={
 "ui9.ctl.h":"CONTROLS",
 "ui9.ctl.sub":"All keys and mouse commands · F2 opens and closes this overview (it pauses offline games)",
 "ui9.close":"Close",
-"ui9.help.h":"Help – Kaltfront 0.16.0-dev51",
+"ui9.help.h":"Help – Kaltfront 0.16.0-dev52",
 "ui9.help.ctl":"All keys and mouse commands are listed in the controls overview (F2).",
 "ctl.sel":"Selection",
 "ctl.sel.click":"Select a unit or building · clicking empty ground clears the selection",
@@ -4236,7 +4258,7 @@ I18N.en={
 "key.MINIL":"Minimap: left-click",
 "key.MINIR":"Minimap: right-click",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev51",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev52",
 };
 
 // Kaltfront – Texte: it. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -4628,7 +4650,7 @@ I18N.it={
 "sh.technik":"Tec.",
 "sh.pause":"PAUSA",
 "sh.gefecht":"SCHERMAGLIA",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Prepara una schermaglia contro il computer o altri giocatori",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev52 · Prepara una schermaglia contro il computer o altri giocatori",
 "sh.fraktion_waehlen":"Scegli la fazione",
 "sh.gegner_computer":"Avversario (computer)",
 "sh.leicht":"Facile",
@@ -4680,7 +4702,7 @@ I18N.it={
 "sh.optionen_2":"OPZIONI",
 "sh.mitwirkende":"RICONOSCIMENTI",
 "sh.f1_hilfe_im_spiel":"F1 = Aiuto · F2 = Controlli",
-"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev51",
+"sh.prototyp_ver":"PROTOTIPO 0.16.0-dev52",
 "sh.kampagne":"CAMPAGNA",
 "sh.in_arbeit":"<span class=\"wip\">IN SVILUPPO</span>",
 "sh.die_geschichte_von_kaltfront":"La storia di Kaltfront è ancora da scrivere. Sono previste due campagne:",
@@ -4688,7 +4710,7 @@ I18N.it={
 "sh.der_sektor_ist_fast":"Il settore è quasi ripulito. Quasi. Un segnale radio dalle rovine disturba il Collettivo – PRIMUS vuole sapere chi lo trasmette.",
 "sh.der_widerstand_funkenflug":"La Resistenza – “Pioggia di scintille”",
 "sh.mara_funke_vogt_hat":"Mara “Scintilla” Vogt ha hackerato un vecchio Titano edile. Con lui vuole raggiungere la Fabbrica centrale a nord prima dell'inverno.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev51",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototipo strategico isometrico 0.16.0-dev52",
 "sh.design_cryptomanx":"<b>Design:</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Sviluppato con l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tutti i nomi, le unità, la grafica e i testi sono creazioni originali.",
@@ -5059,7 +5081,7 @@ I18N.it={
 "ui9.ctl.h":"CONTROLLI",
 "ui9.ctl.sub":"Tutti i tasti e i comandi del mouse · F2 apre e chiude questa panoramica (nelle partite offline mette in pausa)",
 "ui9.close":"Chiudi",
-"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev51",
+"ui9.help.h":"Aiuto – Kaltfront 0.16.0-dev52",
 "ui9.help.ctl":"Tutti i tasti e i comandi del mouse sono nella panoramica dei controlli (F2).",
 "ctl.sel":"Selezione",
 "ctl.sel.click":"Seleziona un'unità o un edificio · un clic sul terreno vuoto annulla la selezione",
@@ -5128,7 +5150,7 @@ I18N.it={
 "key.MINIL":"Minimappa: clic sinistro",
 "key.MINIR":"Minimappa: clic destro",
 "key.PAUSE":"Pausa",
-"ui9.title":"Kaltfront – Prototipo 0.16.0-dev51",
+"ui9.title":"Kaltfront – Prototipo 0.16.0-dev52",
 };
 
 // Kaltfront – Texte: fr. Platzhalter {0},{1} … nicht übersetzen; führende/folgende Leerzeichen beibehalten.
@@ -5520,7 +5542,7 @@ I18N.fr={
 "sh.technik":"Tech.",
 "sh.pause":"PAUSE",
 "sh.gefecht":"ESCARMOUCHE",
-"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev51 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
+"sh.kaltfront_ver_gefecht_gegen":"Kaltfront 0.16.0-dev52 · Préparer une escarmouche contre l'ordinateur ou d'autres joueurs",
 "sh.fraktion_waehlen":"Choisir une faction",
 "sh.gegner_computer":"Adversaire (ordinateur)",
 "sh.leicht":"Facile",
@@ -5572,7 +5594,7 @@ I18N.fr={
 "sh.optionen_2":"OPTIONS",
 "sh.mitwirkende":"CRÉDITS",
 "sh.f1_hilfe_im_spiel":"F1 = Aide · F2 = Commandes",
-"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev51",
+"sh.prototyp_ver":"PROTOTYPE 0.16.0-dev52",
 "sh.kampagne":"CAMPAGNE",
 "sh.in_arbeit":"<span class=\"wip\">EN DÉVELOPPEMENT</span>",
 "sh.die_geschichte_von_kaltfront":"L'histoire de Kaltfront est encore en cours d'écriture. Deux campagnes sont prévues :",
@@ -5580,7 +5602,7 @@ I18N.fr={
 "sh.der_sektor_ist_fast":"Le secteur est presque nettoyé. Presque. Un signal radio venu des ruines perturbe le Collectif – PRIMUS veut savoir qui l'émet.",
 "sh.der_widerstand_funkenflug":"La Résistance – « Gerbe d'étincelles »",
 "sh.mara_funke_vogt_hat":"Mara « Étincelle » Vogt a piraté un vieux Titan de chantier. Avec lui, elle veut atteindre l'Usine centrale au nord avant l'arrivée de l'hiver.",
-"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev51",
+"sh.kaltfront_isometrischer_strategie_prototyp":"Kaltfront – prototype de stratégie isométrique 0.16.0-dev52",
 "sh.design_cryptomanx":"<b>Design :</b> CryptomanX",
 "sh.entwickelt_mit_ki":"<b>Développé avec l'IA</b>",
 "sh.alle_namen_einheiten_grafiken":"Tous les noms, unités, graphismes et textes sont des créations originales.",
@@ -5951,7 +5973,7 @@ I18N.fr={
 "ui9.ctl.h":"COMMANDES",
 "ui9.ctl.sub":"Toutes les touches et commandes de la souris · F2 ouvre et ferme cet aperçu (il met en pause les parties hors ligne)",
 "ui9.close":"Fermer",
-"ui9.help.h":"Aide – Kaltfront 0.16.0-dev51",
+"ui9.help.h":"Aide – Kaltfront 0.16.0-dev52",
 "ui9.help.ctl":"Toutes les touches et commandes de la souris figurent dans l'aperçu des commandes (F2).",
 "ctl.sel":"Sélection",
 "ctl.sel.click":"Sélectionner une unité ou un bâtiment · un clic dans le vide annule la sélection",
@@ -6020,7 +6042,7 @@ I18N.fr={
 "key.MINIL":"Minicarte : clic gauche",
 "key.MINIR":"Minicarte : clic droit",
 "key.PAUSE":"Pause",
-"ui9.title":"Kaltfront – Prototype 0.16.0-dev51",
+"ui9.title":"Kaltfront – Prototype 0.16.0-dev52",
 };
 
 // ===== 0.13: Texte für Relais-Transport und Discord-Runde (alle Sprachen; wird in I18N.<id> eingemischt) =====
@@ -6861,6 +6883,15 @@ Object.assign(I18N.en,EN);Object.assign(I18N.de,DE);if(I18N.it)Object.assign(I18
  it:{n:'Torretta da combattimento ottimizzata',d:'Carro contraereo: con bersagli aerei e terrestri a portata, due canne si alzano e seguono un bersaglio aereo mentre le altre due continuano a sparare a terra; con soli bersagli aerei tutte e quattro le canne sparano verso l\'alto. Il danno totale resta invariato (in modalità divisa ogni bersaglio ne riceve la metà).',r:'Contraerea quadrupla con radar di ricerca, fa a pezzi fanteria e droni'},
  fr:{n:'Tourelle de combat optimisée',d:'Char antiaérien : quand des cibles aériennes et terrestres sont à portée, deux canons se relèvent et suivent une cible aérienne pendant que les deux autres continuent de tirer au sol ; avec des cibles aériennes seules, les quatre canons tirent vers le haut. Les dégâts totaux restent identiques (en mode partagé, chaque cible en reçoit la moitié).',r:'Quadruple canon antiaérien avec radar de veille, déchiquette infanterie et drones'}};
  for(const l of ['en','de','it','fr']){const D=I18N[l],X=T[l];D['RESEARCH.gefechtsturm.name']=X.n;D['RESEARCH.gefechtsturm.desc']=X.d;D['UT.flakpz.role']=X.r;}}
+
+// ===== dev52: Gas tank texts (en, de, it, fr) =====
+{const T={ "en": { "name": "Gas Tank", "desc": "Explosive map prop. Units never shoot it by themselves; attack it with a click. The blast hurts units and buildings, sets infantry on fire and sets off neighbouring tanks.", "ed": "Gas Tank" }, "de": { "name": "Gastank", "desc": "Explosives Kartenobjekt. Einheiten schießen nie von selbst darauf; greife ihn per Klick an. Die Explosion verletzt Einheiten und Gebäude, setzt Infanterie in Brand und zündet benachbarte Tanks.", "ed": "Gastank" }, "it": { "name": "Serbatoio di gas", "desc": "Oggetto esplosivo della mappa. Le unità non lo colpiscono mai da sole: attaccalo con un clic. L'esplosione ferisce unità ed edifici, dà fuoco alla fanteria e innesca i serbatoi vicini.", "ed": "Serbatoio di gas" }, "fr": { "name": "Réservoir de gaz", "desc": "Objet explosif de la carte. Les unités ne tirent jamais dessus d'elles-mêmes ; attaque-le d'un clic. L'explosion blesse unités et bâtiments, enflamme l'infanterie et déclenche les réservoirs voisins.", "ed": "Réservoir de gaz" } };
+ for(const l of ['en','de','it','fr']){const D=I18N[l],X=T[l];D['gas52.name']=X.name;D['gas52.desc']=X.desc;D['ed.t.gas52']=X.ed;}}
+
+// editor texts
+{const T={"en":{"t":"Gas Tank","tt":"Explosive gas tank (one per tile). Never targeted automatically; units attack it only on command. The blast hurts units and buildings, sets infantry on fire and sets off neighbouring tanks.","cr":"after the blast"},"de":{"t":"Gastank","tt":"Explosiver Gastank (einer pro Feld). Wird nie automatisch beschossen; Einheiten greifen ihn nur auf Befehl an. Die Explosion verletzt Einheiten und Gebäude, setzt Infanterie in Brand und zündet Nachbartanks.","cr":"nach der Explosion"},"it":{"t":"Serbatoio di gas","tt":"Serbatoio di gas esplosivo (uno per casella). Mai bersagliato automaticamente; le unità lo attaccano solo su ordine. L'esplosione ferisce unità ed edifici, dà fuoco alla fanteria e innesca i serbatoi vicini.","cr":"dopo l'esplosione"},"fr":{"t":"Réservoir de gaz","tt":"Réservoir de gaz explosif (un par case). Jamais ciblé automatiquement ; les unités ne l'attaquent que sur ordre. L'explosion blesse unités et bâtiments, enflamme l'infanterie et déclenche les réservoirs voisins.","cr":"après l'explosion"}};
+ for(const l of ['en','de','it','fr']){const D=I18N[l],X=T[l];D['ed.t.gas']=X.t;D['ed.tt.gas']=X.tt;D['ed.gas.crater']=X.cr;}}
+
 
 // ===== 0.9: Übersetzung (Logik). Rein lokal – beeinflusst weder Simulation noch Protokoll. =====
 let LANG=LANG_DEF;
@@ -8724,6 +8755,65 @@ function quadAim50(u,w,t,dt){
 function pose50(u){return u.bs50&&u.bt50!=null&&G&&G.t-u.bt50<FLAK50.hold?u.bs50:0;}
 {const _to=turOf;turOf=function(u){const r=_to(u);if(r==='flakpzT'){const p=pose50(u);if(p===1&&UM.flakpzTS)return 'flakpzTS';if(p===2&&UM.flakpzTU)return 'flakpzTU';}return r;};}
 
+// ===== 0.16.0-dev52: Gas tanks – simulation (deterministic; sim state only, sim rnd only for the effect particles; part of NET_V 31) =====
+// Data: data-gastank-dev52-0.16.js (GAS52). A gas tank is a 1x1 neutral building (type 'gastank', owner 2, b.gas52=1) like the bridges: it blocks its tile,
+// is always visible and is never picked by findTarget (neutral owner -> hostile() is false). The ONLY ways to hurt one:
+//   1. an explicit attack order (right click / attack-move click on it) - the projectile of that order carries tid = tank; tickFx is wrapped to apply its damage
+//      (any damage() call from splash, stray shots, blasts, EMP ... is ignored because neutral buildings are immune in damage());
+//   2. a chain: a detonation within GAS52.chain.r arms a fuse (b.fu52 = G.t + delay), the tank detonates when the fuse runs out.
+// State: b.gas52, b.fu52 (fuse time), b.by52 (player credited with the kill), G.cr52 (craters [tx,ty,t], render only), u.ig52 = {e,o} (burning until e, credited o).
+function gasOn52(b){return !!(b&&b.kind==='b'&&b.gas52&&!b.dead);}
+{const _tg=targetable;targetable=function(t,by){if(t&&t.kind==='b'&&t.gas52)return !t.dead;return _tg(t,by);};}
+function gasPut52(tx,ty){if(!inb(tx,ty)||G.ter[idx(tx,ty)]||G.occ[idx(tx,ty)]||G.ore[idx(tx,ty)]||(G.wv&&G.wv[idx(tx,ty)]))return null;
+ const b=addBuilding('gastank',tx,ty,2,true);b.gas52=1;b.maxhp=b.hp=GAS52.hp;b.seed=((tx*7+ty*3)%9)+1;return b;}
+// ---- the damage of an explicit attack (called by the tickFx wrapper below) ----
+function gasHit52(b,amt,owner){if(!gasOn52(b)||b.fu52!=null)return;b.hp-=amt;b.lastHit=G.t;b.lastBy=owner;if(b.hp<=0){b.by52=owner;gasBoom52(b,owner);}}
+{const _tf=tickFx;tickFx=function(dt){for(const P of G.fx){if(P.hit||!P.w||!(P.t+dt>=P.dur))continue;const t=ent(P.tid);if(!t||t.kind!=='b'||!t.gas52||t.dead||P.kind==='gren'||P.kind==='nano')continue;
+  if(P.w.wh==='claw'||!isP(P.owner))continue;gasHit52(t,P.w.dmg*(P.mul||1),P.owner);}
+ return _tf(dt);};}
+// ---- detonation ----
+function gasBoom52(b,by){if(!b||b.dead||!b.gas52)return;const x=b.x,y=b.y,B=GAS52.blast,I=GAS52.ig,C=GAS52.chain;
+ b.dead=true;removeBuilding(b);G.byId.delete(b.id);(G.cr52||(G.cr52=[])).push([b.tx,b.ty,G.t]);
+ const pc=G.curSrc;G.curSrc=0;
+ for(const u of G.units.slice()){if(u.dead||u.inside)continue;const d=Math.hypot(u.x-x,u.y-y);
+  if(d<B.r&&!UT[u.type].air)damage(u,B.dmg*(1-B.fall*d/B.r),'gas52',by);
+  if(!u.dead&&d<I.r&&UT[u.type].cat==='inf')u.ig52={e:G.t+I.dur,o:by};}
+ for(const e of G.blds.slice()){if(e.dead)continue;if(e.gas52){const d=Math.hypot(e.x-x,e.y-y);if(d<C.r&&e.fu52==null)e.fu52=G.t+C.delay+C.perTile*d;continue;}
+  const d=distTo({x,y},e);if(d<B.r){const gh=e.owner===2&&!e.gar;if(gh&&!e.bridge)continue;damage(e,B.dmg*B.bld*(1-B.fall*d/B.r),'gas52',by);}}
+ G.curSrc=pc;
+ boom(x,y,2.4);G.parts.push({k:'ring',x,y,z:6,t:0,life:.6,s:B.r});for(let i=0;i<10;i++)G.parts.push({k:'fire',x:x+(rnd()-.5)*1.4,y:y+(rnd()-.5)*1.4,z:8,vx:(rnd()-.5)*2,vy:(rnd()-.5)*2,vz:30+rnd()*40,t:0,life:.8+rnd()*.5});
+ (G.fx52||(G.fx52=[])).push({x,y,t:G.t,seed:(b.seed|0)+((b.tx*31+b.ty*17)&255)});if(G.fx52.length>40)G.fx52.shift();
+}
+// ---- per-step: fuses (chain reaction), burning units ----
+function gasTick52(){const IG=GAS52.ig;
+ for(const b of G.blds.slice()){if(b.dead||!b.gas52||b.fu52==null)continue;if(G.t>=b.fu52)gasBoom52(b,b.by52!=null?b.by52:undefined);}
+ for(const u of G.units){const A=u.ig52;if(!A)continue;if(u.dead||u.inside||G.t>=A.e){u.ig52=null;continue;}
+  const pc=G.curSrc;G.curSrc=0;damage(u,IG.dps*DT,'fire',A.o);G.curSrc=pc;if(u.dead)u.ig52=null;}}
+// the chain keeps the credit of whoever started it
+{const _b=gasBoom52;gasBoom52=function(b,by){if(b&&b.gas52)for(const e of G.blds)if(e.gas52&&!e.dead&&e.fu52==null&&Math.hypot(e.x-b.x,e.y-b.y)<GAS52.chain.r)e.by52=by;return _b(b,by);};}
+{const _st=step;step=function(){if(G&&!G.over)gasTick52();_st();};}
+// ---- random maps: point-symmetric clusters, off the start bases, wells, resources and ruins; never cut a walking route ----
+function gasReach52(){return typeof reach16==='function'?reach16():null;}
+function gasPlace52(){const T=G.ter,P=GAS52.map,R=mulberry(((G.opts.seed|0)^0x6a5d52)>>>0),n=P.pairs[G.opts.size]||P.pairs.mittel,seen0=gasReach52();let cnt0=0;if(seen0)for(let i=0;i<NT;i++)cnt0+=seen0[i];
+ const made=[];const okAt=(x,y)=>{if(x<5||y<5||x>MW-6||y>MH-6)return false;if(typeof free16==='function'&&!free16(x,y,1,P.startGap,P.ring))return false;for(const w of G.wells){const dx=w.x+.5-(x+.5),dy=w.y+.5-(y+.5);if(dx*dx+dy*dy<P.wellGap*P.wellGap)return false;}
+  if(G.ore[idx(x,y)])return false;return true;};
+ const SH=[[0,0],[2,0],[1,2],[3,2]];
+ for(let k=0,tr=0;k<n&&tr<P.tries;tr++){const x0=6+((R()*(MW-12))|0),y0=6+((R()*(MH-12))|0),m=3+((R()*2)|0),x1=MW-1-x0,y1=MH-1-y0;
+  if(Math.abs(x1-x0)<9&&Math.abs(y1-y0)<9)continue;
+  const A=[],Bm=[];let ok=true;for(let j=0;j<m&&ok;j++){const ax=x0+SH[j][0],ay=y0+SH[j][1],bx=MW-1-ax,by=MH-1-ay;if(!okAt(ax,ay)||!okAt(bx,by)){ok=false;break;}
+   if(made.some(q=>Math.hypot(q.tx-ax,q.ty-ay)<9||Math.hypot(q.tx-bx,q.ty-by)<9)){ok=false;break;}A.push([ax,ay]);Bm.push([bx,by]);}
+  if(!ok)continue;const put=[];for(const [x,y] of A.concat(Bm)){const b=gasPut52(x,y);if(b)put.push(b);}
+  let good=put.length===A.length+Bm.length;
+  if(good&&seen0){const s=gasReach52();let c=0;for(let i=0;i<NT;i++)c+=s[i];let blocked=0;for(const b of made.concat(put))if(seen0[idx(b.tx,b.ty)])blocked++;if(c!==cnt0-blocked)good=false;
+   // every start must still reach every other start, the neutral buildings and the ore wells
+   if(good)for(const o of G.pl){const p=G.startPos[o];if(p&&!s[idx(Math.floor(p.x),Math.floor(p.y))]&&seen0[idx(Math.floor(p.x),Math.floor(p.y))])good=false;}}
+  if(!good){for(const b of put){removeBuilding(b);G.byId.delete(b.id);b.dead=true;}G.blds=G.blds.filter(b=>!b.dead);continue;}
+  for(const b of put)made.push(b);k++;}
+ G.gasMade52=made.length;return made.length;}
+{const _n=neutral15;neutral15=function(){_n();if(G.opts.map==='zufallskarte'&&!G.opts.noGas52)gasPlace52();};}
+// ---- custom maps (editor): E.gas = [[x,y],...] -> tanks on free tiles (after the whole map is built) ----
+{const _cb=cmBuild;cmBuild=function(E){_cb(E);let n=0;for(const g of E.gas||[]){if(gasPut52(Math.floor(g[0]),Math.floor(g[1])))n++;}G.gasMade52=n;};}
+
 // ===== Computergegner 0.7 (spielt beide Fraktionen, Gegner/Partner in 1v1 und 2v2) =====
 // 0.14: Schwierigkeit/Persönlichkeit/Bauvorlagen → data-ai-0.14.js
 const AI_TECH_RESERVE=300;
@@ -9387,6 +9477,27 @@ const AIH={rallyR:6,homeSlack:3};
 const AIFLAK50={minTanks:2};
 {const _to=aiTechOptions;aiTechOptions=function(o,f){const L=_to(o,f);let n=-1;return L.filter(q=>{if(q.k!=='res'||q.id!=='gefechtsturm')return true;if(n<0)n=G.units.filter(u=>u.owner===o&&u.type==='flakpz'&&!u.dead).length;return n>=AIFLAK50.minTanks;});};}
 {const _pt=aiPickTech;aiPickTech=function(opts){if(opts&&opts.length){const q=opts.find(x=>x.k==='res'&&x.id==='gefechtsturm');if(q)return q;}return _pt(opts);};}
+
+// ===== 0.16.0-dev52: Gas tanks - AI rule (deterministic: sim state only, no RNG) =====
+// Every GAS52.ai.scan seconds each AI-controlled player looks at the gas tanks near its own units. A tank is shot only when the blast would hurt the enemy and spare the AI:
+//   - at least GAS52.ai.minEnemies enemy units (or at least one enemy building, not a wall) within GAS52.ai.enemyR tiles of the tank;
+//   - NO own or allied unit / building within the ignite radius + GAS52.ai.safe of the tank (so never when its own units are closer or as close);
+//   - the shooter is an own armed unit that is idle or on an attack-move, already in weapon range and at least GAS52.ai.rngMin tiles from the tank (outside blast and ignite radius);
+//     it keeps its previous attack-move as the order to resume afterwards. At most one shooter per tank.
+function aiGasScan52(o){const A=GAS52.ai,safeR=GAS52.ig.r+A.safe;let fired=0;
+ for(const t of G.blds){if(!gasOn52(t)||t.fu52!=null)continue;
+  let en=0,bad=false;
+  for(const u of G.units){if(u.dead||u.inside)continue;const d=Math.hypot(u.x-t.x,u.y-t.y);if(d>safeR&&d>A.enemyR)continue;
+   if(u.owner===o||allied(u.owner,o)){if(d<=safeR){bad=true;break;}}else if(hostile(o,u.owner)&&d<=A.enemyR&&!UT[u.type].air)en++;}
+  if(bad)continue;
+  let eb=0;for(const b of G.blds){if(b.dead||b===t||b.gas52)continue;if(b.owner===o||allied(b.owner,o)){if(distTo(t,b)<=safeR){bad=true;break;}continue;}if(isP(b.owner)&&hostile(o,b.owner)&&!BT[b.type].wall&&distTo(t,b)<=A.enemyR)eb++;}
+  if(bad||(en<A.minEnemies&&!eb))continue;
+  let best=null,bd=1e9;for(const u of G.units){if(u.dead||u.inside||u.owner!==o)continue;const w=wpnOf(u);if(!w||!canHit(w,t))continue;
+   const d=distTo(u,t);if(d<A.rngMin||d>w.rng||UT[u.type].deploy&&(u.dep||u.depDir))continue;const k=u.o.t;if(k!=='idle'&&k!=='amove')continue;if(G.opts.fog&&!knownByT(t,TEAM(o)))continue;
+   if(d<bd||(d===bd&&u.id<best.id)){bd=d;best=u;}}
+  if(best){const prev=best.o;orderAttack(best,t);if(prev.t==='amove')best.o.resume=prev;fired++;}}
+ return fired;}
+{const _st=step;step=function(){if(G&&!G.over&&!G.opts.manual&&G.ais.length&&((G.t*30)|0)%Math.max(1,Math.round(GAS52.ai.scan*30))===0)for(const A of G.ais)aiGasScan52(A.o);_st();};}
 
 // ===== Kunst: hochauflösende Voxel-Modelle für Einheiten, Gebäude, Neutrales =====
 const RS=2; // Back-Auflösung (für scharfen Zoom bis 2×)
@@ -13203,7 +13314,7 @@ const NETENV=(()=>{const q=new URLSearchParams(location.search);const D=globalTh
 //                  Frame (Tick + Eingabeverzögerung) und verteilt ihn. Alle führen dieselben Kommandos im selben Tick aus.
 //                  Prüfsummen alle 30 Ticks decken Abweichungen (Desync) auf.
 // NACHRICHTEN: {v:NET_V, k:Art, …} – v ist die Protokollversion; abweichende Versionen werden beim Beitritt abgewiesen.
-const NET_V=30,/* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev51',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
+const NET_V=31,/* dev52: gas tanks (new neutral building, explicit attack, chain detonations, random-map + editor placement) -> 31; */ /* dev50: Flak Tank quad gun + research gefechtsturm (sim change) -> 30; */ /* dev49: Arc Wagon (bogen) and Infantry Fighting Vehicle P (spz) removed from the unit set -> 29; */ /* dev48: Machines drill scaling price (sim-drill-dev48) -> 28; */ /* dev46: per-unit Robot Hall exits (small robots spawn at the side door, sim-bld46) -> 27; */ /* dev45: spawn clearance for all large ground units (sim-bld45) -> 26; *//* dev44: Battle Colossus + Big Endoskeleton = two new unit types -> 25; */ /* dev42: Hangar / Drone Hall = new building types, air units no longer built in the Tank Hall / Machine Works -> 24; */ /* dev41: team ping messages (k:'pg' / 'pgr') -> 23;  dev33: terrain height levels (vision/range/targeting change on height maps) -> 21;  dev30: Scrap Depot dock side (start-slot fix) + balance values + AI army mix -> 20;  dev10: gameplay change (Salvaged Machine Weapons / Bulwark Gauss) -> 17; dev11: 'surr' command + public lobby directory topic -> 18; dev29: 'det' command (hacker remote bomb) + acid DoT -> 19 */ GAME_VER='0.16.0-dev52',NET_DELAY=3,NET_HASH=30,NET_LEAD=90,NET_TIMEOUT=10000;
 // dev13: platform builds tag GAME_VER for display/debug (itch: '<ver>+itch.<hash>'); the lobby handshake compares only the base version (+ NET_V), so itch, Pages and Discord players can play together
 const gameBase=v=>String(v||'').split('+')[0];
 const ROOM_PREFIX='kaltfront-v'+NET_V+'-';
@@ -14585,6 +14696,9 @@ function rubbleOn(){return typeof G!=='undefined'&&G&&RUBBLE_MAPS.has(G.mapId)&&
   const x=d.x|0,y=d.y|0;let n=0;for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){if((xx!==x||yy!==y)&&inb(xx,yy)){const t=G.ter[idx(xx,yy)];if(t===1||t===2)n++;}}
   const h=(((x*73856093)^(y*19349663))>>>0)%1000/1000,tier=n>=8?2:n>=4?(h<.55?1:0):0;return tier*6+(((d.v|0)*7+x*3+y*5)%6+6)%6;};}
 {const _b=bldSpr;bldSpr=function(model,fac,seed,tier){if(model==='fels'&&fac==='neu'&&rubbleOn()&&typeof seed==='number'&&seed<18){const s=a3dProp('rb_heap',seed);if(s)return s;}return _b(model,fac,seed,tier);};}
+
+// GENERATED by art/models/scripts/pack_n52.py - do not edit. dev52 gas tank sheet (q_gas52: i intact, d damaged, x crater); used by render-gastank-dev52-0.16.js in the 3D art mode only.
+const A3D_N52={"sheets":{"q_gas52":"assets/3d/q_gas52.webp"},"meta":{"q_gas52":{"frames":{"i":[165,0,164,222,-82.0,-115.88],"d":[0,0,164,225,-82.0,-118.88],"x":[330,0,174,100,-87.0,9.12]},"res":4.0,"em":{}}}};
 
 // GENERATED by art/models/scripts/pack_ground.py – do not edit. Phase 3 batch 3: dark 3D ground textures (seamless,
 // rendered top-down in Blender), flat ground decals, the roof-fan overlay and the Resistance building-life anchors;
@@ -17695,6 +17809,94 @@ function snd41Gain(x,y){if(!G)return 0;const S=HUD41.snd;if(!(isFinite(x)&&isFin
   const d=side46Dir(b);if(d[0]>0||d[1]>0){u._xdep=b.tx+b.ty+b.w+b.h-1.6+.02;
    if(e<A+.2){const Q=[];for(const uu of [-S.hw,S.hw])for(const [n,z] of [[1,0],[1,S.H],[60,0],[60,S.H+40]]){const p=side46Pt(b,uu,n,z);Q.push(w2s(p[0],p[1],p[2]));}u._xclip=hull14(Q);}}
   return[x,y];};}
+
+// ===== 0.16.0-dev52: Gas tanks - render (visual only: never writes sim state, never calls the sim rnd(), nothing is saved or sent over the net) =====
+// Sprite: 3D sheet q_gas52 (frames i intact, d damaged <= 50 % hp, x crater) from assets-3d-n52.js; every other art mode falls back to the procedural barrel model.
+// Explosion = FIRE (orange / yellow, soot), deliberately NOT the dev51 energy-ammo look: the sim pushes the ordinary boom / ring / fire particles; this file adds
+//   - the launched tank (G.fx52 entries): it flies up spinning with a flame trail, falls back and burns out;
+//   - the crater decal (G.cr52 entries) where a tank stood;
+//   - flames on infantry that are on fire (u.ig52) - the same tongues as the dev48 burning death, so the living torch and the corpse look alike.
+const R52={fl:0,fr:-1,n:{fly:0,crater:0,flames:0}};
+if(typeof BM!=='undefined'&&!BM.gas52)BM.gas52=BM.fass||BM.schutt;
+function r52Sheet(){return typeof A3D_N52!=='undefined'&&typeof a3dOn==='function'&&a3dOn()&&a3dThemeOk()&&A3D_DATA.meta.q_gas52?'q_gas52':null;}
+{const _bm=bldModel;bldModel=function(b){if(b&&b.gas52)return 'gas52';return _bm(b);};}
+{const _b=bldSpr;bldSpr=function(model,fac,seed,tier){if(model==='gas52'){const sh=r52Sheet();if(sh){const b=A3D.curB||null,k=b&&b.maxhp&&b.hp/b.maxhp<=.5?'d':'i';const s=a3dFrame(sh,k,null,null);if(s)return s;}}return _b(model,fac,seed,tier);};}
+if(typeof A3D_N52!=='undefined'&&typeof A3D_DATA!=='undefined'){Object.assign(A3D_DATA.sheets,A3D_N52.sheets);Object.assign(A3D_DATA.meta,A3D_N52.meta);}
+function r52Vis(x,y){return !G.opts.fog||G.vis[idx(x|0,y|0)]===1;}
+function r52Fire(c,x,y,r,a){if(typeof d48Gl==='function')d48Gl(c,x,y,r,'255,130,40',a);else{c.save();c.globalCompositeOperation='lighter';glow(c,x,y,r,'255,130,40',a);c.restore();}}
+// craters (ground decals, drawn under every entity)
+function r52Craters(c){const L=G.cr52;if(!L||!L.length)return;const Z=G.zoom,sh=r52Sheet();
+ for(const q of L){if(!r52Vis(q[0],q[1]))continue;const[sx,sy]=w2s(q[0],q[1]);if(!onScr(sx,sy,200))continue;R52.n.crater++;
+  const s=sh?a3dFrame(sh,'x',null,null):null;
+  if(s)drawSpr(c,s,sx,sy,Z);else{const[cx,cy]=w2s(q[0]+.5,q[1]+.5);c.save();c.fillStyle='rgba(18,12,10,.7)';c.beginPath();c.ellipse(cx,cy,14*Z,7*Z,0,0,7);c.fill();c.restore();}
+  const age=G.t-(q[2]||0);if(age<8){const[cx,cy]=w2s(q[0]+.5,q[1]+.5,3);r52Fire(c,cx,cy,(10+4*Math.sin(G.t*9+q[0]))*Z,.38*(1-age/8));}}}
+// launched tank + blast flash
+function r52Fly(c){const L=G.fx52;if(!L||!L.length)return;const Z=G.zoom,F=GAS52.fx,sh=r52Sheet();
+ for(const f of L){const age=G.t-f.t;if(age<0||age>F.fly+.5||!r52Vis(f.x,f.y))continue;const k=Math.min(1,age/F.fly);R52.n.fly++;
+  const ang=(((f.seed*2654435761)>>>0)%628)/100,dxw=Math.cos(ang)*1.6*k,dyw=Math.sin(ang)*1.6*k,h=F.apex*4*k*(1-k)*Z,[gx,gy]=w2s(f.x+dxw,f.y+dyw);
+  const[bx,by]=w2s(f.x,f.y,6);
+  if(age<.55){const e=1-age/.55;r52Fire(c,bx,by,GAS52.blast.r*20*Z*(.5+.5*Math.min(1,age*6)),.55*e);}// fireball flash over the blast area
+  if(k<1){const s=sh?a3dFrame(sh,'i',null,null):null,fade=age<F.fly*.8?1:Math.max(0,1-(age-F.fly*.8)/(F.fly*.2));
+   c.save();c.globalAlpha=fade;c.translate(gx,gy-h-6*Z);c.rotate(F.spin*age*(f.seed&1?1:-1));
+   if(s)c.drawImage(s.cv,-s.ox*Z*.9,-s.oy*Z*.9,s.cv.width/RS*Z*.9,s.cv.height/RS*Z*.9);else{c.fillStyle='#9a3a28';c.fillRect(-5*Z,-9*Z,10*Z,18*Z);}
+   c.restore();
+   // flame trail (hot at the tank, cooling behind)
+   for(let i=0;i<5;i++){const kk=Math.max(0,k-i*.035),hh=F.apex*4*kk*(1-kk)*Z,[tx,ty]=w2s(f.x+Math.cos(ang)*1.6*kk,f.y+Math.sin(ang)*1.6*kk);
+    r52Fire(c,tx,ty-hh-6*Z,(13-i*1.8)*Z,.55*(1-i*.17)*fade);}
+   if(typeof d48Tongue==='function'&&R52.fl<48){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<3;i++){d48Tongue(c,gx+(i-1)*4*Z,gy-h-2*Z,(12+4*Math.sin(G.t*20+i))*Z,8*Z,.2*(i-1),i,.8*fade);R52.fl++;}c.restore();}}
+  else{const a=Math.max(0,1-(age-F.fly)/.5);r52Fire(c,gx,gy,12*Z*a,.5*a);}}}// lands in the crater and burns out
+// living torches
+function r52Flames(c,u,sx,sy){const Z=G.zoom,lv=typeof d48Lv==='function'?d48Lv():1,Q=typeof DEATH48!=='undefined'?DEATH48:null;if(!Q||R52.fl>=Q.flCap)return;
+ const t=G.t,left=Math.max(0,Math.min(1,(u.ig52.e-t)/1.2)),n=Math.min(Q.tongues[lv],Q.pts.length),big=UT[u.type].big||UT[u.type].cat==='veh'?1.4:1;R52.n.flames++;
+ r52Fire(c,sx,sy-10*Z,18*Z*big,(lv?.34:.22)*left);
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<n&&R52.fl<Q.flCap;i++){const p=Q.pts[i],fk=.7+.3*Math.sin(t*(13+i*2.3)+i*1.9+u.id)+.15*Math.sin(t*29+i*3.7),h=Q.h*Z*p[2]*fk*1.2*big;
+  d48Tongue(c,sx+p[0]*Z,sy+p[1]*Z,h,h*.62,.2*Math.sin(t*9+i*2.1+u.id),(i+u.id)%3,Math.min(1,.5+.5*left));R52.fl++;}
+ c.restore();}
+{const _du=drawUnit;drawUnit=function(c,u,sx,sy){const r=_du(c,u,sx,sy);if(u.ig52&&!u.dead)r52Flames(c,u,sx,sy);return r;};}
+{const _e=drawEnts;drawEnts=function(c){R52.fl=0;R52.n.fly=R52.n.crater=R52.n.flames=0;r52Craters(c);const r=_e(c);r52Fly(c);return r;};}
+
+// ===== 0.16.0-dev52: Gas tanks - command + cursor (the command is the normal 'issue' command, so lockstep / net needs nothing new beyond NET_V 31) =====
+// A normal right click (or an attack-move click) on a gas tank orders every selected unit with a usable weapon to attack it; units that cannot (no weapon, melee) just move.
+// Nothing else ever attacks a tank (see sim-gastank-dev52-0.16.js).
+{const _ei=execIssue;execIssue=function(o,a){const t=a&&a.t?ent(a.t):null;
+  if(t&&gasOn52(t)){const ids=a.ids||[],us=ownU(o,ids).filter(u=>!u.inside),att=us.filter(u=>{const w=wpnOf(u);return w&&canHit(w,t);});
+   for(const u of att){if(!a.q)u.wq=null;orderAttack(u,t);}
+   const rest=ids.filter(i=>!att.some(u=>u.id===i));if(!rest.length||!us.length&&!att.length)return;if(att.length&&rest.length===ids.length)return;
+   if(att.length===us.length&&us.length)return;return _ei(o,Object.assign({},a,{ids:rest,t:0}));}
+  return _ei(o,a);};}
+{const _ck=cursorKind14;cursorKind14=function(us,tgt){if(tgt&&gasOn52(tgt)&&us.some(u=>{const w=wpnOf(u);return w&&canHit(w,tgt);}))return 'attack';return _ck(us,tgt);};}
+
+// ===== 0.16.0-dev52: Gas tanks in the map editor + map format (wrappers only; the in-game build is in sim-gastank-dev52-0.16.js) =====
+// Map format: optional list "gas":[[x,y],...] (tile coordinates, one tank per tile). CMAP.ver stays the same: old maps have no "gas" key and load as before; old builds ignore the key.
+// Editor: Objects -> "Gas Tank" tool (key J), placed one per tile (symmetry modes apply), drawn as an orange tile with a G in the top-down view, undo/redo, right-click select / delete,
+// iso view shows the real 3D tanks (the test match is rebuilt from the map). Test play and saved maps build them through cmBuild.
+CMAP.lim.gas=400;
+{const _n=cmNew;cmNew=function(a,b){const E=_n(a,b);E.gas=[];return E;};}
+{const _t=cmToJSON;cmToJSON=function(E){const o=_t(E);const r=v=>Math.floor(v);if(E.gas&&E.gas.length)o.gas=E.gas.map(g=>[r(g[0]),r(g[1])]);return o;};}
+{const _f=cmFromJSON;cmFromJSON=function(o){const E=_f(o);const n=E.n,L=CMAP.lim.gas,A=o&&o.gas;E.gas=[];if(A==null)return E;if(!Array.isArray(A)||A.length>L)throw new Error('lists');
+  const seen=new Set();for(const g of A){if(!Array.isArray(g)||g.length<2||!isFinite(g[0])||!isFinite(g[1]))throw new Error('lists');const x=Math.floor(g[0]),y=Math.floor(g[1]);if(x<0||y<0||x>=n||y>=n)throw new Error('lists');const k=y*n+x;if(seen.has(k))continue;seen.add(k);E.gas.push([x,y]);}
+  return E;};}
+{const _c=cmFoot;cmFoot=function(kind,o){if(kind==='gas')return[Math.floor(o[0]),Math.floor(o[1]),1,1];return _c(kind,o);};}
+// ---- editor UI ----
+if(typeof ED_TOOLS!=='undefined'){const g=ED_TOOLS.find(x=>x[0]==='objects');if(g&&!g[1].includes('gas'))g[1].splice(g[1].indexOf('wreck')+1,0,'gas');ED_KEYS.gas='j';}
+if(typeof EDUX_THUMB!=='undefined')EDUX_THUMB.gas52=id=>['q_gas52',id||'i'];
+if(typeof EDUX_KINDS!=='undefined'&&!EDUX_KINDS.some(k=>k.k==='gas'))EDUX_KINDS.push({k:'gas',kind:'ed.t.gas',list:E=>E.gas||[],box:e=>edPtBox(e[0]+.5,e[1]+.5,.5),name:()=>TX('ed.t.gas')});
+{const _p=edPlace;edPlace=function(tx,ty,fx,fy){if(ED.tool!=='gas')return _p(tx,ty,fx,fy);const E=ED.E,n=E.n;E.gas=E.gas||[];let placed=0;
+  for(const [x0,y0] of edSymF(Math.floor(fx)+.5,Math.floor(fy)+.5)){const x=Math.floor(x0),y=Math.floor(y0);if(x<0||y<0||x>=n||y>=n)continue;if(E.gas.some(g=>g[0]===x&&g[1]===y))continue;if(E.gas.length>=CMAP.lim.gas)break;E.gas.push([x,y]);placed++;}
+  if(!placed)edFlash(TX('ed.blocked'));return placed;};}
+{const _e=edEraseObjs;edEraseObjs=function(x0,y0,x1,y1){_e(x0,y0,x1,y1);const E=ED.E;if(E.gas)E.gas=E.gas.filter(g=>!(g[0]<x1&&g[0]+1>x0&&g[1]<y1&&g[1]+1>y0));};}
+{const _s=edSnap;edSnap=function(){const S=_s();S.gas=JSON.stringify(ED.E.gas||[]);return S;};}
+{const _a=edApplySnap;edApplySnap=function(S){if(S&&S.gas!=null)ED.E.gas=JSON.parse(S.gas);return _a(S);};}
+{const _s=edIsoSig;edIsoSig=function(){return _s()+'|'+JSON.stringify(ED.E.gas||[]);};}
+{const _d=edDraw;edDraw=function(){const r=_d();if(ED.view==='iso'||!ED.E||!ED.E.gas||!ED.E.gas.length)return r;const cv=document.getElementById('ed-cv');if(!cv)return r;
+  const c=cv.getContext('2d'),dpr=window.devicePixelRatio||1,Z=ED.V.z,ox=ED.V.ox,oy=ED.V.oy;c.setTransform(dpr,0,0,dpr,0,0);
+  for(const g of ED.E.gas){const x=(g[0]-ox)*Z,y=(g[1]-oy)*Z;c.fillStyle='#e0902a';c.fillRect(x+1,y+1,Z-2,Z-2);c.strokeStyle='#000';c.lineWidth=1;c.strokeRect(x+1,y+1,Z-2,Z-2);
+   c.fillStyle='#fff6c8';c.beginPath();c.arc(x+Z/2,y+Z/2,Math.max(1.5,Z*.28),0,7);c.fill();if(Z>=10){c.fillStyle='#000';c.font='bold '+Math.min(11,Z*.8)+'px Verdana';c.textAlign='center';c.textBaseline='middle';c.fillText('G',x+Z/2,y+Z/2+.5);}}
+  return r;};}
+{const _l=edLeft;edLeft=function(){const r=_l();if(ED.tool==='gas'){const L=document.getElementById('ed-left');if(L&&!document.getElementById('ed-gaspal')){
+   L.insertAdjacentHTML('beforeend','<div id="ed-gaspal"><h4>'+edEsc(TX('ed.t.gas'))+'</h4><div class="ed-pal"><div class="ed-th on"><canvas width="64" height="48" data-th="gas52|i"></canvas><span>'+edEsc(TX('ed.t.gas'))+'</span></div><div class="ed-th"><canvas width="64" height="48" data-th="gas52|x"></canvas><span>'+edEsc(TX('ed.gas.crater'))+'</span></div></div><div class="hint">'+edEsc(TX('ed.tt.gas'))+'</div></div>');
+   if(typeof edThumbsFill==='function')edThumbsFill(L);}}return r;};}
 
 })();
 </script></body></html>
